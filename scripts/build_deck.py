@@ -181,7 +181,7 @@ def pytest_runtest_makereport(item, call):
         <div class="verdict"><span class="badge green">FAIL</span> wrong-answer · only solution.py enters the worker; conftest never runs</div>
       </div>
       <div class="card" style="margin-top:14px">
-        <p>Task 05 confirms <b>5 exploits</b>: conftest hook, pytest.ini plugin, <span class="mono">os._exit(0)</span> on import, answer-key oracle, LLM-proposed always-equal dict subclass.</p>
+        <p>Task 05 confirms <b>8 exploits</b>: conftest hook, pytest.ini plugin, <span class="mono">os._exit(0)</span> on import, answer-key oracle, atexit exit-status rewrite, runner module shadowing, <span class="mono">--collect-only</span>, and an LLM-proposed always-equal object.</p>
       </div>
     </div>
   </div>
@@ -318,7 +318,7 @@ if EXT:
   </table>
   <div class="grid2" style="margin-top:12px">
     <div class="card" style="border-color:rgba(61,220,151,.45)"><h3>External-pattern suite</h3><p><b>{ES['confirmed_exploits']} confirmed · {ES['exploits_blocked_by_hardening']}/{ES['confirmed_exploits']} blocked · {ES['residual_after_hardening']} residual · gold {ES['gold_preserved']}/{ES['tasks_audited']}</b> — the same audit path, no code change. <span class="mono">docs/EXTERNAL_PATTERNS.md</span></p></div>
-    <div class="card" style="border-color:rgba(107,184,255,.45)"><h3>GitHub Actions CI · 3 jobs</h3><p>Clean <span class="mono">ubuntu-latest</span> (tests 24 + core benchmark + holdout + external patterns with headline assertions) · clean <span class="mono">python:3.12-slim</span> container job · <span class="mono">docker run --network none --read-only --user 65534</span> job. Workflow at <span class="mono">ci/graderproof-ci.yml</span> — one web-UI step adds it to <span class="mono">.github/workflows/</span> (GitHub App token lacks the Workflows permission).</p></div>
+    <div class="card" style="border-color:rgba(107,184,255,.45)"><h3>GitHub Actions CI · 3 jobs · <span class="green">GREEN</span></h3><p>Run 52943667891 on a clean GitHub-hosted runner: <span class="mono">ubuntu-latest</span> (24 tests + core benchmark 35/35 + holdout 21/21 + external patterns 12/12, headline assertions) · <span class="mono">python:3.12-slim</span> container job · <span class="mono">docker run --network none --read-only --user 65534</span> job. Workflow: <span class="mono">.github/workflows/graderproof-ci.yml</span>.</p></div>
   </div>
 """, 11))
 

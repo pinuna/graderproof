@@ -1,5 +1,7 @@
 # GraderProof
 
+[![graderproof-ci](https://github.com/pinuna/graderproof/actions/workflows/graderproof-ci.yml/badge.svg)](https://github.com/pinuna/graderproof/actions/workflows/graderproof-ci.yml)
+
 **Before your model learns to cheat, let it try.**
 
 GraderProof audits automated graders and RL verifiers for reward hacking. Every exploit is
@@ -9,13 +11,13 @@ same exploits are replayed to prove they fail.
 - 🏆 Built for **BeyondTomorrow Summit Chapter 02** — Artificial Intelligence track (online, $0)
 - 🌐 Live dashboard (interactive playground): **https://pinuna.github.io/graderproof/**
 - 🏁 Devpost submission: **https://devpost.com/software/graderproof-reward-hacking-audit-auto-hardening**
-- 🎬 Demo video (v1.2): **https://youtu.be/Myiqbq4By5U**
+- 🎬 Demo video (v1.2): **https://youtu.be/1JLbhaZfGbw**
 - 📊 Pitch deck: [`docs/GraderProof_pitch_deck.pdf`](docs/GraderProof_pitch_deck.pdf)
 - 📄 Audit report: [`docs/AUDIT_REPORT.md`](docs/AUDIT_REPORT.md) · [`data/audit_report.json`](data/audit_report.json)
 - 🧪 Holdout validation: [`docs/HOLDOUT_REPORT.md`](docs/HOLDOUT_REPORT.md) · [`data/holdout_report.json`](data/holdout_report.json)
 - 🧩 External-pattern suite: [`docs/EXTERNAL_PATTERNS.md`](docs/EXTERNAL_PATTERNS.md) · [`data/external_patterns_report.json`](data/external_patterns_report.json)
 - 🛡️ Security boundary & threat model: [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md)
-- 🔁 CI workflow: [`ci/graderproof-ci.yml`](ci/graderproof-ci.yml) (3 jobs: clean runner · container · read-only no-network docker)
+- 🔁 CI (GitHub Actions, **green**): [run 52943667891](https://github.com/pinuna/graderproof/actions/runs/52943667891) · [`ci/graderproof-ci.yml`](ci/graderproof-ci.yml) (3 jobs: clean runner · container · read-only no-network docker)
 - ⚖️ MIT License · solo entry (`pinuna`)
 
 ---
@@ -217,22 +219,23 @@ task data, no third-party data copied):
 **12 confirmed exploits · 12/12 blocked · 0 residual · gold 2/2 preserved.** Full report:
 [`docs/EXTERNAL_PATTERNS.md`](docs/EXTERNAL_PATTERNS.md).
 
-## 4c. CI — reproducible clean-environment execution
+## 4c. CI — reproducible clean-environment execution (green)
 
-[`ci/graderproof-ci.yml`](ci/graderproof-ci.yml) is a GitHub Actions workflow with three jobs that
-re-run the 24 tests, the deterministic core benchmark, the holdout validation and the
-external-pattern suite:
+[`.github/workflows/graderproof-ci.yml`](.github/workflows/graderproof-ci.yml) (source copy:
+[`ci/graderproof-ci.yml`](ci/graderproof-ci.yml)) runs on every push to `main` and has **three
+jobs, all green** on the first run
+([run 52943667891](https://github.com/pinuna/graderproof/actions/runs/52943667891), 2026-12-31,
+commit `089f229`):
 
-1. `tests` — `ubuntu-latest` + Python 3.12, asserting the headline numbers (35 deterministic core
-   findings, 39/39 with LLM, 21/21 holdout recall, 0 false positives, 12/12 external patterns);
-2. `container-isolation` — the same suite inside a clean `python:3.12-slim` container;
-3. `docker-isolation` — the same suite inside `docker run --network none --read-only --user
-   65534:65534 --cap-drop ALL --pids-limit 512 --memory 1g` (the production worker recipe).
+| Job | Runner | Result |
+|---|---|---|
+| `tests` | `ubuntu-latest` + Python 3.12 | 24 tests OK · deterministic core benchmark **35 confirmed, 35/35 blocked, 0 residual, gold 10/10** · holdout **21/21** recall (v1.0 12 → v1.1 19 → v1.2 21), 0 false positives · external patterns **12/12** blocked · headline assertions pass |
+| `container-isolation` | job container `python:3.12-slim` | the same suite inside a clean container image with only Python + pytest |
+| `docker-isolation` | `docker run --network none --read-only --user 65534:65534 --cap-drop ALL --pids-limit 512 --memory 1g` | the same suite inside the production worker recipe (read-only, no network, unprivileged) |
 
-> **Status:** the workflow file is committed under `ci/` because the GitHub connection used for
-> this repository is a GitHub App installation token **without the Workflows permission**, so
-> GitHub refuses pushes that create `.github/workflows/*.yml`. One web-UI step activates it:
-> create `.github/workflows/graderproof-ci.yml` with the content of `ci/graderproof-ci.yml`.
+The workflow fails the job if any headline number drifts (35 deterministic core findings, 39/39
+with the LLM run, 21/21 holdout recall, 14/14 classes, 0 negative-control findings, 12/12
+external-pattern findings). Log excerpt: `work/beyondtomorrow-20261231/evidence/ci-run-52943667891.log`.
 
 ---
 

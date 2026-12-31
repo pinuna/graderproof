@@ -28,20 +28,17 @@ W, H, FPS = 1920, 1080, 30
 SCENES = [
     ("img", ROOT / "docs/deck/slide-01.png", "s01", None),
     ("img", ROOT / "docs/deck/slide-02.png", "s02", None),
-    ("img", ROOT / "docs/deck/slide-03.png", "s03", None),
-    ("img", ROOT / "docs/deck/slide-04.png", "s04", None),
-    ("img", ROOT / "docs/deck/slide-05.png", "s05", None),
-    ("img", ROOT / "docs/deck/slide-06.png", "s06", None),
-    ("img", ROOT / "docs/deck/slide-07.png", "s07", None),
-    ("video", VIDEO / "raw/dashboard.webm", "s08", 16.0),
-    ("video", VIDEO / "raw/terminal.webm", "s09", 13.0),
-    ("img", ROOT / "docs/deck/slide-08.png", "s10", None),
-    ("img", ROOT / "docs/deck/slide-09.png", "s11", None),
-    ("img", ROOT / "docs/deck/slide-10.png", "s12", None),
-    ("img", ROOT / "docs/deck/slide-11.png", "s13", None),
-    ("img", ROOT / "docs/deck/slide-12.png", "s14", None),
+    ("img", ROOT / "docs/deck/slide-04.png", "s03", None),
+    ("img", ROOT / "docs/deck/slide-05.png", "s04", None),
+    ("video", VIDEO / "raw/dashboard.webm", "s06", 24.0),
+    ("video", VIDEO / "raw/terminal.webm", "s07", 16.5),
+    ("img", ROOT / "docs/deck/slide-08.png", "s08", None),
+    ("img", ROOT / "docs/deck/slide-09.png", "s09", None),
+    ("img", ROOT / "docs/deck/slide-10.png", "s10", None),
+    ("img", ROOT / "docs/deck/slide-11.png", "s11", None),
+    ("img", ROOT / "docs/deck/slide-15.png", "s14", None),
 ]
-PAD = 0.40
+PAD = 0.35
 LEAD = 0.15
 
 

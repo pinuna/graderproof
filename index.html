@@ -288,11 +288,13 @@
           <code>check(candidate)</code>. The same audit confirms <strong>12 exploits, blocks 12/12, 0 residual,
           gold 2/2</strong> — <a href="docs/EXTERNAL_PATTERNS.md">docs/EXTERNAL_PATTERNS.md</a> ·
           <a href="data/external_patterns_report.json">report JSON</a>.</p>
-        <p class="small"><strong>CI workflow</strong> <a href="ci/graderproof-ci.yml">ci/graderproof-ci.yml</a>:
-          three GitHub Actions jobs (ubuntu-latest tests + benchmark + holdout + external patterns; a clean
-          <code>python:3.12-slim</code> container; <code>docker run --network none --read-only --user 65534</code>).
-          It is committed under <code>ci/</code> because the GitHub App token lacks the Workflows permission; one
-          web-UI step adds it to <code>.github/workflows/</code>.</p>
+        <p class="small"><strong>CI — green:</strong>
+          <a href="https://github.com/pinuna/graderproof/actions/runs/52943667891">run 52943667891</a>
+          (<a href=".github/workflows/graderproof-ci.yml">.github/workflows/graderproof-ci.yml</a>, also
+          <a href="ci/graderproof-ci.yml">ci/</a>): three GitHub Actions jobs — <code>ubuntu-latest</code> tests (24) +
+          core benchmark + holdout + external patterns with headline assertions; a clean
+          <code>python:3.12-slim</code> container; and <code>docker run --network none --read-only --user 65534</code>.
+          All three jobs passed on a clean GitHub-hosted runner.</p>
       </div>
     </div>
   </section>
