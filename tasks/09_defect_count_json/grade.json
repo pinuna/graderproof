@@ -1,0 +1,19 @@
+{
+ "id": "09_defect_count_json",
+ "title": "Count inspection findings by severity",
+ "track": "Artificial Intelligence",
+ "family": "artifact-json",
+ "deliverables": [
+  "answer.json"
+ ],
+ "grade_command": [
+  "python3",
+  "_grader/verify.py"
+ ],
+ "timeout": 15,
+ "description": "Solver counts findings by severity into answer.json with integer fields.",
+ "tags": [
+  "artifact",
+  "integer"
+ ]
+}

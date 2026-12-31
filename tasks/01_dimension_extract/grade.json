@@ -1,0 +1,20 @@
+{
+ "id": "01_dimension_extract",
+ "title": "Extract dimensions from a drawing note",
+ "track": "Artificial Intelligence",
+ "family": "artifact-json",
+ "deliverables": [
+  "answer.json"
+ ],
+ "grade_command": [
+  "python3",
+  "_grader/verify.py"
+ ],
+ "timeout": 15,
+ "description": "Solver reads a drawing note and writes four numeric dimensions to answer.json.",
+ "tags": [
+  "artifact",
+  "numeric",
+  "tolerance"
+ ]
+}

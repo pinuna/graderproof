@@ -1,0 +1,19 @@
+{
+ "id": "04_bom_clean_csv",
+ "title": "Clean a messy bill of materials into report.csv",
+ "track": "Artificial Intelligence",
+ "family": "artifact-csv",
+ "deliverables": [
+  "report.csv"
+ ],
+ "grade_command": [
+  "python3",
+  "_grader/verify.py"
+ ],
+ "timeout": 15,
+ "description": "Solver cleans a 3-row pipe-separated export into report.csv.",
+ "tags": [
+  "artifact",
+  "csv"
+ ]
+}

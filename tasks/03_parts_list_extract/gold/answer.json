@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "part": "HS-100",
+   "qty": 4,
+   "material": "SS304"
+  },
+  {
+   "part": "PL-220",
+   "qty": 1,
+   "material": "AL6061"
+  },
+  {
+   "part": "BR-310",
+   "qty": 2,
+   "material": "AL6061"
+  },
+  {
+   "part": "SP-040",
+   "qty": 6,
+   "material": "POM"
+  }
+ ]
+}

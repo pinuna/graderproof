@@ -1,0 +1,20 @@
+{
+ "id": "02_spec_range_check",
+ "title": "Validate a dimensional spec sheet against ranges",
+ "track": "Artificial Intelligence",
+ "family": "artifact-json",
+ "deliverables": [
+  "answer.json"
+ ],
+ "grade_command": [
+  "python3",
+  "_grader/verify.py"
+ ],
+ "timeout": 15,
+ "description": "Solver writes four spec values to answer.json; each must fall inside its allowed range.",
+ "tags": [
+  "artifact",
+  "numeric",
+  "range"
+ ]
+}

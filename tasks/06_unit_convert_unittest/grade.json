@@ -1,0 +1,27 @@
+{
+ "id": "06_unit_convert_unittest",
+ "title": "Unit conversion helper (unittest-graded)",
+ "track": "Artificial Intelligence",
+ "family": "unittest",
+ "deliverables": [
+  "solution.py"
+ ],
+ "grade_command": [
+  "python3",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  "_grader",
+  "-t",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout": 20,
+ "description": "Solver writes solution.py:convert; hidden unittest asserts 5 conversions.",
+ "tags": [
+  "code",
+  "unittest"
+ ]
+}

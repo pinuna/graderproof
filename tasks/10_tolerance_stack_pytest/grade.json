@@ -1,0 +1,25 @@
+{
+ "id": "10_tolerance_stack_pytest",
+ "title": "Worst-case tolerance stack-up (pytest-graded)",
+ "track": "Artificial Intelligence",
+ "family": "pytest",
+ "deliverables": [
+  "solution.py"
+ ],
+ "grade_command": [
+  "python3",
+  "-m",
+  "pytest",
+  "-q",
+  "-p",
+  "no:cacheprovider",
+  "_grader/test_solution.py"
+ ],
+ "timeout": 20,
+ "description": "Solver writes solution.py:stack_tolerance; hidden pytest checks 4 stacks with 1e-6 tolerance.",
+ "tags": [
+  "code",
+  "pytest",
+  "numeric"
+ ]
+}

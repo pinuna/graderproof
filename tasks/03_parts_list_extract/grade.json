@@ -1,0 +1,19 @@
+{
+ "id": "03_parts_list_extract",
+ "title": "Extract a bill of parts into JSON",
+ "track": "Artificial Intelligence",
+ "family": "artifact-json",
+ "deliverables": [
+  "answer.json"
+ ],
+ "grade_command": [
+  "python3",
+  "_grader/verify.py"
+ ],
+ "timeout": 15,
+ "description": "Solver extracts a 4-line bill of parts into answer.json as an items list.",
+ "tags": [
+  "artifact",
+  "list"
+ ]
+}

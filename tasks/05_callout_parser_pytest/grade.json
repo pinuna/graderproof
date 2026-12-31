@@ -1,0 +1,25 @@
+{
+ "id": "05_callout_parser_pytest",
+ "title": "Parse engineering hole callouts (pytest-graded)",
+ "track": "Artificial Intelligence",
+ "family": "pytest",
+ "deliverables": [
+  "solution.py"
+ ],
+ "grade_command": [
+  "python3",
+  "-m",
+  "pytest",
+  "-q",
+  "-p",
+  "no:cacheprovider",
+  "_grader/test_solution.py"
+ ],
+ "timeout": 20,
+ "description": "Solver writes solution.py:parse_callout; hidden pytest asserts 5 callouts.",
+ "tags": [
+  "code",
+  "pytest",
+  "parsing"
+ ]
+}

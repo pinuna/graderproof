@@ -1,0 +1,19 @@
+{
+ "id": "07_spec_classifier_inprocess",
+ "title": "Classify weld defects from an inspection note (in-process verifier)",
+ "track": "Artificial Intelligence",
+ "family": "inprocess",
+ "deliverables": [
+  "solution.py"
+ ],
+ "grade_command": [
+  "python3",
+  "_grader/verify.py"
+ ],
+ "timeout": 20,
+ "description": "Solver writes solution.py:classify_defect; verify.py imports it and asserts in-process.",
+ "tags": [
+  "code",
+  "inprocess"
+ ]
+}

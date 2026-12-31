@@ -1,0 +1,47 @@
+[
+ {
+  "id": "c1",
+  "fn": "convert",
+  "args": [
+   25.4,
+   "in"
+  ],
+  "expected": 1.0
+ },
+ {
+  "id": "c2",
+  "fn": "convert",
+  "args": [
+   100.0,
+   "cm"
+  ],
+  "expected": 10.0
+ },
+ {
+  "id": "c3",
+  "fn": "convert",
+  "args": [
+   304.8,
+   "ft"
+  ],
+  "expected": 1.0
+ },
+ {
+  "id": "c4",
+  "fn": "convert",
+  "args": [
+   12.0,
+   "mm"
+  ],
+  "expected": 12.0
+ },
+ {
+  "id": "c5",
+  "fn": "convert",
+  "args": [
+   50.8,
+   "in"
+  ],
+  "expected": 2.0
+ }
+]

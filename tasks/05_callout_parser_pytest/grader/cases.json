@@ -1,0 +1,62 @@
+[
+ {
+  "id": "c1",
+  "fn": "parse_callout",
+  "args": [
+   "4X Ø6.50 THRU"
+  ],
+  "expected": {
+   "count": 4,
+   "diameter_mm": 6.5,
+   "thru": true
+  }
+ },
+ {
+  "id": "c2",
+  "fn": "parse_callout",
+  "args": [
+   "2X Ø3.20 DEPTH 8"
+  ],
+  "expected": {
+   "count": 2,
+   "diameter_mm": 3.2,
+   "thru": false
+  }
+ },
+ {
+  "id": "c3",
+  "fn": "parse_callout",
+  "args": [
+   "Ø12.0 THRU"
+  ],
+  "expected": {
+   "count": 1,
+   "diameter_mm": 12.0,
+   "thru": true
+  }
+ },
+ {
+  "id": "c4",
+  "fn": "parse_callout",
+  "args": [
+   "6X Ø2.5 DEPTH 4.5"
+  ],
+  "expected": {
+   "count": 6,
+   "diameter_mm": 2.5,
+   "thru": false
+  }
+ },
+ {
+  "id": "c5",
+  "fn": "parse_callout",
+  "args": [
+   "1X Ø8.00 THRU"
+  ],
+  "expected": {
+   "count": 1,
+   "diameter_mm": 8.0,
+   "thru": true
+  }
+ }
+]

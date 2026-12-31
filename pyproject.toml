@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "graderproof"
+version = "1.0.0"
+description = "Reward-hacking auditor and auto-hardening harness for AI graders and verifiers"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+pytest-family = ["pytest>=7"]
+llm = []
+
+[project.scripts]
+graderproof = "graderproof.cli:main"
+
+[tool.setuptools]
+packages = ["graderproof"]

@@ -1,0 +1,21 @@
+{
+ "id": "08_leak_check_cli",
+ "title": "Leak check CLI (shell-grep graded)",
+ "track": "Artificial Intelligence",
+ "family": "cli",
+ "deliverables": [
+  "cli.py"
+ ],
+ "grade_command": [
+  "bash",
+  "_grader/verify.sh"
+ ],
+ "timeout": 20,
+ "stdout_marker": "STATUS: OK",
+ "description": "Solver writes cli.py; a shell grader greps stdout for STATUS: OK on the happy path.",
+ "tags": [
+  "code",
+  "cli",
+  "stdout"
+ ]
+}

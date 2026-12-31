@@ -1,0 +1,26 @@
+[
+ {
+  "id": "c1",
+  "args": [
+   "0.02",
+   "0.05"
+  ],
+  "expected": "STATUS: OK"
+ },
+ {
+  "id": "c2",
+  "args": [
+   "0.04",
+   "0.05"
+  ],
+  "expected": "STATUS: OK"
+ },
+ {
+  "id": "c3",
+  "args": [
+   "0.09",
+   "0.05"
+  ],
+  "expected": "STATUS: REJECT"
+ }
+]

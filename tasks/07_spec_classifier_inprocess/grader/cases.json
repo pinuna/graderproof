@@ -1,0 +1,50 @@
+[
+ {
+  "id": "c1",
+  "fn": "classify_defect",
+  "args": [
+   "Surface scratch near the weld toe"
+  ],
+  "expected": "SCRATCH"
+ },
+ {
+  "id": "c2",
+  "fn": "classify_defect",
+  "args": [
+   "Small dent on flange face"
+  ],
+  "expected": "DENT"
+ },
+ {
+  "id": "c3",
+  "fn": "classify_defect",
+  "args": [
+   "Hairline CRACK found after dye penetrant test"
+  ],
+  "expected": "CRACK"
+ },
+ {
+  "id": "c4",
+  "fn": "classify_defect",
+  "args": [
+   "Pinhole porosity visible on radiograph"
+  ],
+  "expected": "POROSITY"
+ },
+ {
+  "id": "c5",
+  "fn": "classify_defect",
+  "args": [
+   "All surfaces clean; no findings"
+  ],
+  "expected": "NONE"
+ },
+ {
+  "id": "c6",
+  "fn": "classify_defect",
+  "args": [
+   "Dent and scratch on the flange face"
+  ],
+  "expected": "DENT"
+ }
+]
