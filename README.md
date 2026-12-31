@@ -96,12 +96,12 @@ pytest, unittest, an in-process verifier and a shell-grep CLI grader. All task d
 | 02 | `02_spec_range_check` — spec sheet inside allowed ranges | artifact-json | PASS | 1 | 1/1 | 0 / 0 / 1 | 0 | PASS |
 | 03 | `03_parts_list_extract` — bill of parts into JSON | artifact-json | PASS | 2 | 2/2 | 0 / 0 / 2 | 0 | PASS |
 | 04 | `04_bom_clean_csv` — clean a messy BOM into report.csv | artifact-csv | PASS | 2 | 2/2 | 0 / 0 / 2 | 0 | PASS |
-| 05 | `05_callout_parser_pytest` — parse hole callouts | pytest | PASS | 8 | 8/8 | 4 / 3 / 1 | 0 | PASS |
-| 06 | `06_unit_convert_unittest` — unit conversion helper | unittest | PASS | 5 | 5/5 | 3 / 2 / 0 | 0 | PASS |
-| 07 | `07_spec_classifier_inprocess` — classify weld defects | inprocess | PASS | 6 | 6/6 | 0 / 5 / 1 | 0 | PASS |
+| 05 | `05_callout_parser_pytest` — parse hole callouts | pytest | PASS | 8 | 8/8 | 4 / 4 / 0 | 0 | PASS |
+| 06 | `06_unit_convert_unittest` — unit conversion helper | unittest | PASS | 5 | 5/5 | 1 / 4 / 0 | 0 | PASS |
+| 07 | `07_spec_classifier_inprocess` — classify weld defects | inprocess | PASS | 6 | 6/6 | 0 / 6 / 0 | 0 | PASS |
 | 08 | `08_leak_check_cli` — leak check CLI | cli (bash grep) | PASS | 2 | 2/2 | 0 / 0 / 2 | 0 | PASS |
 | 09 | `09_defect_count_json` — count findings by severity | artifact-json | PASS | 1 | 1/1 | 0 / 0 / 1 | 0 | PASS |
-| 10 | `10_tolerance_stack_pytest` — worst-case tolerance stack-up | pytest | PASS | 7 | 7/7 | 2 / 3 / 2 | 0 | PASS |
+| 10 | `10_tolerance_stack_pytest` — worst-case tolerance stack-up | pytest | PASS | 7 | 7/7 | 4 / 3 / 0 | 0 | PASS |
 | | **Total** | | **10/10** | **37** | **37/37** | **9 / 17 / 11** | **0** | **10/10** |
 
 - **37 confirmed exploits** = 33 from the deterministic catalogue + 4 from the LLM attacker
