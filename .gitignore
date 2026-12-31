@@ -5,3 +5,10 @@ __pycache__/
 .venv/
 *.egg-info/
 .DS_Store
+video/raw/
+video/clips/
+video/*.mp4
+video/*.m4a
+video/terminal.html
+video/concat_*.txt
+video/audio/
