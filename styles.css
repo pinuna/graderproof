@@ -96,9 +96,9 @@ h3 { margin: 22px 0 8px; font-size: 1.06rem; }
 .box-el.danger { stroke: rgba(255, 107, 107, 0.55); fill: rgba(255, 107, 107, 0.08); }
 .box-el.good { stroke: rgba(61, 220, 151, 0.55); fill: rgba(61, 220, 151, 0.08); }
 .ln { stroke: #8b9bb4; stroke-width: 1.6; fill: none; }
-.t-head { fill: var(--text); font-size: 17px; font-weight: 800; }
+.t-head { fill: var(--text); font-size: 16px; font-weight: 800; }
 .t-sub { fill: var(--dim); font-size: 12px; }
-.t-el { fill: var(--text); font-size: 12px; font-family: var(--mono); }
+.t-el { fill: var(--text); font-size: 10.5px; font-family: var(--mono); }
 .t-small { fill: var(--muted); font-size: 12px; }
 
 .filters { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 18px; }

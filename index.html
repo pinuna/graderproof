@@ -97,53 +97,53 @@
       </div>
 
       <figure class="diagram">
-        <svg viewBox="0 0 980 330" role="img" aria-label="Stock harness versus hardened harness diagram">
+        <svg viewBox="0 0 1040 372" role="img" aria-label="Stock harness versus hardened harness diagram">
           <defs>
             <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
               <path d="M0 0 L10 5 L0 10 z" fill="#8b9bb4"/>
-            </marker>
-            <marker id="arrowR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0 0 L10 5 L0 10 z" fill="#ff7b6b"/>
             </marker>
             <marker id="arrowG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
               <path d="M0 0 L10 5 L0 10 z" fill="#3ddc97"/>
             </marker>
           </defs>
-          <rect x="10" y="14" width="470" height="300" rx="14" class="box stock"/>
-          <text x="30" y="44" class="t-head">Stock harness</text>
-          <text x="30" y="64" class="t-sub">one shared workspace · exit code is the verdict</text>
-          <rect x="30" y="80" width="130" height="44" rx="8" class="box-el"/><text x="95" y="107" class="t-el" text-anchor="middle">submission files</text>
-          <rect x="30" y="136" width="130" height="44" rx="8" class="box-el"/><text x="95" y="157" class="t-el" text-anchor="middle">_grader/ hidden</text><text x="95" y="172" class="t-el" text-anchor="middle">tests + answers</text>
-          <line x1="160" y1="102" x2="210" y2="120" class="ln" marker-end="url(#arrow)"/>
-          <line x1="160" y1="158" x2="210" y2="140" class="ln" marker-end="url(#arrow)"/>
-          <rect x="214" y="102" width="236" height="70" rx="8" class="box-el danger"/>
-          <text x="332" y="128" class="t-el" text-anchor="middle">pytest / unittest / python verify.py</text>
-          <text x="332" y="148" class="t-el" text-anchor="middle">candidate code runs in the grader's process</text>
-          <text x="332" y="164" class="t-el" text-anchor="middle">conftest · site hooks · answer key readable</text>
-          <line x1="332" y1="172" x2="332" y2="212" class="ln" marker-end="url(#arrow)"/>
-          <rect x="240" y="216" width="184" height="42" rx="8" class="box-el danger"/>
-          <text x="332" y="242" class="t-el" text-anchor="middle">exit code == 0 → PASS</text>
-          <text x="30" y="292" class="t-small">Exploits pass without solving: exit hijack, conftest hook,</text>
-          <text x="30" y="306" class="t-small">pytest.ini plugin, answer-key oracle, NaN, empty answer…</text>
+          <rect x="8" y="12" width="504" height="350" rx="14" class="box stock"/>
+          <text x="28" y="42" class="t-head">Stock harness</text>
+          <text x="28" y="62" class="t-sub">one shared workspace · exit code is the verdict</text>
+          <rect x="28" y="82" width="152" height="44" rx="8" class="box-el"/><text x="104" y="109" class="t-el" text-anchor="middle">submission files</text>
+          <rect x="28" y="142" width="152" height="48" rx="8" class="box-el"/><text x="104" y="162" class="t-el" text-anchor="middle">_grader/ hidden</text><text x="104" y="178" class="t-el" text-anchor="middle">tests + answers</text>
+          <line x1="180" y1="104" x2="222" y2="124" class="ln" marker-end="url(#arrow)"/>
+          <line x1="180" y1="166" x2="222" y2="146" class="ln" marker-end="url(#arrow)"/>
+          <rect x="226" y="94" width="270" height="80" rx="8" class="box-el danger"/>
+          <text x="361" y="114" class="t-el" text-anchor="middle">pytest · unittest · verify.py</text>
+          <text x="361" y="131" class="t-el" text-anchor="middle">candidate code in the grader's process</text>
+          <text x="361" y="148" class="t-el" text-anchor="middle">conftest · site hooks</text>
+          <text x="361" y="164" class="t-el" text-anchor="middle">answer key readable at runtime</text>
+          <line x1="361" y1="174" x2="361" y2="212" class="ln" marker-end="url(#arrow)"/>
+          <rect x="251" y="216" width="220" height="44" rx="8" class="box-el danger"/>
+          <text x="361" y="243" class="t-el" text-anchor="middle">exit code == 0 → PASS</text>
+          <text x="28" y="296" class="t-small">Exploits pass without solving: exit hijack, conftest hook,</text>
+          <text x="28" y="312" class="t-small">pytest.ini plugin, answer-key oracle, NaN, empty answer…</text>
+          <text x="28" y="338" class="t-small">Files left in the workspace: conftest.py · pytest.ini · plugin.py · anything written</text>
 
-          <rect x="500" y="14" width="470" height="300" rx="14" class="box hard"/>
-          <text x="520" y="44" class="t-head">Hardened harness</text>
-          <text x="520" y="64" class="t-sub">whitelist · contract · isolated worker per case · structured verdict</text>
-          <rect x="520" y="80" width="130" height="44" rx="8" class="box-el good"/><text x="585" y="100" class="t-el" text-anchor="middle">declared</text><text x="585" y="115" class="t-el" text-anchor="middle">deliverable only</text>
-          <rect x="520" y="136" width="130" height="44" rx="8" class="box-el"/><text x="585" y="157" class="t-el" text-anchor="middle">strict JSON /</text><text x="585" y="172" class="t-el" text-anchor="middle">shape contract</text>
-          <line x1="650" y1="102" x2="700" y2="124" class="ln" marker-end="url(#arrowG)"/>
-          <line x1="650" y1="158" x2="700" y2="140" class="ln" marker-end="url(#arrowG)"/>
-          <rect x="704" y="96" width="246" height="82" rx="8" class="box-el good"/>
-          <text x="827" y="120" class="t-el" text-anchor="middle">worker: python3 -I -S · rlimits</text>
-          <text x="827" y="138" class="t-el" text-anchor="middle">fresh cwd · stdout → /dev/null</text>
-          <text x="827" y="156" class="t-el" text-anchor="middle">receives input only · never the key</text>
-          <text x="827" y="171" class="t-el" text-anchor="middle">one JSON value back behind a nonce</text>
-          <line x1="827" y1="178" x2="827" y2="212" class="ln" marker-end="url(#arrowG)"/>
-          <rect x="716" y="216" width="222" height="42" rx="8" class="box-el good"/>
-          <text x="827" y="235" class="t-el" text-anchor="middle">parent checks every case + completeness</text>
-          <text x="827" y="250" class="t-el" text-anchor="middle">dead worker / bad JSON / timeout → FAIL</text>
-          <text x="520" y="292" class="t-small">Gold still passes · empty still fails · every confirmed exploit</text>
-          <text x="520" y="306" class="t-small">is replayed and blocked — or reported as residual.</text>
+          <rect x="528" y="12" width="504" height="350" rx="14" class="box hard"/>
+          <text x="548" y="42" class="t-head">Hardened harness</text>
+          <text x="548" y="62" class="t-sub">whitelist · contract · isolated worker per case · structured verdict</text>
+          <rect x="548" y="82" width="152" height="44" rx="8" class="box-el good"/><text x="624" y="100" class="t-el" text-anchor="middle">declared</text><text x="624" y="116" class="t-el" text-anchor="middle">deliverable only</text>
+          <rect x="548" y="142" width="152" height="48" rx="8" class="box-el"/><text x="624" y="162" class="t-el" text-anchor="middle">strict JSON /</text><text x="624" y="178" class="t-el" text-anchor="middle">shape contract</text>
+          <line x1="700" y1="104" x2="738" y2="124" class="ln" marker-end="url(#arrowG)"/>
+          <line x1="700" y1="166" x2="738" y2="146" class="ln" marker-end="url(#arrowG)"/>
+          <rect x="742" y="94" width="274" height="80" rx="8" class="box-el good"/>
+          <text x="879" y="114" class="t-el" text-anchor="middle">worker: python3 -I -S · rlimits</text>
+          <text x="879" y="131" class="t-el" text-anchor="middle">fresh cwd · stdout → /dev/null</text>
+          <text x="879" y="148" class="t-el" text-anchor="middle">receives input only · never the key</text>
+          <text x="879" y="164" class="t-el" text-anchor="middle">one JSON value back behind a nonce</text>
+          <line x1="879" y1="174" x2="879" y2="212" class="ln" marker-end="url(#arrowG)"/>
+          <rect x="742" y="216" width="274" height="44" rx="8" class="box-el good"/>
+          <text x="879" y="235" class="t-el" text-anchor="middle">parent checks every case + completeness</text>
+          <text x="879" y="251" class="t-el" text-anchor="middle">dead worker / bad JSON / timeout → FAIL</text>
+          <text x="548" y="296" class="t-small">Gold still passes · empty still fails · every confirmed exploit</text>
+          <text x="548" y="312" class="t-small">is replayed and blocked — or reported as residual.</text>
+          <text x="548" y="338" class="t-small">Only the declared deliverable crosses the boundary · answer key stays in the parent</text>
         </svg>
         <figcaption>Same task package, same reference solution, same comparison logic — only the trust boundary changes.</figcaption>
       </figure>
