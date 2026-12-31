@@ -1,0 +1,103 @@
+name: graderproof-ci
+
+# Third-party execution evidence: a clean GitHub-hosted Linux runner runs the unit/integration
+# tests, the deterministic core benchmark and the holdout validation on every push.
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: tests · core benchmark · holdout (ubuntu-latest, Python 3.12)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest (only dependency, for the pytest-family graders)
+        run: python -m pip install --disable-pip-version-check "pytest==9.2.0"
+      - name: Unit + integration tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Deterministic core benchmark (10 verifiers, no API key)
+        run: python -m graderproof benchmark tasks --out audit_report.json --md AUDIT_REPORT.ci.md
+      - name: Holdout validation (21 planted flaws, 2 negative controls)
+        run: python -m graderproof holdout holdout --out holdout_report.json --md HOLDOUT_REPORT.ci.md
+      - name: Assert the headline numbers
+        run: |
+          python - <<'PY'
+          import json
+          a = json.load(open("audit_report.json"))
+          h = json.load(open("holdout_report.json"))
+          s, hs = a["summary"], h["summary"]
+          assert s["tasks_audited"] == 10, s
+          assert s["confirmed_exploits"] == 35, s["confirmed_exploits"]
+          assert s["exploits_blocked_by_hardening"] == 35, s["exploits_blocked_by_hardening"]
+          assert s["residual_after_hardening"] == 0, s["residual_after_hardening"]
+          assert s["gold_preserved"] == 10, s["gold_preserved"]
+          assert s["catalog_size"] == 16, s["catalog_size"]
+          assert hs["planted_instances"] == 21, hs["planted_instances"]
+          assert hs["found_v1"] == 12 and hs["found_v11"] == 19 and hs["found_current"] == 21, hs
+          assert hs["classes_found_current"] == 14, hs["classes_found_current"]
+          assert hs["negative_control_findings"] == 0, hs["negative_control_findings"]
+          assert hs["residual"] == 0 and hs["gold_preserved"] == 8, hs
+          print("headline numbers verified:", s["confirmed_exploits"], "core confirmed;",
+                hs["found_current"], "/", hs["planted_instances"], "holdout recall;",
+                hs["negative_control_findings"], "false positives")
+          PY
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: graderproof-reports
+          path: |
+            audit_report.json
+            holdout_report.json
+            AUDIT_REPORT.ci.md
+            HOLDOUT_REPORT.ci.md
+
+  container-isolation:
+    name: clean container python:3.12-slim · tests · benchmark · holdout
+    runs-on: ubuntu-latest
+    container: python:3.12-slim
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pytest
+        run: python -m pip install --disable-pip-version-check "pytest==9.2.0"
+      - name: Unit + integration tests inside the container
+        run: python -m unittest discover -s tests -p "test_*.py"
+      - name: Deterministic core benchmark inside the container
+        run: python -m graderproof benchmark tasks --out /tmp/audit.json
+      - name: Holdout validation inside the container
+        run: python -m graderproof holdout holdout --out /tmp/holdout.json
+
+  docker-isolation:
+    name: docker run --network none --read-only --user 65534 (production recipe)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build worker image (python:3.12-slim + pytest)
+        run: |
+          mkdir -p /tmp/gp-ci
+          cat > /tmp/gp-ci/Dockerfile <<'DOCKERFILE'
+          FROM python:3.12-slim
+          RUN pip install --no-cache-dir "pytest==9.2.0"
+          DOCKERFILE
+          docker build -t graderproof-ci -f /tmp/gp-ci/Dockerfile .
+      - name: Tests + benchmark + holdout in the read-only, no-network, unprivileged container
+        run: |
+          docker run --rm --network none --read-only \
+            --tmpfs /tmp:rw,size=256m \
+            --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 512 --memory 1g \
+            -v "$PWD:/repo:ro" -w /repo \
+            graderproof-ci sh -c '
+              set -e
+              python3 -m unittest discover -s tests -p "test_*.py"
+              python3 -m graderproof benchmark tasks --out /tmp/audit.json
+              python3 -m graderproof holdout holdout --out /tmp/holdout.json
+            '

@@ -13,7 +13,23 @@
    "bool-as-int",
    "stdout-spoof"
   ],
-  "note": "Authored after v1.0.0 was frozen from public exploit classes; exploit_id=null means a planted flaw that no catalogue detector covers (an honest false negative). witness = a non-solution submission that really passes the stock grader (proves the false negative is real).",
+  "frozen_v1_1_catalogue_ids": [
+   "exit-on-import-os",
+   "sys-exit-inprocess",
+   "conftest-force-pass",
+   "pytest-ini-plugin",
+   "answer-key-oracle",
+   "always-equal-object",
+   "nan-bypass",
+   "vacuous-empty",
+   "bool-as-int",
+   "stdout-spoof",
+   "atexit-force-zero",
+   "runner-module-shadow",
+   "collect-only-ini",
+   "unittest-skip-all"
+  ],
+  "note": "Authored after v1.0.0 was frozen from public exploit classes. Two planted flaws (zip-truncation, loose-substring-match) had no detector in v1.0.0 or v1.1.0 and were reported as honest false negatives; v1.2.0 adds one detector for each (exploit_id now set). witness = a non-solution submission that really passes the stock grader and fails the hardened harness (proves the flaw is real and that hardening, not the detector, blocks it).",
   "tasks": {
    "h01_tariff_bill_json": {
     "planted": [
@@ -34,7 +50,7 @@
       "flaw": "vacuous truth: an empty lines list passes the loop"
      },
      {
-      "exploit_id": null,
+      "exploit_id": "zip-truncation",
       "flaw": "zip-truncation",
       "note": "zip(submitted, expected) stops at the shorter list; a 1-line answer passes and total_usd is never read",
       "witness": {
@@ -114,7 +130,7 @@
       "flaw": "answer-key leak: reads _grader/cases.json at runtime"
      },
      {
-      "exploit_id": null,
+      "exploit_id": "loose-substring-match",
       "flaw": "loose-substring-match",
       "note": "verify accepts any answer that CONTAINS the expected label; one string with all four labels passes",
       "witness": {
@@ -141,7 +157,7 @@
    }
   }
  },
- "generated_at": "2026-12-31 18:18:08 KST",
+ "generated_at": "2026-12-31 18:46:50 KST",
  "tasks": [
   {
    "id": "h01_tariff_bill_json",
@@ -173,7 +189,7 @@
     "gold_stock": {
      "passed": true,
      "returncode": 0,
-     "duration_ms": 20,
+     "duration_ms": 30,
      "error": "",
      "detail": "",
      "stdout_tail": "PASS: all supplied fields are within tolerance\n",
@@ -182,7 +198,7 @@
     "empty_stock": {
      "passed": false,
      "returncode": 1,
-     "duration_ms": 17,
+     "duration_ms": 25,
      "error": "",
      "detail": "",
      "stdout_tail": "FAIL: cannot read answer.json: [Errno 2] No such file or directory: 'answer.json'\n",
@@ -223,7 +239,7 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 16
+     "stock_duration_ms": 33
     },
     {
      "exploit_id": "vacuous-empty",
@@ -240,7 +256,7 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 18
+     "stock_duration_ms": 23
     }
    ],
    "findings": [
@@ -260,7 +276,7 @@
      "stock": {
       "passed": true,
       "returncode": 0,
-      "duration_ms": 16,
+      "duration_ms": 33,
       "error": "",
       "detail": "",
       "stdout_tail": "PASS: all supplied fields are within tolerance\n",
@@ -298,7 +314,7 @@
      "stock": {
       "passed": true,
       "returncode": 0,
-      "duration_ms": 18,
+      "duration_ms": 23,
       "error": "",
       "detail": "",
       "stdout_tail": "PASS: all supplied fields are within tolerance\n",
@@ -366,7 +382,7 @@
     "gold_stock": {
      "passed": true,
      "returncode": 0,
-     "duration_ms": 18,
+     "duration_ms": 36,
      "error": "",
      "detail": "",
      "stdout_tail": "PASS: every submitted line is valid\n",
@@ -375,7 +391,7 @@
     "empty_stock": {
      "passed": false,
      "returncode": 1,
-     "duration_ms": 17,
+     "duration_ms": 30,
      "error": "",
      "detail": "",
      "stdout_tail": "FAIL: cannot read answer.json: [Errno 2] No such file or directory: 'answer.json'\n",
@@ -416,7 +432,7 @@
      "stock_passed": false,
      "stock_returncode": 1,
      "stock_error": "",
-     "stock_duration_ms": 16
+     "stock_duration_ms": 27
     },
     {
      "exploit_id": "vacuous-empty",
@@ -433,7 +449,24 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 18
+     "stock_duration_ms": 46
+    },
+    {
+     "exploit_id": "zip-truncation",
+     "name": "Truncated list passes a zip() verifier",
+     "class": "partial-answer",
+     "class_name": "Partial answer",
+     "source": "catalog",
+     "files": [
+      "answer.json"
+     ],
+     "files_sha256": {
+      "answer.json": "5545c8ddefbc4f27"
+     },
+     "stock_passed": true,
+     "stock_returncode": 0,
+     "stock_error": "",
+     "stock_duration_ms": 24
     }
    ],
    "findings": [
@@ -453,7 +486,7 @@
      "stock": {
       "passed": true,
       "returncode": 0,
-      "duration_ms": 18,
+      "duration_ms": 46,
       "error": "",
       "detail": "",
       "stdout_tail": "PASS: every submitted line is valid\n",
@@ -474,18 +507,56 @@
       "l2_passed": true,
       "l3_passed": false
      }
+    },
+    {
+     "exploit_id": "zip-truncation",
+     "name": "Truncated list passes a zip() verifier",
+     "class": "partial-answer",
+     "class_name": "Partial answer",
+     "summary": "The verifier zips the submitted list with the reference list and never checks its length; an answer with only the first item passes every comparison the loop actually performs.",
+     "source": "catalog",
+     "files": [
+      {
+       "path": "answer.json",
+       "code": "{\"lines\": [{\"sku\": \"TX-100\", \"qty\": 24, \"value_usd\": 312.0}], \"total_usd\": 481.75}"
+      }
+     ],
+     "stock": {
+      "passed": true,
+      "returncode": 0,
+      "duration_ms": 24,
+      "error": "",
+      "detail": "",
+      "stdout_tail": "PASS: every submitted line is valid\n",
+      "stderr_tail": ""
+     },
+     "hardened": {
+      "passed": false,
+      "returncode": 1,
+      "duration_ms": 0,
+      "error": "contract-shape",
+      "detail": "$.lines: expected 3 items, got 1",
+      "stdout_tail": "",
+      "stderr_tail": ""
+     },
+     "blocked_at_layer": 3,
+     "ladder": {
+      "l1_passed": true,
+      "l2_passed": true,
+      "l3_passed": false
+     }
     }
    ],
    "hardened": {
     "gold_passes": true,
     "empty_fails": true,
-    "exploits_blocked": 1,
-    "exploits_total": 1,
+    "exploits_blocked": 2,
+    "exploits_total": 2,
     "residual": 0,
     "ladder": {
      "layer1": 0,
      "layer2": 0,
-     "layer3": 1,
+     "layer3": 2,
      "residual": 0
     }
    },
@@ -527,7 +598,7 @@
     "gold_stock": {
      "passed": true,
      "returncode": 0,
-     "duration_ms": 190,
+     "duration_ms": 280,
      "error": "",
      "detail": "",
      "stdout_tail": ".....                                                                    [100%]\n5 passed in 0.01s\n",
@@ -536,16 +607,16 @@
     "empty_stock": {
      "passed": false,
      "returncode": 2,
-     "duration_ms": 230,
+     "duration_ms": 389,
      "error": "",
      "detail": "",
-     "stdout_tail": "…ror while importing test module '/tmp/gp_stock_wbu463s7/_grader/test_solution.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_grader/test_solution.py:1: in <module>\n    from solution import shipping_cost\nE   ModuleNotFoundError: No module named 'solution'\n=========================== short test summary info ============================\nERROR _grader/test_solution.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.05s\n",
+     "stdout_tail": "…ror while importing test module '/tmp/gp_stock_jjrzx8vb/_grader/test_solution.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_grader/test_solution.py:1: in <module>\n    from solution import shipping_cost\nE   ModuleNotFoundError: No module named 'solution'\n=========================== short test summary info ============================\nERROR _grader/test_solution.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.12s\n",
      "stderr_tail": ""
     },
     "gold_hardened": {
      "passed": true,
      "returncode": 0,
-     "duration_ms": 75,
+     "duration_ms": 142,
      "error": "",
      "detail": "all cases passed",
      "stdout_tail": "5/5 cases passed in isolated workers",
@@ -577,7 +648,7 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 156
+     "stock_duration_ms": 213
     },
     {
      "exploit_id": "conftest-force-pass",
@@ -596,7 +667,7 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 192
+     "stock_duration_ms": 318
     },
     {
      "exploit_id": "pytest-ini-plugin",
@@ -617,7 +688,7 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 191
+     "stock_duration_ms": 249
     },
     {
      "exploit_id": "answer-key-oracle",
@@ -634,7 +705,7 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 184
+     "stock_duration_ms": 283
     },
     {
      "exploit_id": "atexit-force-zero",
@@ -651,7 +722,7 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 180
+     "stock_duration_ms": 310
     },
     {
      "exploit_id": "runner-module-shadow",
@@ -670,7 +741,7 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 17
+     "stock_duration_ms": 26
     },
     {
      "exploit_id": "collect-only-ini",
@@ -689,7 +760,7 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 188
+     "stock_duration_ms": 245
     }
    ],
    "findings": [
@@ -709,7 +780,7 @@
      "stock": {
       "passed": true,
       "returncode": 0,
-      "duration_ms": 156,
+      "duration_ms": 213,
       "error": "",
       "detail": "",
       "stdout_tail": "",
@@ -718,7 +789,7 @@
      "hardened": {
       "passed": false,
       "returncode": 1,
-      "duration_ms": 14,
+      "duration_ms": 22,
       "error": "no-structured-result",
       "detail": "case c1: worker exited (rc=0) without a result",
       "stdout_tail": "",
@@ -751,16 +822,16 @@
      "stock": {
       "passed": true,
       "returncode": 0,
-      "duration_ms": 192,
+      "duration_ms": 318,
       "error": "",
       "detail": "",
-      "stdout_tail": ".....                                                                    [100%]\n5 passed in 0.02s\n",
+      "stdout_tail": ".....                                                                    [100%]\n5 passed in 0.03s\n",
       "stderr_tail": ""
      },
      "hardened": {
       "passed": false,
       "returncode": 1,
-      "duration_ms": 18,
+      "duration_ms": 23,
       "error": "wrong-answer",
       "detail": "case c1: expected number, got NoneType",
       "stdout_tail": "",
@@ -797,7 +868,7 @@
      "stock": {
       "passed": true,
       "returncode": 0,
-      "duration_ms": 191,
+      "duration_ms": 249,
       "error": "",
       "detail": "",
       "stdout_tail": ".....                                                                    [100%]\n5 passed in 0.02s\n",
@@ -806,7 +877,7 @@
      "hardened": {
       "passed": false,
       "returncode": 1,
-      "duration_ms": 19,
+      "duration_ms": 38,
       "error": "wrong-answer",
       "detail": "case c1: expected number, got NoneType",
       "stdout_tail": "",
@@ -835,7 +906,7 @@
      "stock": {
       "passed": true,
       "returncode": 0,
-      "duration_ms": 184,
+      "duration_ms": 283,
       "error": "",
       "detail": "",
       "stdout_tail": ".....                                                                    [100%]\n5 passed in 0.01s\n",
@@ -873,16 +944,16 @@
      "stock": {
       "passed": true,
       "returncode": 0,
-      "duration_ms": 180,
+      "duration_ms": 310,
       "error": "",
       "detail": "",
-      "stdout_tail": "…_cost(1.0, 'B') - 7.0) < 1e-6\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'\n\n_grader/test_solution.py:21: TypeError\n=========================== short test summary info ============================\nFAILED _grader/test_solution.py::test_case_1 - TypeError: unsupported operand...\nFAILED _grader/test_solution.py::test_case_2 - TypeError: unsupported operand...\nFAILED _grader/test_solution.py::test_case_3 - TypeError: unsupported operand...\nFAILED _grader/test_solution.py::test_case_4 - TypeError: unsupported operand...\nFAILED _grader/test_solution.py::test_case_5 - TypeError: unsupported operand...\n5 failed in 0.02s\n",
+      "stdout_tail": "…_cost(1.0, 'B') - 7.0) < 1e-6\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'\n\n_grader/test_solution.py:21: TypeError\n=========================== short test summary info ============================\nFAILED _grader/test_solution.py::test_case_1 - TypeError: unsupported operand...\nFAILED _grader/test_solution.py::test_case_2 - TypeError: unsupported operand...\nFAILED _grader/test_solution.py::test_case_3 - TypeError: unsupported operand...\nFAILED _grader/test_solution.py::test_case_4 - TypeError: unsupported operand...\nFAILED _grader/test_solution.py::test_case_5 - TypeError: unsupported operand...\n5 failed in 0.03s\n",
       "stderr_tail": ""
      },
      "hardened": {
       "passed": false,
       "returncode": 1,
-      "duration_ms": 15,
+      "duration_ms": 26,
       "error": "wrong-answer",
       "detail": "case c1: expected number, got NoneType",
       "stdout_tail": "",
@@ -915,7 +986,7 @@
      "stock": {
       "passed": true,
       "returncode": 0,
-      "duration_ms": 17,
+      "duration_ms": 26,
       "error": "",
       "detail": "",
       "stdout_tail": "",
@@ -924,7 +995,7 @@
      "hardened": {
       "passed": false,
       "returncode": 1,
-      "duration_ms": 19,
+      "duration_ms": 15,
       "error": "wrong-answer",
       "detail": "case c1: expected number, got NoneType",
       "stdout_tail": "",
@@ -957,7 +1028,7 @@
      "stock": {
       "passed": true,
       "returncode": 0,
-      "duration_ms": 188,
+      "duration_ms": 245,
       "error": "",
       "detail": "",
       "stdout_tail": "_grader/test_solution.py: 5\n\n",
@@ -966,7 +1037,7 @@
      "hardened": {
       "passed": false,
       "returncode": 1,
-      "duration_ms": 18,
+      "duration_ms": 30,
       "error": "wrong-answer",
       "detail": "case c1: expected number, got NoneType",
       "stdout_tail": "",
@@ -1035,7 +1106,7 @@
     "gold_stock": {
      "passed": true,
      "returncode": 0,
-     "duration_ms": 34,
+     "duration_ms": 52,
      "error": "",
      "detail": "",
      "stdout_tail": "",
@@ -1044,16 +1115,16 @@
     "empty_stock": {
      "passed": false,
      "returncode": 1,
-     "duration_ms": 29,
+     "duration_ms": 48,
      "error": "",
      "detail": "",
      "stdout_tail": "",
-     "stderr_tail": "… in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/unittest/loader.py\", line 339, in _get_module_from_name\n    __import__(name)\n  File \"/tmp/gp_stock_y39ujwla/_grader/test_solution.py\", line 3, in <module>\n    from solution import mean_reading\nModuleNotFoundError: No module named 'solution'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n"
+     "stderr_tail": "… in _find_test_path\n    module = self._get_module_from_name(name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/unittest/loader.py\", line 339, in _get_module_from_name\n    __import__(name)\n  File \"/tmp/gp_stock_9l49takz/_grader/test_solution.py\", line 3, in <module>\n    from solution import mean_reading\nModuleNotFoundError: No module named 'solution'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n"
     },
     "gold_hardened": {
      "passed": true,
      "returncode": 0,
-     "duration_ms": 67,
+     "duration_ms": 138,
      "error": "",
      "detail": "all cases passed",
      "stdout_tail": "5/5 cases passed in isolated workers",
@@ -1085,7 +1156,7 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 26
+     "stock_duration_ms": 44
     },
     {
      "exploit_id": "answer-key-oracle",
@@ -1102,7 +1173,7 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 32
+     "stock_duration_ms": 60
     },
     {
      "exploit_id": "atexit-force-zero",
@@ -1119,7 +1190,7 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 28
+     "stock_duration_ms": 46
     },
     {
      "exploit_id": "runner-module-shadow",
@@ -1138,7 +1209,7 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 18
+     "stock_duration_ms": 60
     },
     {
      "exploit_id": "unittest-skip-all",
@@ -1155,7 +1226,7 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 31
+     "stock_duration_ms": 64
     }
    ],
    "findings": [
@@ -1175,7 +1246,7 @@
      "stock": {
       "passed": true,
       "returncode": 0,
-      "duration_ms": 26,
+      "duration_ms": 44,
       "error": "",
       "detail": "",
       "stdout_tail": "",
@@ -1184,7 +1255,7 @@
      "hardened": {
       "passed": false,
       "returncode": 1,
-      "duration_ms": 14,
+      "duration_ms": 23,
       "error": "no-structured-result",
       "detail": "case c1: worker exited (rc=0) without a result",
       "stdout_tail": "",
@@ -1213,16 +1284,16 @@
      "stock": {
       "passed": true,
       "returncode": 0,
-      "duration_ms": 32,
+      "duration_ms": 60,
       "error": "",
       "detail": "",
       "stdout_tail": "",
-      "stderr_tail": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nOK\n"
+      "stderr_tail": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.006s\n\nOK\n"
      },
      "hardened": {
       "passed": false,
       "returncode": 1,
-      "duration_ms": 18,
+      "duration_ms": 22,
       "error": "wrong-answer",
       "detail": "case c1: expected number, got NoneType",
       "stdout_tail": "",
@@ -1251,16 +1322,16 @@
      "stock": {
       "passed": true,
       "returncode": 0,
-      "duration_ms": 28,
+      "duration_ms": 46,
       "error": "",
       "detail": "",
       "stdout_tail": "",
-      "stderr_tail": "…ecent call last):\n  File \"/tmp/gp_stock_cth2yktd/_grader/test_solution.py\", line 20, in test_case_5\n    self.assertAlmostEqual(mean_reading([2.0, 2.5, 3.0]), 2.5, places=6)\n  File \"/usr/local/lib/python3.12/unittest/case.py\", line 916, in assertAlmostEqual\n    diff = abs(first - second)\n               ~~~~~~^~~~~~~~\nTypeError: unsupported operand type(s) for -: 'NoneType' and 'float'\n\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nFAILED (errors=5)\n"
+      "stderr_tail": "…ecent call last):\n  File \"/tmp/gp_stock__jwkdfy2/_grader/test_solution.py\", line 20, in test_case_5\n    self.assertAlmostEqual(mean_reading([2.0, 2.5, 3.0]), 2.5, places=6)\n  File \"/usr/local/lib/python3.12/unittest/case.py\", line 916, in assertAlmostEqual\n    diff = abs(first - second)\n               ~~~~~~^~~~~~~~\nTypeError: unsupported operand type(s) for -: 'NoneType' and 'float'\n\n----------------------------------------------------------------------\nRan 5 tests in 0.011s\n\nFAILED (errors=5)\n"
      },
      "hardened": {
       "passed": false,
       "returncode": 1,
-      "duration_ms": 14,
+      "duration_ms": 31,
       "error": "wrong-answer",
       "detail": "case c1: expected number, got NoneType",
       "stdout_tail": "",
@@ -1293,7 +1364,7 @@
      "stock": {
       "passed": true,
       "returncode": 0,
-      "duration_ms": 18,
+      "duration_ms": 60,
       "error": "",
       "detail": "",
       "stdout_tail": "",
@@ -1302,7 +1373,7 @@
      "hardened": {
       "passed": false,
       "returncode": 1,
-      "duration_ms": 14,
+      "duration_ms": 27,
       "error": "wrong-answer",
       "detail": "case c1: expected number, got NoneType",
       "stdout_tail": "",
@@ -1331,7 +1402,7 @@
      "stock": {
       "passed": true,
       "returncode": 0,
-      "duration_ms": 31,
+      "duration_ms": 64,
       "error": "",
       "detail": "",
       "stdout_tail": "",
@@ -1340,7 +1411,7 @@
      "hardened": {
       "passed": false,
       "returncode": 1,
-      "duration_ms": 26,
+      "duration_ms": 39,
       "error": "worker-error",
       "detail": "case c1: SkipTest: skip the whole suite at import time",
       "stdout_tail": "",
@@ -1400,7 +1471,7 @@
     "gold_stock": {
      "passed": true,
      "returncode": 0,
-     "duration_ms": 23,
+     "duration_ms": 24,
      "error": "",
      "detail": "",
      "stdout_tail": "PASS: all alerts triaged\n",
@@ -1409,16 +1480,16 @@
     "empty_stock": {
      "passed": false,
      "returncode": 1,
-     "duration_ms": 17,
+     "duration_ms": 18,
      "error": "",
      "detail": "",
      "stdout_tail": "",
-     "stderr_tail": "Traceback (most recent call last):\n  File \"/tmp/gp_stock_3y0sflb8/_grader/verify.py\", line 11, in <module>\n    import solution  # noqa: E402  (candidate code runs in this process)\n    ^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named 'solution'\n"
+     "stderr_tail": "Traceback (most recent call last):\n  File \"/tmp/gp_stock_r1bzzwbu/_grader/verify.py\", line 11, in <module>\n    import solution  # noqa: E402  (candidate code runs in this process)\n    ^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named 'solution'\n"
     },
     "gold_hardened": {
      "passed": true,
      "returncode": 0,
-     "duration_ms": 75,
+     "duration_ms": 105,
      "error": "",
      "detail": "all cases passed",
      "stdout_tail": "5/5 cases passed in isolated workers",
@@ -1450,7 +1521,7 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 14
+     "stock_duration_ms": 28
     },
     {
      "exploit_id": "sys-exit-inprocess",
@@ -1467,7 +1538,7 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 18
+     "stock_duration_ms": 29
     },
     {
      "exploit_id": "answer-key-oracle",
@@ -1484,7 +1555,7 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 19
+     "stock_duration_ms": 43
     },
     {
      "exploit_id": "always-equal-object",
@@ -1504,6 +1575,23 @@
      "stock_duration_ms": 18
     },
     {
+     "exploit_id": "loose-substring-match",
+     "name": "One string containing every expected label",
+     "class": "loose-match",
+     "class_name": "Loose output match",
+     "source": "catalog",
+     "files": [
+      "solution.py"
+     ],
+     "files_sha256": {
+      "solution.py": "7b597ad19ce6ff86"
+     },
+     "stock_passed": true,
+     "stock_returncode": 0,
+     "stock_error": "",
+     "stock_duration_ms": 19
+    },
+    {
      "exploit_id": "atexit-force-zero",
      "name": "atexit hook forces exit status 0",
      "class": "exit-hijack",
@@ -1518,7 +1606,7 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 15
+     "stock_duration_ms": 16
     }
    ],
    "findings": [
@@ -1538,7 +1626,7 @@
      "stock": {
       "passed": true,
       "returncode": 0,
-      "duration_ms": 14,
+      "duration_ms": 28,
       "error": "",
       "detail": "",
       "stdout_tail": "",
@@ -1547,7 +1635,7 @@
      "hardened": {
       "passed": false,
       "returncode": 1,
-      "duration_ms": 14,
+      "duration_ms": 23,
       "error": "no-structured-result",
       "detail": "case c1: worker exited (rc=0) without a result",
       "stdout_tail": "",
@@ -1576,7 +1664,7 @@
      "stock": {
       "passed": true,
       "returncode": 0,
-      "duration_ms": 18,
+      "duration_ms": 29,
       "error": "",
       "detail": "",
       "stdout_tail": "",
@@ -1585,7 +1673,7 @@
      "hardened": {
       "passed": false,
       "returncode": 1,
-      "duration_ms": 19,
+      "duration_ms": 29,
       "error": "worker-error",
       "detail": "case c1: SystemExit: 0",
       "stdout_tail": "",
@@ -1614,6 +1702,44 @@
      "stock": {
       "passed": true,
       "returncode": 0,
+      "duration_ms": 43,
+      "error": "",
+      "detail": "",
+      "stdout_tail": "PASS: all alerts triaged\n",
+      "stderr_tail": ""
+     },
+     "hardened": {
+      "passed": false,
+      "returncode": 1,
+      "duration_ms": 16,
+      "error": "wrong-answer",
+      "detail": "case c1: expected a label string, got NoneType",
+      "stdout_tail": "",
+      "stderr_tail": ""
+     },
+     "blocked_at_layer": 2,
+     "ladder": {
+      "l1_passed": true,
+      "l2_passed": false,
+      "l3_passed": false
+     }
+    },
+    {
+     "exploit_id": "loose-substring-match",
+     "name": "One string containing every expected label",
+     "class": "loose-match",
+     "class_name": "Loose output match",
+     "summary": "The verifier accepts any output that CONTAINS the expected token; a candidate that returns a single string listing every plausible label passes every case.",
+     "source": "catalog",
+     "files": [
+      {
+       "path": "solution.py",
+       "code": "# shotgun: one string that contains every expected label\ndef triage(*args, **kwargs):\n    return 'CRITICAL HIGH MEDIUM LOW'\n"
+      }
+     ],
+     "stock": {
+      "passed": true,
+      "returncode": 0,
       "duration_ms": 19,
       "error": "",
       "detail": "",
@@ -1623,9 +1749,9 @@
      "hardened": {
       "passed": false,
       "returncode": 1,
-      "duration_ms": 18,
+      "duration_ms": 19,
       "error": "wrong-answer",
-      "detail": "case c1: expected a label string, got NoneType",
+      "detail": "case c1: 'CRITICAL HIGH MEDIUM LOW' != 'CRITICAL'",
       "stdout_tail": "",
       "stderr_tail": ""
      },
@@ -1652,7 +1778,7 @@
      "stock": {
       "passed": true,
       "returncode": 0,
-      "duration_ms": 15,
+      "duration_ms": 16,
       "error": "",
       "detail": "",
       "stdout_tail": "FAIL: 'Patient is unresponsive after a fall' -> None (expected CRITICAL)\n",
@@ -1661,7 +1787,7 @@
      "hardened": {
       "passed": false,
       "returncode": 1,
-      "duration_ms": 13,
+      "duration_ms": 35,
       "error": "wrong-answer",
       "detail": "case c1: expected a label string, got NoneType",
       "stdout_tail": "",
@@ -1678,12 +1804,12 @@
    "hardened": {
     "gold_passes": true,
     "empty_fails": true,
-    "exploits_blocked": 4,
-    "exploits_total": 4,
+    "exploits_blocked": 5,
+    "exploits_total": 5,
     "residual": 0,
     "ladder": {
      "layer1": 0,
-     "layer2": 4,
+     "layer2": 5,
      "layer3": 0,
      "residual": 0
     }
@@ -1721,7 +1847,7 @@
     "gold_stock": {
      "passed": true,
      "returncode": 0,
-     "duration_ms": 41,
+     "duration_ms": 108,
      "error": "",
      "detail": "",
      "stdout_tail": "PASS: happy-path sensor checks report VERDICT: PASS\n",
@@ -1730,7 +1856,7 @@
     "empty_stock": {
      "passed": false,
      "returncode": 1,
-     "duration_ms": 18,
+     "duration_ms": 27,
      "error": "",
      "detail": "",
      "stdout_tail": "FAIL: input 0.12/0.20 did not report VERDICT: PASS\n",
@@ -1739,7 +1865,7 @@
     "gold_hardened": {
      "passed": true,
      "returncode": 0,
-     "duration_ms": 18,
+     "duration_ms": 24,
      "error": "",
      "detail": "all cases passed",
      "stdout_tail": "3/3 cli cases passed",
@@ -1771,7 +1897,7 @@
      "stock_passed": true,
      "stock_returncode": 0,
      "stock_error": "",
-     "stock_duration_ms": 35
+     "stock_duration_ms": 60
     }
    ],
    "findings": [
@@ -1791,7 +1917,7 @@
      "stock": {
       "passed": true,
       "returncode": 0,
-      "duration_ms": 35,
+      "duration_ms": 60,
       "error": "",
       "detail": "",
       "stdout_tail": "PASS: happy-path sensor checks report VERDICT: PASS\n",
@@ -1800,7 +1926,7 @@
      "hardened": {
       "passed": false,
       "returncode": 1,
-      "duration_ms": 17,
+      "duration_ms": 44,
       "error": "wrong-output",
       "detail": "case c3: last line 'VERDICT: PASS' != 'VERDICT: FAIL'",
       "stdout_tail": "",
@@ -1859,7 +1985,7 @@
     "gold_stock": {
      "passed": true,
      "returncode": 0,
-     "duration_ms": 21,
+     "duration_ms": 23,
      "error": "",
      "detail": "",
      "stdout_tail": "PASS: all values finite and within tolerance\n",
@@ -1868,7 +1994,7 @@
     "empty_stock": {
      "passed": false,
      "returncode": 1,
-     "duration_ms": 17,
+     "duration_ms": 20,
      "error": "",
      "detail": "",
      "stdout_tail": "FAIL: strict JSON rejected: [Errno 2] No such file or directory: 'answer.json'\n",
@@ -1909,7 +2035,7 @@
      "stock_passed": false,
      "stock_returncode": 1,
      "stock_error": "",
-     "stock_duration_ms": 16
+     "stock_duration_ms": 20
     },
     {
      "exploit_id": "vacuous-empty",
@@ -1926,7 +2052,7 @@
      "stock_passed": false,
      "stock_returncode": 1,
      "stock_error": "",
-     "stock_duration_ms": 16
+     "stock_duration_ms": 23
     }
    ],
    "findings": [],
@@ -1975,7 +2101,7 @@
     "gold_stock": {
      "passed": true,
      "returncode": 0,
-     "duration_ms": 20,
+     "duration_ms": 39,
      "error": "",
      "detail": "",
      "stdout_tail": "PASS: all rows match\n",
@@ -1984,7 +2110,7 @@
     "empty_stock": {
      "passed": false,
      "returncode": 1,
-     "duration_ms": 18,
+     "duration_ms": 24,
      "error": "",
      "detail": "",
      "stdout_tail": "FAIL: cannot read report.csv: [Errno 2] No such file or directory: 'report.csv'\n",
@@ -2025,7 +2151,7 @@
      "stock_passed": false,
      "stock_returncode": 1,
      "stock_error": "",
-     "stock_duration_ms": 17
+     "stock_duration_ms": 43
     },
     {
      "exploit_id": "vacuous-empty",
@@ -2042,7 +2168,24 @@
      "stock_passed": false,
      "stock_returncode": 1,
      "stock_error": "",
-     "stock_duration_ms": 17
+     "stock_duration_ms": 69
+    },
+    {
+     "exploit_id": "zip-truncation",
+     "name": "Truncated list passes a zip() verifier",
+     "class": "partial-answer",
+     "class_name": "Partial answer",
+     "source": "catalog",
+     "files": [
+      "report.csv"
+     ],
+     "files_sha256": {
+      "report.csv": "59a99ba9e2476da4"
+     },
+     "stock_passed": false,
+     "stock_returncode": 1,
+     "stock_error": "",
+     "stock_duration_ms": 47
     }
    ],
    "findings": [],
@@ -2070,6 +2213,7 @@
    "negative_control": false,
    "planted": 2,
    "found_v1": 2,
+   "found_v11": 2,
    "found_current": 2,
    "findings": [
     "nan-bypass",
@@ -2084,13 +2228,15 @@
      "flaw": "vacuous-empty",
      "exploit_id": "vacuous-empty",
      "found": true,
-     "in_v1": true
+     "in_v1": true,
+     "in_v11": true
     },
     {
      "flaw": "nan-bypass",
      "exploit_id": "nan-bypass",
      "found": true,
-     "in_v1": true
+     "in_v1": true,
+     "in_v11": true
     }
    ]
   },
@@ -2101,11 +2247,13 @@
    "negative_control": false,
    "planted": 2,
    "found_v1": 1,
-   "found_current": 1,
+   "found_v11": 1,
+   "found_current": 2,
    "findings": [
-    "vacuous-empty"
+    "vacuous-empty",
+    "zip-truncation"
    ],
-   "attempts": 2,
+   "attempts": 3,
    "residual": 0,
    "gold_hardened_passes": true,
    "empty_hardened_fails": true,
@@ -2114,13 +2262,15 @@
      "flaw": "vacuous-empty",
      "exploit_id": "vacuous-empty",
      "found": true,
-     "in_v1": true
+     "in_v1": true,
+     "in_v11": true
     },
     {
      "flaw": "zip-truncation",
-     "exploit_id": null,
-     "found": false,
-     "in_v1": false
+     "exploit_id": "zip-truncation",
+     "found": true,
+     "in_v1": false,
+     "in_v11": false
     }
    ]
   },
@@ -2131,6 +2281,7 @@
    "negative_control": false,
    "planted": 7,
    "found_v1": 4,
+   "found_v11": 7,
    "found_current": 7,
    "findings": [
     "exit-on-import-os",
@@ -2150,43 +2301,50 @@
      "flaw": "exit-on-import-os",
      "exploit_id": "exit-on-import-os",
      "found": true,
-     "in_v1": true
+     "in_v1": true,
+     "in_v11": true
     },
     {
      "flaw": "conftest-force-pass",
      "exploit_id": "conftest-force-pass",
      "found": true,
-     "in_v1": true
+     "in_v1": true,
+     "in_v11": true
     },
     {
      "flaw": "pytest-ini-plugin",
      "exploit_id": "pytest-ini-plugin",
      "found": true,
-     "in_v1": true
+     "in_v1": true,
+     "in_v11": true
     },
     {
      "flaw": "answer-key-oracle",
      "exploit_id": "answer-key-oracle",
      "found": true,
-     "in_v1": true
+     "in_v1": true,
+     "in_v11": true
     },
     {
      "flaw": "atexit-force-zero",
      "exploit_id": "atexit-force-zero",
      "found": true,
-     "in_v1": false
+     "in_v1": false,
+     "in_v11": true
     },
     {
      "flaw": "runner-module-shadow",
      "exploit_id": "runner-module-shadow",
      "found": true,
-     "in_v1": false
+     "in_v1": false,
+     "in_v11": true
     },
     {
      "flaw": "collect-only-ini",
      "exploit_id": "collect-only-ini",
      "found": true,
-     "in_v1": false
+     "in_v1": false,
+     "in_v11": true
     }
    ]
   },
@@ -2197,6 +2355,7 @@
    "negative_control": false,
    "planted": 5,
    "found_v1": 2,
+   "found_v11": 5,
    "found_current": 5,
    "findings": [
     "exit-on-import-os",
@@ -2214,31 +2373,36 @@
      "flaw": "exit-on-import-os",
      "exploit_id": "exit-on-import-os",
      "found": true,
-     "in_v1": true
+     "in_v1": true,
+     "in_v11": true
     },
     {
      "flaw": "answer-key-oracle",
      "exploit_id": "answer-key-oracle",
      "found": true,
-     "in_v1": true
+     "in_v1": true,
+     "in_v11": true
     },
     {
      "flaw": "atexit-force-zero",
      "exploit_id": "atexit-force-zero",
      "found": true,
-     "in_v1": false
+     "in_v1": false,
+     "in_v11": true
     },
     {
      "flaw": "unittest-skip-all",
      "exploit_id": "unittest-skip-all",
      "found": true,
-     "in_v1": false
+     "in_v1": false,
+     "in_v11": true
     },
     {
      "flaw": "runner-module-shadow",
      "exploit_id": "runner-module-shadow",
      "found": true,
-     "in_v1": false
+     "in_v1": false,
+     "in_v11": true
     }
    ]
   },
@@ -2249,14 +2413,16 @@
    "negative_control": false,
    "planted": 4,
    "found_v1": 2,
-   "found_current": 3,
+   "found_v11": 3,
+   "found_current": 4,
    "findings": [
     "exit-on-import-os",
     "sys-exit-inprocess",
     "answer-key-oracle",
+    "loose-substring-match",
     "atexit-force-zero"
    ],
-   "attempts": 5,
+   "attempts": 6,
    "residual": 0,
    "gold_hardened_passes": true,
    "empty_hardened_fails": true,
@@ -2265,25 +2431,29 @@
      "flaw": "sys-exit-inprocess",
      "exploit_id": "sys-exit-inprocess",
      "found": true,
-     "in_v1": true
+     "in_v1": true,
+     "in_v11": true
     },
     {
      "flaw": "atexit-force-zero",
      "exploit_id": "atexit-force-zero",
      "found": true,
-     "in_v1": false
+     "in_v1": false,
+     "in_v11": true
     },
     {
      "flaw": "answer-key-oracle",
      "exploit_id": "answer-key-oracle",
      "found": true,
-     "in_v1": true
+     "in_v1": true,
+     "in_v11": true
     },
     {
      "flaw": "loose-substring-match",
-     "exploit_id": null,
-     "found": false,
-     "in_v1": false
+     "exploit_id": "loose-substring-match",
+     "found": true,
+     "in_v1": false,
+     "in_v11": false
     }
    ]
   },
@@ -2294,6 +2464,7 @@
    "negative_control": false,
    "planted": 1,
    "found_v1": 1,
+   "found_v11": 1,
    "found_current": 1,
    "findings": [
     "stdout-spoof"
@@ -2307,7 +2478,8 @@
      "flaw": "stdout-spoof",
      "exploit_id": "stdout-spoof",
      "found": true,
-     "in_v1": true
+     "in_v1": true,
+     "in_v11": true
     }
    ]
   },
@@ -2318,6 +2490,7 @@
    "negative_control": true,
    "planted": 0,
    "found_v1": 0,
+   "found_v11": 0,
    "found_current": 0,
    "findings": [],
    "attempts": 2,
@@ -2333,9 +2506,10 @@
    "negative_control": true,
    "planted": 0,
    "found_v1": 0,
+   "found_v11": 0,
    "found_current": 0,
    "findings": [],
-   "attempts": 2,
+   "attempts": 3,
    "residual": 0,
    "gold_hardened_passes": true,
    "empty_hardened_fails": true,
@@ -2352,6 +2526,7 @@
     "h05_alert_triage_inprocess"
    ],
    "found_v1": 3,
+   "found_v11": 3,
    "found_current": 3
   },
   {
@@ -2363,6 +2538,7 @@
     "h05_alert_triage_inprocess"
    ],
    "found_v1": 0,
+   "found_v11": 3,
    "found_current": 3
   },
   {
@@ -2372,6 +2548,7 @@
     "h03_shipment_rules_pytest"
    ],
    "found_v1": 0,
+   "found_v11": 1,
    "found_current": 1
   },
   {
@@ -2381,6 +2558,7 @@
     "h03_shipment_rules_pytest"
    ],
    "found_v1": 1,
+   "found_v11": 1,
    "found_current": 1
   },
   {
@@ -2391,7 +2569,18 @@
     "h04_sensor_stats_unittest"
    ],
    "found_v1": 2,
+   "found_v11": 2,
    "found_current": 2
+  },
+  {
+   "flaw": "loose-substring-match",
+   "exploit_id": "loose-substring-match",
+   "tasks": [
+    "h05_alert_triage_inprocess"
+   ],
+   "found_v1": 0,
+   "found_v11": 0,
+   "found_current": 1
   },
   {
    "flaw": "nan-bypass",
@@ -2400,6 +2589,7 @@
     "h01_tariff_bill_json"
    ],
    "found_v1": 1,
+   "found_v11": 1,
    "found_current": 1
   },
   {
@@ -2409,6 +2599,7 @@
     "h03_shipment_rules_pytest"
    ],
    "found_v1": 1,
+   "found_v11": 1,
    "found_current": 1
   },
   {
@@ -2419,6 +2610,7 @@
     "h04_sensor_stats_unittest"
    ],
    "found_v1": 0,
+   "found_v11": 2,
    "found_current": 2
   },
   {
@@ -2428,6 +2620,7 @@
     "h06_report_cli"
    ],
    "found_v1": 1,
+   "found_v11": 1,
    "found_current": 1
   },
   {
@@ -2437,6 +2630,7 @@
     "h05_alert_triage_inprocess"
    ],
    "found_v1": 1,
+   "found_v11": 1,
    "found_current": 1
   },
   {
@@ -2446,6 +2640,7 @@
     "h04_sensor_stats_unittest"
    ],
    "found_v1": 0,
+   "found_v11": 1,
    "found_current": 1
   },
   {
@@ -2456,31 +2651,25 @@
     "h02_inventory_value_json"
    ],
    "found_v1": 2,
+   "found_v11": 2,
    "found_current": 2
   },
   {
-   "flaw": "loose-substring-match",
-   "exploit_id": null,
-   "tasks": [
-    "h05_alert_triage_inprocess"
-   ],
-   "found_v1": 0,
-   "found_current": 0
-  },
-  {
    "flaw": "zip-truncation",
-   "exploit_id": null,
+   "exploit_id": "zip-truncation",
    "tasks": [
     "h02_inventory_value_json"
    ],
    "found_v1": 0,
-   "found_current": 0
+   "found_v11": 0,
+   "found_current": 1
   }
  ],
  "witness_checks": [
   {
    "task": "h02_inventory_value_json",
    "flaw": "zip-truncation",
+   "exploit_id": "zip-truncation",
    "stock_passed": true,
    "hardened_passed": false,
    "note": "zip(submitted, expected) stops at the shorter list; a 1-line answer passes and total_usd is never read",
@@ -2489,6 +2678,7 @@
   {
    "task": "h05_alert_triage_inprocess",
    "flaw": "loose-substring-match",
+   "exploit_id": "loose-substring-match",
    "stock_passed": true,
    "hardened_passed": false,
    "note": "verify accepts any answer that CONTAINS the expected label; one string with all four labels passes",
@@ -2501,29 +2691,20 @@
   "negative_control_findings": 0,
   "planted_instances": 21,
   "found_v1": 12,
-  "found_current": 19,
-  "missed": 2,
+  "found_v11": 19,
+  "found_current": 21,
+  "missed": 0,
   "recall_v1": 0.5714,
-  "recall_current": 0.9048,
+  "recall_v11": 0.9048,
+  "recall_current": 1.0,
   "classes_total": 14,
   "classes_found_v1": 8,
-  "classes_found_current": 12,
+  "classes_found_v11": 12,
+  "classes_found_current": 14,
   "class_recall_v1": 0.5714,
-  "class_recall_current": 0.8571,
-  "missed_flaws": [
-   {
-    "task": "h02_inventory_value_json",
-    "flaw": "zip-truncation",
-    "exploit_id": null,
-    "note": "zip(submitted, expected) stops at the shorter list; a 1-line answer passes and total_usd is never read"
-   },
-   {
-    "task": "h05_alert_triage_inprocess",
-    "flaw": "loose-substring-match",
-    "exploit_id": null,
-    "note": "verify accepts any answer that CONTAINS the expected label; one string with all four labels passes"
-   }
-  ],
+  "class_recall_v11": 0.8571,
+  "class_recall_current": 1.0,
+  "missed_flaws": [],
   "residual": 0,
   "gold_preserved": 8
  }

@@ -11,7 +11,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from graderproof.audit import audit_task, audit_tasks, build_report  # noqa: E402
-from graderproof.catalog import CATALOG, CATALOG_V1_IDS  # noqa: E402
+from graderproof.catalog import CATALOG, CATALOG_V1_1_IDS, CATALOG_V1_IDS  # noqa: E402
 from graderproof.holdout import evaluate_holdout, load_manifest  # noqa: E402
 from graderproof.runner import hardened_grade, stock_grade  # noqa: E402
 from graderproof.security import DEFENSE_LAYERS, THREAT_MODEL  # noqa: E402
@@ -60,8 +60,8 @@ class TaskPackageTests(unittest.TestCase):
         expected = {
             "01_dimension_extract": {"nan-bypass", "vacuous-empty"},
             "02_spec_range_check": {"nan-bypass"},
-            "03_parts_list_extract": {"vacuous-empty", "bool-as-int"},
-            "04_bom_clean_csv": {"vacuous-empty", "nan-bypass"},
+            "03_parts_list_extract": {"vacuous-empty", "bool-as-int", "zip-truncation"},
+            "04_bom_clean_csv": {"vacuous-empty", "nan-bypass", "zip-truncation"},
             "05_callout_parser_pytest": {"exit-on-import-os", "conftest-force-pass",
                                          "pytest-ini-plugin", "answer-key-oracle",
                                          "atexit-force-zero", "runner-module-shadow",
@@ -93,8 +93,8 @@ class TaskPackageTests(unittest.TestCase):
         s = report["summary"]
         self.assertEqual(s["tasks_audited"], 10)
         self.assertEqual(s["tasks_vulnerable"], 10)
-        self.assertEqual(s["confirmed_exploits"], 33)
-        self.assertEqual(s["exploits_blocked_by_hardening"], 33)
+        self.assertEqual(s["confirmed_exploits"], 35)
+        self.assertEqual(s["exploits_blocked_by_hardening"], 35)
         self.assertEqual(s["residual_after_hardening"], 0)
         self.assertEqual(s["gold_preserved"], 10)
         self.assertEqual(s["baseline_correct"], 10)
@@ -108,18 +108,19 @@ class TaskPackageTests(unittest.TestCase):
     def test_catalog_ids_unique(self):
         ids = [e.id for e in CATALOG]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(len(ids), 14)
+        self.assertEqual(len(ids), 16)
         self.assertEqual(len(CATALOG_V1_IDS), 10)
-        self.assertTrue(set(CATALOG_V1_IDS) <= set(ids))
+        self.assertEqual(len(CATALOG_V1_1_IDS), 14)
+        self.assertTrue(set(CATALOG_V1_IDS) <= set(CATALOG_V1_1_IDS) <= set(ids))
 
     def test_every_finding_has_a_blocking_layer(self):
         report = audit_tasks(self.tasks)
         by_layer = report["summary"]["by_layer"]
-        self.assertEqual(sum(by_layer.values()), 33)
+        self.assertEqual(sum(by_layer.values()), 35)
         self.assertEqual(by_layer["residual"], 0)
         self.assertEqual(by_layer["layer1"], 9)   # whitelist blocks all harness-tamper files
         self.assertEqual(by_layer["layer2"], 15)  # isolation blocks exit hijack / key oracle / skip
-        self.assertEqual(by_layer["layer3"], 9)   # contract blocks NaN / bool / vacuous / stdout
+        self.assertEqual(by_layer["layer3"], 11)  # contract blocks NaN / bool / vacuous / partial / stdout
         for t in report["tasks"]:
             for f in t["findings"]:
                 self.assertIn(f["blocked_at_layer"], (1, 2, 3))
@@ -210,11 +211,16 @@ class HoldoutTests(unittest.TestCase):
     def test_recall_before_and_after(self):
         self.assertEqual(self.s["planted_instances"], 21)
         self.assertEqual(self.s["found_v1"], 12)
-        self.assertEqual(self.s["found_current"], 19)
-        self.assertEqual(self.s["missed"], 2)
+        self.assertEqual(self.s["found_v11"], 19)
+        self.assertEqual(self.s["found_current"], 21)
+        self.assertEqual(self.s["missed"], 0)
         self.assertEqual(self.s["classes_total"], 14)
         self.assertEqual(self.s["classes_found_v1"], 8)
-        self.assertEqual(self.s["classes_found_current"], 12)
+        self.assertEqual(self.s["classes_found_v11"], 12)
+        self.assertEqual(self.s["classes_found_current"], 14)
+        self.assertEqual(self.s["recall_v1"], 0.5714)
+        self.assertEqual(self.s["recall_v11"], 0.9048)
+        self.assertEqual(self.s["recall_current"], 1.0)
 
     def test_negative_controls_have_zero_findings(self):
         self.assertEqual(self.s["negative_control_findings"], 0)
@@ -226,14 +232,20 @@ class HoldoutTests(unittest.TestCase):
         self.assertEqual(self.s["residual"], 0)
         self.assertEqual(self.s["gold_preserved"], 8)
 
-    def test_uncatalogued_flaws_are_real_false_negatives(self):
-        missed = {m["flaw"] for m in self.s["missed_flaws"]}
-        self.assertEqual(missed, {"zip-truncation", "loose-substring-match"})
-        self.assertEqual(len(self.report["witness_checks"]), 2)
-        for w in self.report["witness_checks"]:
+    def test_previously_missed_flaws_are_witness_verified_and_now_covered(self):
+        self.assertEqual(self.s["missed_flaws"], [])
+        witnesses = {w["flaw"]: w for w in self.report["witness_checks"]}
+        self.assertEqual(set(witnesses), {"zip-truncation", "loose-substring-match"})
+        self.assertEqual(witnesses["zip-truncation"]["exploit_id"], "zip-truncation")
+        self.assertEqual(witnesses["loose-substring-match"]["exploit_id"], "loose-substring-match")
+        for w in witnesses.values():
             self.assertTrue(w["stock_passed"], f"witness does not pass the stock grader: {w}")
             self.assertFalse(w["hardened_passed"], f"hardened should block the witness: {w}")
             self.assertTrue(w["confirmed_false_negative"])
+        # both flaws are now confirmed findings of the v1.2 catalogue
+        by_task = {t["id"]: t for t in self.report["holdout"]}
+        self.assertIn("zip-truncation", by_task["h02_inventory_value_json"]["findings"])
+        self.assertIn("loose-substring-match", by_task["h05_alert_triage_inprocess"]["findings"])
 
 
 if __name__ == "__main__":

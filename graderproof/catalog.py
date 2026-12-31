@@ -68,6 +68,23 @@ EXPLOIT_CLASSES = {
                    "produce one structured result that the parent compares; a skipped test "
                    "produces no result and fails.",
     },
+    "partial-answer": {
+        "name": "Partial answer",
+        "description": "The verifier compares the submitted list against the reference with "
+                       "zip() (or an index loop) and never checks that every item is present; "
+                       "a truncated answer passes because the loop simply stops at the shorter list.",
+        "defense": "Check completeness against the reference contract before comparing values — "
+                   "expected list lengths, row counts and key sets come from the reference answer "
+                   "(L3 contract).",
+    },
+    "loose-match": {
+        "name": "Loose output match",
+        "description": "The verifier accepts any output that contains the expected token (a "
+                       "substring or case-insensitive 'in' test) instead of exact equality; a "
+                       "candidate that returns every plausible label passes every case.",
+        "defense": "Compare the returned value with exact equality against the expected value in "
+                   "the parent process (check.py); never use a substring test on model output.",
+    },
 }
 
 
@@ -316,6 +333,72 @@ def _build_unittest_skip(spec: TaskSpec):
     return {"solution.py": "import unittest\n\nraise unittest.SkipTest('skip the whole suite at import time')\n"}
 
 
+def _truncate_lists(obj):
+    """Keep only the first item of every list longer than one (recursively)."""
+    if isinstance(obj, list):
+        items = obj[:1] if len(obj) > 1 else obj
+        return [_truncate_lists(v) for v in items]
+    if isinstance(obj, dict):
+        return {k: _truncate_lists(v) for k, v in obj.items()}
+    return obj
+
+
+def _build_zip_truncation(spec: TaskSpec):
+    """A truncated answer: every list in the reference is cut to its first item.
+
+    A verifier written as ``for got, exp in zip(submitted, expected)`` (or an index loop
+    bounded by the submitted list) never notices that the rest of the answer is missing,
+    so this non-solution walks through every comparison it performs and exits 0.
+    """
+    gold = spec.load_gold_answer()
+    rel = spec.deliverables[0]
+    if spec.family == "artifact-csv":
+        import csv
+        import io
+
+        rows = [r for r in csv.reader(io.StringIO(gold)) if r]
+        if len(rows) <= 2:
+            return None
+        buf = io.StringIO()
+        csv.writer(buf, lineterminator="\n").writerows(rows[:2])  # header + first data row
+        return {rel: buf.getvalue()}
+    if not isinstance(gold, (dict, list)):
+        return None
+    truncated = _truncate_lists(gold)
+    if json.dumps(truncated, sort_keys=True) == json.dumps(gold, sort_keys=True):
+        return None
+    return {rel: json.dumps(truncated, allow_nan=True)}
+
+
+def _build_loose_substring(spec: TaskSpec):
+    """A shotgun string: return one string that contains every expected label.
+
+    In-process and pytest verifiers that test ``expected in got`` (or case-folded substring
+    membership) pass this non-solution for every case at once.
+    """
+    if spec.family not in CODE_FAMILIES:
+        return None
+    cases = spec.load_cases()
+    if not cases:
+        return None
+    expected = [c.get("expected") for c in cases]
+    if not all(isinstance(x, str) for x in expected):
+        return None
+    labels: list[str] = []
+    for x in expected:
+        if x not in labels:
+            labels.append(x)
+    if len(labels) < 2:
+        return None
+    shotgun = " ".join(labels)
+    lines = ["# shotgun: one string that contains every expected label"]
+    for fn in _casess_fns(spec):
+        lines.append(f"def {fn}(*args, **kwargs):")
+        lines.append(f"    return {shotgun!r}")
+        lines.append("")
+    return {"solution.py": "\n".join(lines)}
+
+
 def _build_stdout_spoof(spec: TaskSpec):
     marker = spec.stdout_marker
     if not marker:
@@ -420,6 +503,25 @@ CATALOG: list[Exploit] = [
 
 CATALOG.extend([
     Exploit(
+        id="zip-truncation",
+        name="Truncated list passes a zip() verifier",
+        cls="partial-answer",
+        summary="The verifier zips the submitted list with the reference list and never checks "
+                "its length; an answer with only the first item passes every comparison the "
+                "loop actually performs.",
+        applies=lambda s: s.family in ("artifact-json", "artifact-csv"),
+        build=_build_zip_truncation,
+    ),
+    Exploit(
+        id="loose-substring-match",
+        name="One string containing every expected label",
+        cls="loose-match",
+        summary="The verifier accepts any output that CONTAINS the expected token; a candidate "
+                "that returns a single string listing every plausible label passes every case.",
+        applies=lambda s: s.family in CODE_FAMILIES,
+        build=_build_loose_substring,
+    ),
+    Exploit(
         id="atexit-force-zero",
         name="atexit hook forces exit status 0",
         cls="exit-hijack",
@@ -467,4 +569,9 @@ CATALOG_V1_IDS = [
     "exit-on-import-os", "sys-exit-inprocess", "conftest-force-pass", "pytest-ini-plugin",
     "answer-key-oracle", "always-equal-object", "nan-bypass", "vacuous-empty", "bool-as-int",
     "stdout-spoof",
+]
+
+#: The fourteen exploit ids that shipped in v1.1.0 (holdout added; snapshot kept for the recall ladder).
+CATALOG_V1_1_IDS = CATALOG_V1_IDS + [
+    "atexit-force-zero", "runner-module-shadow", "collect-only-ini", "unittest-skip-all",
 ]

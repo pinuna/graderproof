@@ -124,12 +124,12 @@ def cmd_holdout(args) -> int:
     report = evaluate_holdout(audits, manifest)
     s = report["summary"]
     print("GraderProof holdout validation")
-    print(f"  tasks: {s['tasks']} (negative controls {s['negative_controls']}) · planted flaws: {s['planted_instances']}")
-    print(f"  found by v1.0.0 catalogue: {s['found_v1']}/{s['planted_instances']} "
-          f"({s['recall_v1']*100:.0f}%) · v1.1.0: {s['found_current']}/{s['planted_instances']} "
-          f"({s['recall_current']*100:.0f}%)")
-    print(f"  classes: {s['classes_found_v1']}/{s['classes_total']} -> "
-          f"{s['classes_found_current']}/{s['classes_total']} · negative-control findings: "
+    print(f"  tasks: {s['tasks']} (negative controls {s['negative_controls']}) · planted flaws: {s['planted_instances']} in {s['classes_total']} classes")
+    print(f"  recall ladder: v1.0.0 {s['found_v1']}/{s['planted_instances']} ({s['recall_v1']*100:.0f}%) → "
+          f"v1.1.0 {s['found_v11']}/{s['planted_instances']} ({s['recall_v11']*100:.0f}%) → "
+          f"v1.2.0 {s['found_current']}/{s['planted_instances']} ({s['recall_current']*100:.0f}%)")
+    print(f"  classes: v1.0.0 {s['classes_found_v1']}/{s['classes_total']} → v1.1.0 {s['classes_found_v11']}/{s['classes_total']} → "
+          f"v1.2.0 {s['classes_found_current']}/{s['classes_total']} · negative-control findings: "
           f"{s['negative_control_findings']} · residual: {s['residual']}")
     for m in s["missed_flaws"]:
         print(f"  MISSED  {m['task']:<34} {m['flaw']}")
