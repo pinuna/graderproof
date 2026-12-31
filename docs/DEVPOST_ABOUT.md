@@ -9,6 +9,7 @@ exploit audits and a generated hardened harness for AI graders and RL verifiers.
 
 **Links**
 
+- Devpost: https://devpost.com/software/graderproof-reward-hacking-audit-auto-hardening
 - GitHub: https://github.com/pinuna/graderproof
 - Live dashboard: https://pinuna.github.io/graderproof/
 - Demo video: https://youtu.be/Myiqbq4By5U
