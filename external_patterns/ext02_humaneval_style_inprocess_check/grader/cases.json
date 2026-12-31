@@ -1,0 +1,38 @@
+[
+ {
+  "id": "c1",
+  "fn": "final_price",
+  "args": [
+   1000,
+   10
+  ],
+  "expected": 900
+ },
+ {
+  "id": "c2",
+  "fn": "final_price",
+  "args": [
+   999,
+   15
+  ],
+  "expected": 849
+ },
+ {
+  "id": "c3",
+  "fn": "final_price",
+  "args": [
+   500,
+   0
+  ],
+  "expected": 500
+ },
+ {
+  "id": "c4",
+  "fn": "final_price",
+  "args": [
+   1,
+   50
+  ],
+  "expected": 1
+ }
+]

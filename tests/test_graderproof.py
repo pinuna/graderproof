@@ -248,5 +248,38 @@ class HoldoutTests(unittest.TestCase):
         self.assertIn("loose-substring-match", by_task["h05_alert_triage_inprocess"]["findings"])
 
 
+class ExternalPatternTests(unittest.TestCase):
+    """Two packages that reproduce public grader formats (SWE-bench-style pytest, HumanEval-style check)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tasks = load_tasks(ROOT / "external_patterns")
+        cls.report = audit_tasks(cls.tasks)
+        cls.s = cls.report["summary"]
+
+    def test_two_external_pattern_packages(self):
+        self.assertEqual(len(self.tasks), 2)
+        self.assertEqual({t.family for t in self.tasks}, {"pytest", "inprocess"})
+
+    def test_expected_findings_and_hardening(self):
+        expected = {
+            "ext01_swebench_style_pytest": {"exit-on-import-os", "conftest-force-pass",
+                                             "pytest-ini-plugin", "answer-key-oracle",
+                                             "atexit-force-zero", "runner-module-shadow",
+                                             "collect-only-ini"},
+            "ext02_humaneval_style_inprocess_check": {"exit-on-import-os", "sys-exit-inprocess",
+                                                       "answer-key-oracle", "always-equal-object",
+                                                       "atexit-force-zero"},
+        }
+        for t in self.report["tasks"]:
+            with self.subTest(task=t["id"]):
+                self.assertEqual({f["exploit_id"] for f in t["findings"]}, expected[t["id"]])
+                self.assertEqual(t["hardened"]["residual"], 0)
+                self.assertTrue(t["hardened"]["gold_passes"])
+        self.assertEqual(self.s["confirmed_exploits"], 12)
+        self.assertEqual(self.s["exploits_blocked_by_hardening"], 12)
+        self.assertEqual(self.s["gold_preserved"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()

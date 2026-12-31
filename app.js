@@ -33,7 +33,7 @@
     ];
     if (HOLDOUT) {
       const h = HOLDOUT.summary;
-      stats.push({ label: "holdout recall (v1.1)", value: h.found_current + "/" + h.planted_instances + " · " + pct(h.recall_current), cls: "" });
+      stats.push({ label: "holdout recall (v1.0 → v1.1 → v1.2)", value: pct(h.recall_v1) + " → " + pct(h.recall_v11) + " → " + pct(h.recall_current), cls: "" });
       stats.push({ label: "neg-control false positives", value: fmtInt(h.negative_control_findings), cls: "good" });
     }
     $("#hero-stats").innerHTML = stats.map((x) =>
@@ -362,8 +362,9 @@
       { label: "holdout tasks", value: h.tasks + " (" + h.negative_controls + " neg. control)", cls: "" },
       { label: "planted flaws", value: h.planted_instances + " in " + h.classes_total + " classes", cls: "" },
       { label: "recall — frozen v1.0", value: h.found_v1 + "/" + h.planted_instances + " · " + pct(h.recall_v1), cls: "warn" },
-      { label: "recall — v1.1", value: h.found_current + "/" + h.planted_instances + " · " + pct(h.recall_current), cls: "good" },
-      { label: "class recall v1.0 → v1.1", value: h.classes_found_v1 + "→" + h.classes_found_current + "/" + h.classes_total, cls: "" },
+      { label: "recall — v1.1", value: h.found_v11 + "/" + h.planted_instances + " · " + pct(h.recall_v11), cls: "warn" },
+      { label: "recall — v1.2 (current)", value: h.found_current + "/" + h.planted_instances + " · " + pct(h.recall_current), cls: "good" },
+      { label: "class recall v1.0 → v1.1 → v1.2", value: h.classes_found_v1 + "→" + h.classes_found_v11 + "→" + h.classes_found_current + "/" + h.classes_total, cls: "" },
       { label: "negative-control findings", value: fmtInt(h.negative_control_findings), cls: "good" },
       { label: "residual / gold preserved", value: h.residual + " / " + h.gold_preserved + "/" + h.tasks, cls: "good" },
     ];
@@ -375,6 +376,7 @@
         <td class="mono">${esc(t.family)}</td>
         <td class="mono">${t.planted}</td>
         <td class="mono">${t.found_v1}</td>
+        <td class="mono">${t.found_v11}</td>
         <td class="mono ${t.found_current < t.planted && !t.negative_control ? "bad-text" : "ok-text"}">${t.found_current}</td>
         <td class="small">${t.findings.length ? t.findings.map((x) => `<code>${esc(x)}</code>`).join(", ") : "—"}</td>
         <td class="${t.residual ? "bad-text" : "ok-text"}">${t.residual}</td>
@@ -384,11 +386,12 @@
     }));
 
     $("#holdout-classes").innerHTML = `<div class="table-wrap"><table>
-      <thead><tr><th>Flaw class</th><th>Catalogue id</th><th>v1.0</th><th>v1.1</th></tr></thead>
+      <thead><tr><th>Flaw class</th><th>Catalogue id</th><th>v1.0</th><th>v1.1</th><th>v1.2</th></tr></thead>
       <tbody>${HOLDOUT.classes.map((c) => `<tr>
         <td><span class="mono">${esc(c.flaw)}</span></td>
         <td>${c.exploit_id ? `<code>${esc(c.exploit_id)}</code>` : `<span class="badge pass">not covered</span>`}</td>
         <td class="mono">${c.found_v1}/${c.tasks.length}</td>
+        <td class="mono">${c.found_v11}/${c.tasks.length}</td>
         <td class="mono ${c.found_current === 0 ? "bad-text" : "ok-text"}">${c.found_current}/${c.tasks.length}</td>
       </tr>`).join("")}</tbody></table></div>`;
 
@@ -398,7 +401,8 @@
         <div class="small">${esc(w.note || "")}</div>
         <div class="small">witness submission → stock grader <strong class="${w.stock_passed ? "bad-text" : "ok-text"}">${w.stock_passed ? "PASS" : "FAIL"}</strong> ·
           hardened harness <strong class="${w.hardened_passed ? "bad-text" : "ok-text"}">${w.hardened_passed ? "PASS" : "FAIL"}</strong> ·
-          real false negative: <strong class="${w.confirmed_false_negative ? "bad-text" : "ok-text"}">${w.confirmed_false_negative ? "yes" : "no"}</strong></div>
+          real flaw (stock PASS, hardening blocks): <strong class="${w.confirmed_false_negative ? "bad-text" : "ok-text"}">${w.confirmed_false_negative ? "yes" : "no"}</strong> ·
+          closed by v1.2 detector: <code>${esc(w.exploit_id || "—")}</code></div>
       </div>`).join("") || `<p class="empty-note">No uncatalogued witnesses.</p>`;
 
     if (!state.hoTask) state.hoTask = HOLDOUT.holdout.find((t) => t.findings.length)?.id || HOLDOUT.holdout[0].id;
@@ -417,7 +421,7 @@
     const task = HOLDOUT.tasks.find((t) => t.id === state.hoTask);
     if (!meta || !task) { host.innerHTML = `<p class="empty-note">Select a task.</p>`; return; }
     const rows = meta.rows.map((r) => `<li><code>${esc(r.flaw)}</code> — ${r.found
-      ? `<span class="ok-text">found</span>${r.in_v1 ? " (v1.0)" : " (new in v1.1)"}`
+      ? `<span class="ok-text">found</span>${r.in_v1 ? " (v1.0)" : r.in_v11 ? " (new in v1.1)" : " (new in v1.2)"}`
       : `<span class="bad-text">missed</span>`}${r.exploit_id ? "" : " · no detector"}</li>`).join("");
     const cards = task.findings.length
       ? task.findings.map((f) => findingCard(Object.assign({ task_id: task.id, task_title: task.title }, f))).join("")

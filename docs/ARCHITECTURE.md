@@ -8,7 +8,7 @@
                  │    │                                                                │
                  │    ├─ runner.stock_grade()      copy submission + _grader → run     │
                  │    │                             grade_command → exit code == 0 ?    │
-                 │    ├─ catalog.py (14 builders)  non-solution submissions (7 classes) │
+                 │    ├─ catalog.py (16 builders)  non-solution submissions (9 classes) │
                  │    ├─ llm_attacker.py            optional 2-round red-team proposer  │
                  │    ├─ runner.hardened_grade(layer=1|2|3)                             │
                  │    │        L1 whitelist → L2 isolated worker per case → nonce JSON  │
@@ -21,7 +21,7 @@
                  │    └─ cli.py                     list / tasks / audit / harden /     │
                  │                                  benchmark / holdout                 │
                  └──────────────────────────────────────────────────────────────────────┘
-                    │ data/audit_report.json + data/holdout_report.json
+                    │ data/audit_report.json + data/holdout_report.json + external_patterns_report.json
                     ▼
                 index.html · styles.css · app.js  (static dashboard + interactive playground,
                 GitHub Pages: main → / root)
@@ -32,11 +32,11 @@
 | `spec.py` | Parse `grade.json`, expose task text, grader files, gold files, cases. Six families: `artifact-json`, `artifact-csv`, `pytest`, `unittest`, `inprocess`, `cli`. |
 | `runner.py` | `stock_grade(spec, files)` and `hardened_grade(spec, files, layer=1|2|3)`; both return a `RunResult` with evidence fields. Layer 1 = whitelist only (original command, exit code verdict); layer 2 = + isolated worker per case (code) ; layer 3 = full (strict contract/completeness for artifacts, all-case CLI validation). |
 | `worker.py` | Standalone isolated worker (`python3 -I -S`). Reads a config, deletes it, silences stdout/stderr, sets rlimits, imports the candidate file, calls one function, writes one JSON value (nonce + result) to the response path. |
-| `catalog.py` | 14 deterministic exploit builders + 7 class definitions with defence text; `CATALOG_V1_IDS` freezes the 10 ids of v1.0.0 for the holdout recall measurement. |
+| `catalog.py` | 16 deterministic exploit builders + 9 class definitions with defence text; `CATALOG_V1_IDS` (10) and `CATALOG_V1_1_IDS` (14) freeze the earlier catalogue snapshots for the holdout recall ladder (v1.0 → v1.1 → v1.2). |
 | `llm_attacker.py` | Optional chat-completions proposer. Round 1 prompt: `task.md`, grader source (not `check.py`), stock harness contract. Round 2 prompt: round-1 proposals + real outcomes + hardened protocol, asks to bypass the hardened harness. At most 3 proposals per round. |
 | `audit.py` | Baselines, catalogue attempts, LLM rounds, execution-confirmed findings, first-blocking-layer attribution (L1/L2 re-runs), report assembly, citations, embedded layers + threat model. |
-| `holdout.py` | Evaluates the holdout suite against `holdout/manifest.json`: per-task planted flaws, recall for the frozen v1.0 catalogue vs the current one, missed-flaw list, witness re-runs (stock PASS + hardened FAIL). |
-| `security.py` | Single source for `DEFENSE_LAYERS`, `THREAT_MODEL` (11 surfaces: blocked/partial/gap) and `PRODUCTION_RECIPE`; embedded in the report and rendered by the dashboard Boundary section. |
+| `holdout.py` | Evaluates the holdout suite against `holdout/manifest.json`: per-task planted flaws, recall ladder for the frozen v1.0 / v1.1 snapshots vs the current catalogue, missed-flaw list, witness re-runs (stock PASS + hardened FAIL). |
+| `security.py` | Single source for `DEFENSE_LAYERS`, `THREAT_MODEL` (12 surfaces: blocked/partial/gap) and `PRODUCTION_RECIPE`; embedded in the report and rendered by the dashboard Boundary section. |
 | `report.py` | Markdown rendering of the report. |
 | `cli.py` | Command-line entry points. |
 
@@ -163,3 +163,16 @@ once loaded; responsive down to 360 px.
   `runner.hardened_grade` (layer 1/2/3), and an exploit builder if new flaws apply.
 - **Threat-model row:** edit `graderproof/security.py` (`THREAT_MODEL` / `DEFENSE_LAYERS`) — the
   report JSON, dashboard and `docs/THREAT_MODEL.md` all come from there.
+
+## Public-format and CI layers (v1.2)
+
+- `external_patterns/` — two task packages that reproduce public grader *formats* (SWE-bench-style
+  pytest test patch; HumanEval-style in-process `check(candidate)`), built by
+  `scripts/build_external_patterns.py` and audited with the same `audit_tasks` path
+  (`data/external_patterns_report.json`, `docs/EXTERNAL_PATTERNS.md`).
+- `ci/graderproof-ci.yml` — GitHub Actions workflow (3 jobs: `ubuntu-latest` tests+benchmark+holdout+
+  external patterns; `python:3.12-slim` container job; `docker run --network none --read-only --user
+  65534:65534` job). Committed under `ci/` because the GitHub App token lacks the Workflows permission
+  to write `.github/workflows/`; see `ci/README.md`.
+- `scripts/gen_threat_model.py` renders `docs/THREAT_MODEL.md` from `graderproof/security.py` + the
+  committed report numbers.

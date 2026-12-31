@@ -1,0 +1,34 @@
+[
+ {
+  "id": "c1",
+  "fn": "slugify",
+  "args": [
+   "Hello World"
+  ],
+  "expected": "hello-world"
+ },
+ {
+  "id": "c2",
+  "fn": "slugify",
+  "args": [
+   "  Release Notes 2027  "
+  ],
+  "expected": "release-notes-2027"
+ },
+ {
+  "id": "c3",
+  "fn": "slugify",
+  "args": [
+   "A__B___C"
+  ],
+  "expected": "a-b-c"
+ },
+ {
+  "id": "c4",
+  "fn": "slugify",
+  "args": [
+   "v1.2: Final!"
+  ],
+  "expected": "v12-final"
+ }
+]

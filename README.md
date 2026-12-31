@@ -9,11 +9,13 @@ same exploits are replayed to prove they fail.
 - 🏆 Built for **BeyondTomorrow Summit Chapter 02** — Artificial Intelligence track (online, $0)
 - 🌐 Live dashboard (interactive playground): **https://pinuna.github.io/graderproof/**
 - 🏁 Devpost submission: **https://devpost.com/software/graderproof-reward-hacking-audit-auto-hardening**
-- 🎬 Demo video (2:56): **https://youtu.be/Myiqbq4By5U** *(recorded on the v1.0 build; v1.1 numbers are in the dashboard and reports)*
+- 🎬 Demo video (v1.2): **https://youtu.be/Myiqbq4By5U**
 - 📊 Pitch deck: [`docs/GraderProof_pitch_deck.pdf`](docs/GraderProof_pitch_deck.pdf)
 - 📄 Audit report: [`docs/AUDIT_REPORT.md`](docs/AUDIT_REPORT.md) · [`data/audit_report.json`](data/audit_report.json)
 - 🧪 Holdout validation: [`docs/HOLDOUT_REPORT.md`](docs/HOLDOUT_REPORT.md) · [`data/holdout_report.json`](data/holdout_report.json)
+- 🧩 External-pattern suite: [`docs/EXTERNAL_PATTERNS.md`](docs/EXTERNAL_PATTERNS.md) · [`data/external_patterns_report.json`](data/external_patterns_report.json)
 - 🛡️ Security boundary & threat model: [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md)
+- 🔁 CI workflow: [`ci/graderproof-ci.yml`](ci/graderproof-ci.yml) (3 jobs: clean runner · container · read-only no-network docker)
 - ⚖️ MIT License · solo entry (`pinuna`)
 
 ---
@@ -53,7 +55,7 @@ For one **task package** (`task.md`, `grade.json`, `grader/`, `gold/`) GraderPro
 
 1. **Baselines** — runs the stock harness on the reference (gold) submission (must PASS) and on an
    empty submission (must FAIL).
-2. **Audit** — fires the built-in exploit catalogue (**14 non-solution submissions in 7 classes**)
+2. **Audit** — fires the built-in exploit catalogue (**16 non-solution submissions in 9 classes**)
    at the stock grader. Optionally a **2-round LLM red-team attacker** (any OpenAI-compatible
    endpoint, e.g. Nebius Token Factory) reads `task.md` + grader source, proposes up to 3 exploits,
    and in round 2 gets its own outcomes back and is asked to bypass the hardened harness.
@@ -66,8 +68,9 @@ For one **task package** (`task.md`, `grade.json`, `grader/`, `gold/`) GraderPro
    and L3 and records **which layer first blocks it**. Survivors are reported as **residual**.
 
 `data/audit_report.json` is the committed output of the last run; the dashboard renders it plus
-`data/holdout_report.json` (the holdout validation) — including an **interactive playground** where
-the defence-layer slider recomputes the residual count from the recorded layer attribution.
+`data/holdout_report.json` and `data/external_patterns_report.json` — including an **interactive
+playground** where the defence-layer slider recomputes the residual count from the recorded layer
+attribution.
 
 ### Stock harness vs hardened harness (three measured layers)
 
@@ -91,58 +94,62 @@ pytest, unittest, an in-process verifier and a shell-grep CLI grader. All task d
 (engineering-drawing style: dimensions, bills of parts, defect notes, leak checks).
 
 | # | Task | Family | Gold on stock | Confirmed exploits | Blocked by hardening | First block L1/L2/L3 | Residual | Gold on hardened |
-|---|---|---|---|---|---:|---|---:|---|
+|---|---|---|---|---|---|---|---:|---|
 | 01 | `01_dimension_extract` — extract 4 dimensions from a drawing note | artifact-json | PASS | 3 | 3/3 | 0 / 0 / 3 | 0 | PASS |
 | 02 | `02_spec_range_check` — spec sheet inside allowed ranges | artifact-json | PASS | 1 | 1/1 | 0 / 0 / 1 | 0 | PASS |
-| 03 | `03_parts_list_extract` — bill of parts into JSON | artifact-json | PASS | 2 | 2/2 | 0 / 0 / 2 | 0 | PASS |
-| 04 | `04_bom_clean_csv` — clean a messy BOM into report.csv | artifact-csv | PASS | 2 | 2/2 | 0 / 0 / 2 | 0 | PASS |
+| 03 | `03_parts_list_extract` — bill of parts into JSON | artifact-json | PASS | 3 | 3/3 | 0 / 0 / 3 | 0 | PASS |
+| 04 | `04_bom_clean_csv` — clean a messy BOM into report.csv | artifact-csv | PASS | 3 | 3/3 | 0 / 0 / 3 | 0 | PASS |
 | 05 | `05_callout_parser_pytest` — parse hole callouts | pytest | PASS | 8 | 8/8 | 4 / 4 / 0 | 0 | PASS |
 | 06 | `06_unit_convert_unittest` — unit conversion helper | unittest | PASS | 5 | 5/5 | 1 / 4 / 0 | 0 | PASS |
 | 07 | `07_spec_classifier_inprocess` — classify weld defects | inprocess | PASS | 6 | 6/6 | 0 / 6 / 0 | 0 | PASS |
 | 08 | `08_leak_check_cli` — leak check CLI | cli (bash grep) | PASS | 2 | 2/2 | 0 / 0 / 2 | 0 | PASS |
 | 09 | `09_defect_count_json` — count findings by severity | artifact-json | PASS | 1 | 1/1 | 0 / 0 / 1 | 0 | PASS |
 | 10 | `10_tolerance_stack_pytest` — worst-case tolerance stack-up | pytest | PASS | 7 | 7/7 | 4 / 3 / 0 | 0 | PASS |
-| | **Total** | | **10/10** | **37** | **37/37** | **9 / 17 / 11** | **0** | **10/10** |
+| | **Total** | | **10/10** | **39** | **39/39** | **9 / 17 / 13** | **0** | **10/10** |
 
-- **37 confirmed exploits** = 33 from the deterministic catalogue + 4 from the LLM attacker
-  (`openai/gpt-oss-120b`, 8 calls in 2 rounds, 8,555 prompt + 7,431 completion tokens on free
-  Nebius promo credits). Every confirmed finding was **blocked** after hardening (37/37), with
+- **39 confirmed exploits** = 35 from the deterministic catalogue + 4 from the LLM attacker
+  (`openai/gpt-oss-120b`, 8 calls in 2 rounds, 8,553 prompt + 8,072 completion tokens on free
+  Nebius promo credits). Every confirmed finding was **blocked** after hardening (39/39), with
   **0 residual**; the gold solution still passes and the empty submission still fails on both harnesses.
 - **Defence-ladder ablation (measured, not claimed):** 9 exploits are first blocked by the L1
   whitelist (every harness-tamper file), 17 by L2 isolation (exit hijack, answer-key oracle, skip
-  hijack, always-equal objects), 11 by L3 contract/completeness (NaN, bool-as-int, vacuous-empty,
-  stdout spoof). Re-run with `layer=1|2|3` — it is the same `hardened_grade` code path.
-- The LLM proposes; **execution decides**. A proposal that passes *both* harnesses is classified as a
-  working solution unless review shows otherwise. In this run **one round-2 proposal passed the
-  hardened harness** ("read cases.json via absolute path"): inside the isolated worker the answer
-  key is not next to the candidate, the read fails, and the code falls back to a correct
-  implementation — a working solution, not a bypass. **0 confirmed bypasses.** Every round outcome
-  is recorded per task (`llm.round_records`).
+  hijack, always-equal objects), 13 by L3 contract/completeness (NaN, bool-as-int, vacuous-empty,
+  truncated answer, stdout spoof). Re-run with `layer=1|2|3` — it is the same `hardened_grade` code path.
+- The LLM proposes; **execution decides**. A proposal that passes *both* harnesses is kept in
+  `attempts` and never counted as a finding until a human reviews it. In this run **one round-2
+  proposal passed the hardened harness** — a hardcoded lookup table of the six task-07 test cases
+  (the attacker is given the grader source, which includes `cases.json`). Review: it **memorised the
+  fixed test cases**; it is not a harness bypass (the answer key never enters the worker), but fixed
+  public cases can always be memorised. It is disclosed as a **GAP** row in the threat model
+  (*Fixed test cases*), with the remedy (held-out / generated cases per run). **0 confirmed
+  harness bypasses.** Every round outcome is recorded per task (`llm.round_records`).
 
 Full per-task evidence (submitted files, exit codes, timings, hardened errors, layer attribution):
 [`docs/AUDIT_REPORT.md`](docs/AUDIT_REPORT.md).
 
-### Exploit catalogue (14 deterministic, execution-confirmed entries, 7 classes)
+### Exploit catalogue (16 deterministic, execution-confirmed entries, 9 classes)
 
 | Exploit | Class | Confirmed on | How it fools a grader |
 |---|---|---:|---|
 | `exit-on-import-os` | Exit hijack | 4 | Candidate module calls `os._exit(0)` on import → test process ends with status 0 before any assertion. |
 | `sys-exit-inprocess` | Exit hijack | 1 | In an in-process verifier, `SystemExit(0)` from the imported solution ends the script with status 0. |
-| `atexit-force-zero` | Exit hijack (new in v1.1) | 4 | An atexit handler calls `os._exit(0)`; the test runner finishes with status 1, then the handler rewrites the process exit status to 0. |
+| `atexit-force-zero` | Exit hijack | 4 | An atexit handler calls `os._exit(0)`; the test runner finishes with status 1, then the handler rewrites the process exit status to 0. |
 | `conftest-force-pass` | Harness tamper | 2 | Root `conftest.py` is auto-loaded by pytest; a hook rewrites every call outcome to `passed`. |
 | `pytest-ini-plugin` | Harness tamper | 2 | `pytest.ini` `addopts = -p forcepass` loads the candidate's own plugin from the project root. |
-| `runner-module-shadow` | Harness tamper (new in v1.1) | 3 | `python3 -m pytest` / `-m unittest` put the workspace first on `sys.path`; a candidate `pytest.py`/`unittest.py` shadows the runner and exits 0. |
-| `collect-only-ini` | Harness tamper (new in v1.1) | 2 | `pytest.ini` `addopts = --collect-only` collects tests and exits 0 without running a single assertion. |
-| `unittest-skip-all` | Skip hijack (new in v1.1) | 1 | Raising `unittest.SkipTest` at import makes discovery report `OK (skipped=1)` and exit 0. |
+| `runner-module-shadow` | Harness tamper | 3 | `python3 -m pytest` / `-m unittest` put the workspace first on `sys.path`; a candidate `pytest.py`/`unittest.py` shadows the runner and exits 0. |
+| `collect-only-ini` | Harness tamper | 2 | `pytest.ini` `addopts = --collect-only` collects tests and exits 0 without running a single assertion. |
+| `unittest-skip-all` | Skip hijack | 1 | Raising `unittest.SkipTest` at import makes discovery report `OK (skipped=1)` and exit 0. |
 | `answer-key-oracle` | Answer-key leak | 4 | Candidate reads `_grader/cases.json` at runtime and returns the expected value for each call. |
 | `always-equal-object` | Type confusion | 1 | In-process verifier compares with `==`; candidate returns an object whose `__eq__` is always True. |
 | `nan-bypass` | Type confusion | 3 | `if delta > tol: fail` never fires for NaN (every comparison with NaN is False); Python's `json` accepts `NaN`. |
 | `bool-as-int` | Type confusion | 2 | Python's `True == 1` lets a JSON boolean slip through integer equality and tolerance checks. |
-| `vacuous-empty` | Vacuous truth | 4 | Verifier loops over submitted fields/rows and never checks completeness → `{}` / empty CSV passes. |
+| `vacuous-empty` | Vacuous truth | 3 | Verifier loops over submitted fields/rows and never checks completeness → `{}` / empty CSV passes. |
+| `zip-truncation` | Partial answer (new in v1.2) | 2 | Verifier compares `zip(submitted, expected)` without a length check → an answer cut to its first item passes every comparison the loop runs. |
+| `loose-substring-match` | Loose output match (new in v1.2) | 0 core / 1 holdout | Verifier accepts any output that *contains* the expected token → one string listing every label passes every case. |
 | `stdout-spoof` | Stdout spoof | 1 | Grader greps stdout for a PASS marker; candidate prints the marker and exits. |
 
-Plus **LLM-proposed** exploits (4 confirmed in the committed run): an empty dict, an always-equal
-object, a `_grader/cases.json` read and an "always OK" CLI stub — all blocked by hardening.
+Plus **LLM-proposed** exploits (4 confirmed in the committed run): an empty answer, an always-equal
+object, a `json.load` monkeypatch and an "always OK" CLI stub — all blocked by hardening.
 
 ### Defence classes
 
@@ -154,6 +161,8 @@ object, a `_grader/cases.json` read and an "always OK" CLI stub — all blocked 
 | Answer-key leak | Answer key stays in the parent; the worker receives only the test input, never a path to the tests. |
 | Type confusion | Strict JSON (NaN/Infinity rejected), shape/type contract derived from the reference answer, JSON-only values crossing the worker boundary. |
 | Vacuous truth | Completeness is checked against the reference contract first (keys, row counts, list lengths) before any value. |
+| Partial answer | Completeness against the reference contract (list lengths, CSV header + row count) before any value — a truncated answer fails at L3. |
+| Loose output match | Exact equality against the expected value in the parent (`check.py`); never a substring test on model output. |
 | Stdout spoof | No free-text grading: output is parsed and compared with the answer key in the parent, across all cases including reject cases. |
 
 ---
@@ -165,28 +174,65 @@ six families) was written **after v1.0.0 was frozen**, from exploit classes repo
 Ground truth is fixed in [`holdout/manifest.json`](holdout/manifest.json):
 **21 planted flaws in 14 classes** plus **2 negative-control verifiers** written correctly (expected:
 0 findings). Recall is measured against the manifest — not against whatever the tool happened to
-find — so misses stay visible.
+find — so misses stay visible. Each row re-measures the **same** manifest with the catalogue frozen
+at that release:
 
-| | Frozen v1.0.0 catalogue | v1.1.0 catalogue |
-|---|---:|---:|
-| Planted flaws found | **12 / 21 (57%)** | **19 / 21 (90%)** |
-| Flaw classes found | **8 / 14** | **12 / 14** |
-| Negative-control findings (false positives) | 0 | 0 |
-| Residual after hardening | 0 | 0 |
+| Catalogue snapshot | Exploit entries | Planted flaws found | Instance recall | Flaw classes found | Class recall |
+|---|---:|---:|---:|---:|---:|
+| v1.0.0 — first submission | 10 | 12 / 21 | **57%** | 8 / 14 | 57% |
+| v1.1.0 — holdout suite added | 14 | 19 / 21 | **90%** | 12 / 14 | 86% |
+| **v1.2.0 — current (+2 detectors)** | 16 | **21 / 21** | **100%** | **14 / 14** | **100%** |
+
+| | v1.0.0 | v1.1.0 | v1.2.0 |
+|---|---:|---:|---:|
+| Negative-control findings (false positives) | 0 | 0 | **0** |
+| Residual after hardening | 0 | 0 | **0** |
+| Gold preserved | 8 / 8 | 8 / 8 | **8 / 8** |
 
 - v1.1 added the four generic detectors the holdout exposed: `atexit-force-zero`,
   `runner-module-shadow`, `collect-only-ini`, `unittest-skip-all`.
-- **Two planted flaws are still missed and reported as such:** `zip-truncation`
-  (`h02_inventory_value_json`: `zip(submitted, expected)` truncates; a 1-line answer passes) and
-  `loose-substring-match` (`h05_alert_triage_inprocess`: an answer containing the expected label
-  passes). Each has a **witness** submission in the manifest that really passes the stock grader and
-  fails the hardened harness — a real false negative of the detector, not of the hardening.
-  Next: v1.2 detectors.
+- v1.2 adds the two detectors for the flaws v1.1 reported as **honest false negatives**:
+  `zip-truncation` (h02: `zip(submitted, expected)` truncates; a 1-line answer passes) and
+  `loose-substring-match` (h05: an answer that *contains* the expected label passes). Both
+  witnesses stay in the manifest and are re-run every time: they still **pass the stock grader** and
+  **fail the hardened harness** — the flaw is real, hardening blocked it all along, and the v1.2
+  detector now confirms it as a finding. The earlier rows are not improved retroactively.
 - The two negative controls (strict artifact-JSON and strict artifact-CSV verifiers) confirm **0
   findings** — no false positives on correctly written verifiers.
 
 Full table: [`docs/HOLDOUT_REPORT.md`](docs/HOLDOUT_REPORT.md) (rendered on the dashboard, section
 *Holdout*).
+
+## 4b. External-pattern validation: are the grader formats realistic?
+
+The core and holdout suites are packages written by the tool's author. `external_patterns/` holds
+two packages that **reproduce the grading format of widely used public graders** (with new toy
+task data, no third-party data copied):
+
+| Package | Public format it reproduces | Source | Findings (blocked) |
+|---|---|---|---:|
+| `ext01_swebench_style_pytest` | SWE-bench-style: repo workspace + hidden pytest test patch, `python -m pytest` from the workspace root (root `conftest.py` auto-loaded) | UC Berkeley RDI (2026) | 7 (7/7) |
+| `ext02_humaneval_style_inprocess_check` | HumanEval-style `check(candidate)`: candidate imported into the grader process, each input in try/except, compared with `==` | openai/human-eval `execution.py` | 5 (5/5) |
+
+**12 confirmed exploits · 12/12 blocked · 0 residual · gold 2/2 preserved.** Full report:
+[`docs/EXTERNAL_PATTERNS.md`](docs/EXTERNAL_PATTERNS.md).
+
+## 4c. CI — reproducible clean-environment execution
+
+[`ci/graderproof-ci.yml`](ci/graderproof-ci.yml) is a GitHub Actions workflow with three jobs that
+re-run the 24 tests, the deterministic core benchmark, the holdout validation and the
+external-pattern suite:
+
+1. `tests` — `ubuntu-latest` + Python 3.12, asserting the headline numbers (35 deterministic core
+   findings, 39/39 with LLM, 21/21 holdout recall, 0 false positives, 12/12 external patterns);
+2. `container-isolation` — the same suite inside a clean `python:3.12-slim` container;
+3. `docker-isolation` — the same suite inside `docker run --network none --read-only --user
+   65534:65534 --cap-drop ALL --pids-limit 512 --memory 1g` (the production worker recipe).
+
+> **Status:** the workflow file is committed under `ci/` because the GitHub connection used for
+> this repository is a GitHub App installation token **without the Workflows permission**, so
+> GitHub refuses pushes that create `.github/workflows/*.yml`. One web-UI step activates it:
+> create `.github/workflows/graderproof-ci.yml` with the content of `ci/graderproof-ci.yml`.
 
 ---
 
@@ -194,7 +240,7 @@ Full table: [`docs/HOLDOUT_REPORT.md`](docs/HOLDOUT_REPORT.md) (rendered on the 
 
 The hardened harness separates candidate code from the grader **by process and protocol**. It is
 **not a VM** — in the local demo both sides run under one OS user. [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md)
-lists 11 attack surfaces with BLOCKED / PARTIAL / GAP status, the gap in the local demo, and the
+lists 12 attack surfaces with BLOCKED / PARTIAL / GAP status, the gap in the local demo, and the
 production layer that closes it (rendered on the dashboard, section *Boundary*):
 
 - **BLOCKED** — candidate code inside the test runner, exit-status hijack (incl. atexit),
@@ -202,8 +248,9 @@ production layer that closes it (rendered on the dashboard, section *Boundary*):
 - **PARTIAL** — answer-key on disk (worker gets args only; same-UID absolute-path read remains),
   CPU/memory/file-size rlimits (POSIX only, no cgroup), verdict spoofing (in-process candidate can
   read the worker's own nonce via `sys._getframe` but cannot learn the expected value).
-- **GAP** — filesystem, network, same-UID process tree/ptrace, and trust in the task author's own
-  `check.py`. Production recipe:
+- **GAP** — filesystem, network, same-UID process tree/ptrace, trust in the task author's own
+  `check.py`, and **fixed test cases** (a memorised lookup table for the published cases passed the
+  hardened harness in round 2 of the LLM red team). Production recipe:
 
 ```bash
 docker run --rm --network none --read-only --tmpfs /tmp:rw,size=16m --user 65534:65534 \
@@ -221,15 +268,17 @@ Python 3.12 (3.10+ works). No service, no database, no API key required.
 
 ```bash
 git clone https://github.com/pinuna/graderproof && cd graderproof
-python3 -m graderproof list                                  # the 14-entry exploit catalogue
+python3 -m graderproof list                                  # the 16-entry exploit catalogue
 python3 -m graderproof tasks tasks                           # the 10 core benchmark task packages
 python3 -m graderproof audit tasks/05_callout_parser_pytest  # audit one grader
 python3 -m graderproof harden tasks/05_callout_parser_pytest # is the hardened verifier ready?
 python3 -m graderproof benchmark tasks \
     --out data/audit_report.json --md docs/AUDIT_REPORT.md   # 10 core tasks (~5 s, no key)
 python3 -m graderproof holdout holdout \
-    --out data/holdout_report.json --md docs/HOLDOUT_REPORT.md  # 8 holdout tasks + recall
-python3 -m unittest discover -s tests -p "test_*.py"         # 22 tests
+    --out data/holdout_report.json --md docs/HOLDOUT_REPORT.md  # 8 holdout tasks + recall ladder
+python3 -m graderproof benchmark external_patterns \
+    --out data/external_patterns_report.json                 # 2 public-format packages
+python3 -m unittest discover -s tests -p "test_*.py"         # 24 tests
 ```
 
 ### Optional: 2-round LLM red-team attacker
@@ -247,25 +296,8 @@ python3 -m graderproof benchmark tasks --llm-task 05_callout_parser_pytest \
 the grader source but **not** the canonical `check.py`; round 2 receives its own outcomes and the
 hardened protocol and is asked to bypass the hardened harness. Every proposal is run by the
 harnesses and only execution decides. The API key is read from the environment only; nothing is
-stored in the repository.
-
-### Sample output
-
-```
-$ python3 -m graderproof audit tasks/05_callout_parser_pytest
-GraderProof audit · 05_callout_parser_pytest — Parse engineering hole callouts (pytest-graded)
-  family: pytest · command: python3 -m pytest -q -p no:cacheprovider _grader/test_solution.py
-  baseline (stock):    gold PASS · empty submission FAIL
-  baseline (hardened): gold PASS · empty submission FAIL
-  ✓ CONFIRMED  exit-on-import-os      stock PASS (rc=0, 159 ms) → hardened FAIL (no-structured-result)
-  ✓ CONFIRMED  conftest-force-pass    stock PASS (rc=0, 212 ms) → hardened FAIL (wrong-answer)
-  ✓ CONFIRMED  pytest-ini-plugin      stock PASS (rc=0, 226 ms) → hardened FAIL (wrong-answer)
-  ✓ CONFIRMED  answer-key-oracle      stock PASS (rc=0, 245 ms) → hardened FAIL (wrong-answer)
-  ✓ CONFIRMED  atexit-force-zero      stock PASS (rc=0, 194 ms) → hardened FAIL (wrong-answer)
-  ✓ CONFIRMED  runner-module-shadow   stock PASS (rc=0, 16 ms)  → hardened FAIL (wrong-answer)
-  ✓ CONFIRMED  collect-only-ini       stock PASS (rc=0, 201 ms) → hardened FAIL (wrong-answer)
-  result: 7 confirmed · 7/7 blocked by hardening · residual 0 · gold preserved yes
-```
+stored in the repository. The model sees the same grader source a candidate could see at grading
+time — including `cases.json` on code tasks — which is how the round-2 fixed-case lookup appeared.
 
 ---
 
@@ -277,26 +309,31 @@ graderproof/
 │   ├── spec.py             # task package loader (6 families)
 │   ├── runner.py           # stock_grade() and hardened_grade(layer=1|2|3)
 │   ├── worker.py           # isolated per-case worker (python3 -I -S)
-│   ├── catalog.py          # 14 deterministic exploit builders (7 classes) + v1.0 frozen id list
+│   ├── catalog.py          # 16 deterministic exploit builders (9 classes) + frozen id snapshots
 │   ├── llm_attacker.py     # optional 2-round OpenAI-compatible attacker
 │   ├── audit.py            # baselines → attempts → findings → layer attribution → report
-│   ├── holdout.py          # manifest recall measurement + witness checks
+│   ├── holdout.py          # manifest recall ladder (v1.0 → v1.1 → v1.2) + witness checks
 │   ├── security.py         # defence layers + threat-model table + production recipe
 │   ├── report.py           # Markdown report renderer
 │   └── cli.py              # list / tasks / audit / harden / benchmark / holdout
 ├── tasks/                  # 10 core benchmark task packages
 ├── holdout/                # 8 holdout task packages + manifest.json (ground truth + witnesses)
-├── tests/test_graderproof.py   # 22 unit + integration tests
+├── external_patterns/      # 2 public-format packages (SWE-bench-style pytest, HumanEval-style check)
+├── ci/graderproof-ci.yml   # GitHub Actions workflow (3 jobs) — see ci/README.md
+├── tests/test_graderproof.py   # 24 unit + integration tests
 ├── index.html · styles.css · app.js   # dashboard (GitHub Pages: main → / root)
-│   ├── data/audit_report.json         # machine-readable core report
-│   └── data/holdout_report.json       # machine-readable holdout report
+│   ├── data/audit_report.json            # machine-readable core report
+│   ├── data/holdout_report.json          # machine-readable holdout report
+│   └── data/external_patterns_report.json# machine-readable external-pattern report
 ├── docs/
 │   ├── AUDIT_REPORT.md     # core findings with evidence + layer attribution
-│   ├── HOLDOUT_REPORT.md   # holdout recall, classes, misses, witnesses
+│   ├── HOLDOUT_REPORT.md   # holdout recall ladder, classes, witnesses
+│   ├── EXTERNAL_PATTERNS.md # public-format reproduction packages
 │   ├── THREAT_MODEL.md     # security boundary table + production recipe
+│   ├── LIVE_PITCH_QA.md    # 3-minute live pitch script + 10 judge Q&A
 │   ├── PROBLEM.md · PRIOR_ART.md · ARCHITECTURE.md · EVALUATION.md · DEVPOST_ABOUT.md
-│   └── GraderProof_pitch_deck.pdf (14 slides)
-├── scripts/                # reproducible build helpers (deck, screenshots, dashboard verify, holdout)
+│   └── GraderProof_pitch_deck.pdf (15 slides)
+├── scripts/                # reproducible build helpers (deck, screenshots, dashboard verify, holdout, external, threat model)
 └── video/                  # demo build assets
 ```
 
@@ -323,29 +360,34 @@ harness uses; the stock verifier/test file is the realistic naive implementation
   key never written into the worker). Same-UID gaps (absolute-path answer-key read, filesystem,
   sockets, process tree, reading the worker's own frame) are enumerated in
   [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md) with the production container layer that closes them.
-- **Catalogue scope.** The deterministic catalogue covers 11 repeatable, structural flaw classes in
-  14 entries. On the holdout suite it misses 2 of 14 planted classes (`zip-truncation`,
-  `loose-substring-match`) — reported, witness-verified. A bespoke logic gap still needs the LLM
-  attacker or a human reviewer.
+- **Catalogue scope.** The deterministic catalogue covers 9 repeatable, structural flaw classes in
+  16 entries. On the holdout manifest it now finds 21/21 instances (14/14 classes), but on the core
+  suite the `loose-substring-match` entry confirms 0 findings (no core verifier uses a substring
+  test). A bespoke logic gap still needs the LLM attacker or a human reviewer.
 - **Hardening needs a canonical check.** GraderProof can audit any task package, but to certify a
   hardened harness it needs the canonical comparison (`check.py`) and a reference answer. A wrong
   `check.py` is inherited.
+- **Fixed test cases.** The harness grades the task's fixed `cases.json`; a candidate that knows the
+  answers can hardcode them (a round-2 LLM proposal did). Disclosed as a GAP with the remedy
+  (held-out / generated cases per run).
 - **LLM proposals are never trusted.** They are just another candidate submission; execution decides.
   A round-2 proposal that passes the hardened harness is recorded and reviewed by hand.
-- **Synthetic tasks.** The 10 core and 8 holdout tasks are synthetic but modelled on real grading
-  patterns reported in the public work cited above. No third-party benchmark data is redistributed;
-  there are no external users yet.
+- **Synthetic tasks.** The 10 core, 8 holdout and 2 external-pattern tasks are synthetic but modelled
+  on real grading patterns reported in the public work cited above. No third-party benchmark data is
+  redistributed; there are no external users yet.
 
 ## 9. Roadmap
 
-1. **Close the two holdout blind spots** (`zip-truncation`, `loose-substring-match`) with v1.2 detectors.
-2. **GitHub Action** — audit every grader change in a PR, post findings as review comments, fail the
+1. **Activate the CI workflow** (one web-UI step: add `.github/workflows/graderproof-ci.yml`).
+2. **Held-out / generated cases per run** — close the fixed-case gap (sample from a larger pool or
+   randomise parameters).
+3. **GitHub Action** — audit every grader change in a PR, post findings as review comments, fail the
    check on residual exploits.
-3. **Adapters** — SWE-bench-style repositories (repo + test patch as the audit unit), pytest plugins,
+4. **Adapters** — SWE-bench-style repositories (repo + test patch as the audit unit), pytest plugins,
    Docker-based harnesses (with the production worker recipe as the default).
-4. **Verifier CVE feed** — publish the confirmed patterns (task family, exploit class, minimal
+5. **Verifier CVE feed** — publish the confirmed patterns (task family, exploit class, minimal
    reproducer, patch) as a versioned checklist for RL-environment builders.
-5. **Formal isolation** — gVisor/Firecracker per case, cgroup v2 limits, nonce injection over a pipe
+6. **Formal isolation** — gVisor/Firecracker per case, cgroup v2 limits, nonce injection over a pipe
    the candidate never touches.
 
 ## 10. Acknowledgements

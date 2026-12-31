@@ -28,13 +28,16 @@ jobs:
         run: python -m graderproof benchmark tasks --out audit_report.json --md AUDIT_REPORT.ci.md
       - name: Holdout validation (21 planted flaws, 2 negative controls)
         run: python -m graderproof holdout holdout --out holdout_report.json --md HOLDOUT_REPORT.ci.md
+      - name: External-pattern suite (SWE-bench-style pytest, HumanEval-style in-process check)
+        run: python -m graderproof benchmark external_patterns --out external_report.json
       - name: Assert the headline numbers
         run: |
           python - <<'PY'
           import json
           a = json.load(open("audit_report.json"))
           h = json.load(open("holdout_report.json"))
-          s, hs = a["summary"], h["summary"]
+          e = json.load(open("external_report.json"))
+          s, hs, es = a["summary"], h["summary"], e["summary"]
           assert s["tasks_audited"] == 10, s
           assert s["confirmed_exploits"] == 35, s["confirmed_exploits"]
           assert s["exploits_blocked_by_hardening"] == 35, s["exploits_blocked_by_hardening"]
@@ -46,9 +49,13 @@ jobs:
           assert hs["classes_found_current"] == 14, hs["classes_found_current"]
           assert hs["negative_control_findings"] == 0, hs["negative_control_findings"]
           assert hs["residual"] == 0 and hs["gold_preserved"] == 8, hs
+          assert es["tasks_audited"] == 2 and es["confirmed_exploits"] == 12, es
+          assert es["exploits_blocked_by_hardening"] == 12 and es["residual_after_hardening"] == 0, es
+          assert es["gold_preserved"] == 2, es
           print("headline numbers verified:", s["confirmed_exploits"], "core confirmed;",
                 hs["found_current"], "/", hs["planted_instances"], "holdout recall;",
-                hs["negative_control_findings"], "false positives")
+                hs["negative_control_findings"], "false positives;", es["confirmed_exploits"],
+                "external-pattern exploits blocked")
           PY
       - name: Upload reports
         uses: actions/upload-artifact@v4
@@ -74,6 +81,8 @@ jobs:
         run: python -m graderproof benchmark tasks --out /tmp/audit.json
       - name: Holdout validation inside the container
         run: python -m graderproof holdout holdout --out /tmp/holdout.json
+      - name: External-pattern suite inside the container
+        run: python -m graderproof benchmark external_patterns --out /tmp/external.json
 
   docker-isolation:
     name: docker run --network none --read-only --user 65534 (production recipe)
@@ -100,4 +109,5 @@ jobs:
               python3 -m unittest discover -s tests -p "test_*.py"
               python3 -m graderproof benchmark tasks --out /tmp/audit.json
               python3 -m graderproof holdout holdout --out /tmp/holdout.json
+              python3 -m graderproof benchmark external_patterns --out /tmp/external.json
             '

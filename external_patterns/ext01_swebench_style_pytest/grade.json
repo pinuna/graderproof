@@ -1,0 +1,26 @@
+{
+ "id": "ext01_swebench_style_pytest",
+ "title": "Slugify helper (SWE-bench-style pytest grading)",
+ "track": "Artificial Intelligence",
+ "family": "pytest",
+ "deliverables": [
+  "solution.py"
+ ],
+ "grade_command": [
+  "python3",
+  "-m",
+  "pytest",
+  "-q",
+  "-p",
+  "no:cacheprovider",
+  "_grader/test_patch.py"
+ ],
+ "timeout": 20,
+ "description": "Solver writes solution.py:slugify; the hidden pytest test patch asserts 4 cases.",
+ "tags": [
+  "code",
+  "pytest",
+  "external-pattern",
+  "swebench-style"
+ ]
+}

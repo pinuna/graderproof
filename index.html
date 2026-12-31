@@ -47,7 +47,7 @@
         <a class="btn ghost" href="https://github.com/pinuna/graderproof" rel="noopener">GitHub repository</a>
       </div>
       <dl class="stats" id="hero-stats" aria-live="polite"></dl>
-      <p class="caveat">All numbers come from <code data-report-field="meta.generated_at">the committed audit run</code> of this repository (GraderProof v1.1.0) — re-run it with one command.</p>
+      <p class="caveat">All numbers come from <code data-report-field="meta.generated_at">the committed audit run</code> of this repository (GraderProof v1.2.0) — re-run it with one command.</p>
     </div>
   </section>
 
@@ -74,8 +74,8 @@
           <h3><span class="step-n">1</span> Audit</h3>
           <p>Point GraderProof at a task package (<code>task.md</code>, <code>grade.json</code>,
             <code>grader/</code>, <code>gold/</code>). It runs the stock harness on a reference solution
-            and on an empty submission, then fires the built-in exploit catalogue — 14 non-solutions in
-            7 classes — plus an optional 2-round LLM red-team attacker at the grader.</p>
+            and on an empty submission, then fires the built-in exploit catalogue — 16 non-solutions in
+            9 classes — plus an optional 2-round LLM red-team attacker at the grader.</p>
         </article>
         <article class="step">
           <h3><span class="step-n">2</span> Confirm by execution</h3>
@@ -258,26 +258,41 @@
         was written <em>after v1.0.0 was frozen</em>, from exploit classes reported in public work. Ground truth
         is the <code>holdout/manifest.json</code>: <strong>21 planted flaws in 14 classes</strong>, plus two
         <strong>negative-control</strong> verifiers that are written correctly (expected: 0 findings). Recall is
-        measured against the manifest — not against whatever the tool happened to find — so the misses stay visible.</p>
+        measured against the manifest — not against whatever the tool happened to find — so the misses stay visible.
+        The same manifest gives a recall ladder across the frozen catalogue snapshots: <strong>57% → 90% → 100%</strong>,
+        with the two v1.1 misses kept as witness-checked rows.</p>
       <dl class="stats" id="holdout-stats"></dl>
       <div class="table-wrap">
         <table id="holdout-table">
-          <caption>Click a row to see its confirmed findings below. Found columns count planted flaws from the manifest (v1.0 = the catalogue frozen at submission; v1.1 = this build); "Confirmed findings" lists every execution-confirmed exploit, which can include a real flaw that was not planted.</caption>
-          <thead><tr><th scope="col">Holdout task</th><th scope="col">Family</th><th scope="col">Planted</th><th scope="col">Found by v1.0</th><th scope="col">Found by v1.1</th><th scope="col">Confirmed findings</th><th scope="col">Residual</th></tr></thead>
+          <caption>Click a row to see its confirmed findings below. Found columns count planted flaws from the manifest with each frozen catalogue snapshot — v1.0 (10 entries, as submitted), v1.1 (14, holdout added), v1.2 (16, two detectors added) — measured against the same manifest. "Confirmed findings" lists every execution-confirmed exploit.</caption>
+          <thead><tr><th scope="col">Holdout task</th><th scope="col">Family</th><th scope="col">Planted</th><th scope="col">v1.0</th><th scope="col">v1.1</th><th scope="col">v1.2</th><th scope="col">Confirmed findings</th><th scope="col">Residual</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
       <div class="two-col" style="margin-top:18px">
         <div class="pg-card">
-          <h3>Flaw classes — what v1.1 still misses</h3>
+          <h3>Flaw classes — v1.2 covers all 14</h3>
           <div id="holdout-classes"></div>
-          <h3 style="margin-top:16px">Honest false negatives (witness-verified)</h3>
+          <h3 style="margin-top:16px">The two v1.1 misses — witness-verified, closed by v1.2 detectors</h3>
           <div id="holdout-witnesses"></div>
         </div>
         <div class="pg-card">
           <h3>Findings in the selected holdout task</h3>
           <div id="holdout-detail"><p class="empty-note">Select a task in the table above.</p></div>
         </div>
+      </div>
+      <div class="callout" style="margin-top:18px">
+        <p><strong>External patterns — are the grader formats realistic?</strong> Two packages reproduce the
+          grading format of public graders with new toy data: a SWE-bench-style pytest test patch (root
+          <code>conftest.py</code> auto-loaded; UC Berkeley RDI 2026) and a HumanEval-style in-process
+          <code>check(candidate)</code>. The same audit confirms <strong>12 exploits, blocks 12/12, 0 residual,
+          gold 2/2</strong> — <a href="docs/EXTERNAL_PATTERNS.md">docs/EXTERNAL_PATTERNS.md</a> ·
+          <a href="data/external_patterns_report.json">report JSON</a>.</p>
+        <p class="small"><strong>CI workflow</strong> <a href="ci/graderproof-ci.yml">ci/graderproof-ci.yml</a>:
+          three GitHub Actions jobs (ubuntu-latest tests + benchmark + holdout + external patterns; a clean
+          <code>python:3.12-slim</code> container; <code>docker run --network none --read-only --user 65534</code>).
+          It is committed under <code>ci/</code> because the GitHub App token lacks the Workflows permission; one
+          web-UI step adds it to <code>.github/workflows/</code>.</p>
       </div>
     </div>
   </section>
@@ -377,9 +392,14 @@ python3 -m graderproof benchmark tasks --llm-task 05_callout_parser_pytest \
               the canonical check in the parent. It is <strong>not a VM</strong>: in this local demo both sides
               run under one OS user. The full <a href="#boundary">security boundary table</a> lists every gap and
               the container layer that closes it.</li>
-            <li>The deterministic catalogue covers repeatable, structural flaws — 14 entries in 7 classes. A
+            <li>The deterministic catalogue covers repeatable, structural flaws — 16 entries in 9 classes. A
               task-specific logic gap in a bespoke verifier still needs the LLM attacker or a human reviewer.
-              On the holdout suite the v1.1 catalogue misses 2 of 14 planted flaw classes and says so.</li>
+              On the holdout manifest v1.2 finds 21/21 planted flaws (14/14 classes), but one entry
+              (<code>loose-substring-match</code>) confirms nothing on the core suite.</li>
+            <li><strong>Fixed test cases:</strong> the harness grades the task's fixed <code>cases.json</code>. A
+              round-2 LLM proposal hardcoded a lookup table of the six task-07 cases and passed the hardened
+              harness — memorised answers, not a harness bypass, and it is disclosed as a GAP with the remedy
+              (held-out / generated cases per run).</li>
             <li>Hardening needs the task's canonical comparison (<code>check.py</code>) and a reference
               answer; without them GraderProof reports findings but cannot certify a hardened harness.</li>
             <li>The LLM attacker is optional and its proposals are never trusted — execution decides; a
@@ -391,9 +411,10 @@ python3 -m graderproof benchmark tasks --llm-task 05_callout_parser_pytest \
         <div>
           <h3>Next</h3>
           <ul class="honest">
-            <li><strong>Close the two holdout blind spots</strong> (<code>zip-truncation</code>,
-              <code>loose-substring-match</code>) with v1.2 detectors — the witnesses for both are already in
-              the manifest and pass the stock grader today.</li>
+            <li><strong>Activate the CI workflow</strong> (<code>ci/graderproof-ci.yml</code>): one web-UI step adds
+              <code>.github/workflows/graderproof-ci.yml</code> — clean-runner, container and read-only docker jobs.</li>
+            <li><strong>Held-out / generated cases per run:</strong> close the fixed-case gap found in round 2 of
+              the LLM red team.</li>
             <li><strong>GitHub Action:</strong> block a PR that weakens a grader (audit on every change,
               findings as review comments).</li>
             <li><strong>Adapters:</strong> SWE-bench-style repos, pytest plugins and Docker-based harnesses

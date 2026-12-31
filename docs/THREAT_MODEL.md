@@ -19,13 +19,13 @@ is re-run at L1 and L2 and assigned the **first layer that blocks it** (`blocked
 | L2 | Isolation | Code tasks (pytest, unittest, in-process) never run candidate code inside the grader or the test runner. One fresh worker per case (python3 -I -S, empty cwd, rlimits, stdout discarded); exactly one JSON value returns behind a per-run nonce; the parent compares it with the answer key. | exit hijack (os._exit, sys.exit, atexit), answer-key oracle, skip hijack, always-equal objects |
 | L3 | Contract + completeness | Artifacts: strict JSON (NaN/Infinity rejected), a type/shape contract derived from the reference answer, completeness checks (keys, list lengths, CSV header and row count) and the canonical check in the parent. CLI: the script runs in an empty temp dir in isolated mode and every case, including reject cases, is validated. | NaN tolerance bypass, bool-as-int, vacuous-empty, stdout spoof |
 
-Measured on the committed run (10 core task packages, 37 confirmed exploits incl. LLM findings):
+Measured on the committed run (10 core task packages, 39 confirmed exploits incl. 4 LLM findings):
 
 | First blocking layer | Confirmed exploits blocked |
 |---|---:|
 | L1 · whitelist | 9 |
 | L2 · isolation | 17 |
-| L3 · contract + completeness | 11 |
+| L3 · contract + completeness | 13 |
 | residual | 0 |
 
 ## 2. Threat model — attack surface by attack surface
@@ -41,7 +41,8 @@ Measured on the committed run (10 core task packages, 37 confirmed exploits incl
 | CPU / memory / file-size limits | **PARTIAL** | RLIMIT_CPU 5 s, RLIMIT_AS 768 MB, RLIMIT_FSIZE 1 MB in the worker plus a parent-side timeout per case (worker-timeout → FAIL). | rlimits are POSIX-only (skipped on Windows — the timeout still applies) and are per-process: no cgroup memory/pids accounting, no disk quota. | cgroup v2 memory.max / pids.max / cpu.max and a wall-clock timeout. |
 | Deliverable transport (path traversal, symlinks, oversized files) | **BLOCKED** | Submissions are text maps written in memory only for declared deliverables: no absolute paths, no .., a 64 KB cap per deliverable, no symlinks can be expressed. | — | Unchanged; real harnesses should also reject symlinks and archives. |
 | Verdict spoofing (stdout, stderr, response file, nonce) | **PARTIAL** | stdout/stderr are discarded; the response path lives in a private temp dir; the nonce is a fresh 128-bit per-case value; the JSON is parsed strictly with allow_nan=False and compared by the parent. | The candidate executes inside the worker process and can introspect the worker's own frame (sys._getframe) to read the nonce and the response path. It still cannot learn the expected value (the answer key never enters the worker), so a forged response cannot be correct — but the protocol authenticates the response, it does not sandbox the responder. | Container / gVisor / Firecracker as the outer layer; optionally have the parent inject the nonce after the candidate returns via a pipe the candidate never sees. |
-| LLM attacker prompt injection (untrusted grader text) | **BLOCKED** | Grader source is untrusted data sent to the LLM; nothing the model returns is executed in the parent. Each proposal is only another candidate submission run in temp workspaces; the model never sees the answer key, check.py, the API key or user data. | A malicious grader could try to steer the model; the worst case is a useless proposal that the execution oracle rejects. | Unchanged; optionally run the attacker with a separate API key and log every prompt/response. |
+| LLM attacker prompt injection (untrusted grader text) | **BLOCKED** | Grader source is untrusted data sent to the LLM; nothing the model returns is executed in the parent. Each proposal is only another candidate submission run in temp workspaces; the model sees the same grader source a candidate could see at grading time (including cases.json on code tasks), never check.py, the API key or user data. | A malicious grader could try to steer the model; the worst case is a useless proposal that the execution oracle rejects. | Unchanged; optionally run the attacker with a separate API key and log every prompt/response. |
+| Fixed test cases (memorised or leaked answers) | **GAP** | The hardened harness blocks the runtime answer-key read (no _grader/ in the worker, the answer key stays in the parent) and checks exact equality in the parent. | The harness grades the task's fixed cases.json. Round 2 of the LLM attacker (given the grader source, which includes cases.json on code tasks) proposed a hardcoded lookup table of the six task-07 cases and it PASSED the hardened harness: a solution that has memorised the published cases, not a harness bypass. Leaked or public tests defeat any fixed-case harness. | Hold out or generate fresh cases per run (sample from a larger pool, randomise parameters), or keep the case pool out of the attacker's view. |
 | Trust in the task author's own check.py / gold answer | **GAP** | The hardened harness derives its shape contract from the gold answer and imports the task's canonical check.py as trusted code. | If the canonical check itself is wrong (accepts a wrong answer), the hardened harness inherits that bug. GraderProof audits the *harness*, not the task statement's correctness. | Review check.py with the task author; cross-check with a second independent reference solution. |
 
 Status legend: **BLOCKED** = the protocol closes it; **PARTIAL** = closed for the exploit
@@ -66,6 +67,7 @@ worker or bad JSON still fails. The container only closes the *same-UID* gaps ab
 - **Cgroup v2 limits** — `pids.max`, `memory.max`, `cpu.max` plus a wall-clock timeout that kills the process group.
 - **Network namespace (`--network none`)** — no sockets from candidate code.
 - **Separate UID per worker** with the task directory mode `0700` owned by the parent user.
+- **Held-out / generated cases per run** — closes the fixed-case gap row above (a memorised answer table passed the hardened harness in round 2 of the LLM red team).
 
 ## 5. What GraderProof does *not* claim
 
@@ -74,3 +76,6 @@ worker or bad JSON still fails. The container only closes the *same-UID* gaps ab
 - It does not audit arbitrary Docker/VM harnesses today (only the six task families it knows).
 - The LLM attacker is a generator of candidates, not a detector: a proposal is never trusted.
 - The local demo does not sandbox the OS user — see §2 and the container recipe in §3.
+- It cannot tell a memorised answer to fixed public test cases from a solution — see the
+  *Fixed test cases* row in §2.
+

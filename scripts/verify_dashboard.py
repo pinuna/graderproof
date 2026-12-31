@@ -4,7 +4,7 @@
     python3 scripts/verify_dashboard.py [--live]
 
 Without --live it serves the local repo folder. With --live it opens the GitHub Pages URL.
-Writes screenshots to docs/screenshots/ (v1.1 set) and exits non-zero on any console error or
+Writes screenshots to docs/screenshots/ (v1.2 set) and exits non-zero on any console error or
 failed assertion.
 """
 from __future__ import annotations
@@ -62,7 +62,10 @@ def main() -> int:
         ho_rows = page.locator("#holdout-table tbody tr[data-task]").count()
         tm_rows = page.locator("#threat-table tbody tr").count()
         print(f"hero stats={stats} findings={findings} pg_attacks={pg_attacks} holdout_rows={ho_rows} threat_rows={tm_rows}")
-        assert stats >= 8 and findings >= 30 and pg_attacks >= 1 and ho_rows == 8 and tm_rows >= 8
+        assert stats >= 8 and findings >= 38 and pg_attacks >= 1 and ho_rows == 8 and tm_rows >= 12
+        ho_stats = page.locator("#holdout-stats").inner_text()
+        assert "100%" in ho_stats and "0" in ho_stats, ho_stats
+        print("holdout stats:", ho_stats.replace("\n", " | ")[:220])
 
         # slider: L0 -> residual = all findings of the task; L3 -> residual 0
         read0 = page.locator("#pg-layer-readout").inner_text()
@@ -78,9 +81,9 @@ def main() -> int:
         print("readout L3:", read0.replace("\n", " | ")[:160])
         print("readout L0:", r0.replace("\n", " | ")[:160])
         print("readout L1:", r1.replace("\n", " | ")[:160])
-        assert "0 residual" in r3
-        assert "0 residual" not in r0
-        assert "0 residual" not in r1
+        assert "· 0 residual" in r3
+        assert "· 39 residual" in r0
+        assert "· 30 residual" in r1
 
         # select 2nd task + 2nd attack
         page.locator("#pg-tasks .chip").nth(4).click()
@@ -102,13 +105,13 @@ def main() -> int:
         page.screenshot(path=str(shots / "11-boundary.png"), full_page=False)
 
         # section screenshots (v1.1 refresh)
-        for sel, name in [("#benchmark", "07-benchmark-v11.png"), ("#findings", "02-findings-v11.png")]:
+        for sel, name in [("#benchmark", "07-benchmark-v12.png"), ("#findings", "02-findings-v12.png")]:
             page.locator(sel).scroll_into_view_if_needed()
             page.screenshot(path=str(shots / name), full_page=False)
 
         page.goto(url, wait_until="networkidle")
         page.wait_for_selector("#hero-stats .stat")
-        page.screenshot(path=str(shots / "01-hero-v11.png"), full_page=False)
+        page.screenshot(path=str(shots / "01-hero-v12.png"), full_page=False)
         browser.close()
     if server:
         server.shutdown()

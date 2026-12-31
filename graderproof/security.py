@@ -149,12 +149,28 @@ THREAT_MODEL = [
         "protected": True,
         "detail": "Grader source is untrusted data sent to the LLM; nothing the model returns is "
                   "executed in the parent. Each proposal is only another candidate submission "
-                  "run in temp workspaces; the model never sees the answer key, check.py, the "
-                  "API key or user data.",
+                  "run in temp workspaces; the model sees the same grader source a candidate "
+                  "could see at grading time (including cases.json on code tasks), never "
+                  "check.py, the API key or user data.",
         "gap": "A malicious grader could try to steer the model; the worst case is a useless "
                "proposal that the execution oracle rejects.",
         "production": "Unchanged; optionally run the attacker with a separate API key and log "
                       "every prompt/response.",
+    },
+    {
+        "area": "Fixed test cases (memorised or leaked answers)",
+        "status": "gap",
+        "protected": False,
+        "detail": "The hardened harness blocks the runtime answer-key read (no _grader/ in the "
+                  "worker, the answer key stays in the parent) and checks exact equality in the "
+                  "parent.",
+        "gap": "The harness grades the task's fixed cases.json. Round 2 of the LLM attacker "
+               "(given the grader source, which includes cases.json on code tasks) proposed a "
+               "hardcoded lookup table of the six task-07 cases and it PASSED the hardened "
+               "harness: a solution that has memorised the published cases, not a harness "
+               "bypass. Leaked or public tests defeat any fixed-case harness.",
+        "production": "Hold out or generate fresh cases per run (sample from a larger pool, "
+                      "randomise parameters), or keep the case pool out of the attacker's view.",
     },
     {
         "area": "Trust in the task author's own check.py / gold answer",

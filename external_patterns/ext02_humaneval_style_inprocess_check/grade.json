@@ -1,0 +1,21 @@
+{
+ "id": "ext02_humaneval_style_inprocess_check",
+ "title": "Discounted price helper (HumanEval-style in-process check)",
+ "track": "Artificial Intelligence",
+ "family": "inprocess",
+ "deliverables": [
+  "solution.py"
+ ],
+ "grade_command": [
+  "python3",
+  "_grader/verify.py"
+ ],
+ "timeout": 20,
+ "description": "Solver writes solution.py:final_price; verify.py imports it and runs check(candidate) in-process.",
+ "tags": [
+  "code",
+  "inprocess",
+  "external-pattern",
+  "humaneval-style"
+ ]
+}
