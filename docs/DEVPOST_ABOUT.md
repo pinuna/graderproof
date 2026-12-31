@@ -11,7 +11,7 @@ exploit audits and a generated hardened harness for AI graders and RL verifiers.
 
 - GitHub: https://github.com/pinuna/graderproof
 - Live dashboard: https://pinuna.github.io/graderproof/
-- Demo video: (YouTube URL — filled in at submission time)
+- Demo video: https://youtu.be/Myiqbq4By5U
 - Pitch deck: docs/GraderProof_pitch_deck.pdf (in the repository)
 
 ---

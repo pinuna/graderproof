@@ -8,6 +8,8 @@ same exploits are replayed to prove they fail.
 
 - 🏆 Built for **BeyondTomorrow Summit Chapter 02** — Artificial Intelligence track (online, $0)
 - 🌐 Live dashboard: **https://pinuna.github.io/graderproof/**
+- 🎬 Demo video (2:56): **https://youtu.be/Myiqbq4By5U**
+- 📊 Pitch deck: [`docs/GraderProof_pitch_deck.pdf`](docs/GraderProof_pitch_deck.pdf)
 - 📄 Audit report: [`docs/AUDIT_REPORT.md`](docs/AUDIT_REPORT.md) · machine-readable: [`data/audit_report.json`](data/audit_report.json)
 - ⚖️ MIT License · solo entry (`pinuna`)
 
