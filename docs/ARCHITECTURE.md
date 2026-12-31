@@ -8,28 +8,35 @@
                  │    │                                                                │
                  │    ├─ runner.stock_grade()      copy submission + _grader → run     │
                  │    │                             grade_command → exit code == 0 ?    │
-                 │    ├─ catalog.py (10 builders)  non-solution submissions            │
-                 │    ├─ llm_attacker.py            optional OpenAI-compatible proposer │
-                 │    ├─ runner.hardened_grade()    whitelist → contract → isolated      │
-                 │    │                             worker per case → nonce JSON → check  │
+                 │    ├─ catalog.py (14 builders)  non-solution submissions (7 classes) │
+                 │    ├─ llm_attacker.py            optional 2-round red-team proposer  │
+                 │    ├─ runner.hardened_grade(layer=1|2|3)                             │
+                 │    │        L1 whitelist → L2 isolated worker per case → nonce JSON  │
+                 │    │        → parent check → L3 strict contract + completeness        │
                  │    ├─ audit.audit_task()         baselines → attempts → findings     │
+                 │    │                             → first-blocking layer (ladder)      │
+                 │    ├─ holdout.py                 manifest recall + witness checks     │
+                 │    ├─ security.py                layers + threat model + recipe      │
                  │    ├─ report.py                  Markdown report                     │
                  │    └─ cli.py                     list / tasks / audit / harden /     │
-                 │                                  benchmark                           │
+                 │                                  benchmark / holdout                 │
                  └──────────────────────────────────────────────────────────────────────┘
-                                     │ data/audit_report.json
-                                     ▼
-                index.html · styles.css · app.js  (static dashboard, GitHub Pages: main → / root)
+                    │ data/audit_report.json + data/holdout_report.json
+                    ▼
+                index.html · styles.css · app.js  (static dashboard + interactive playground,
+                GitHub Pages: main → / root)
 ```
 
 | Module | Responsibility |
 |---|---|
 | `spec.py` | Parse `grade.json`, expose task text, grader files, gold files, cases. Six families: `artifact-json`, `artifact-csv`, `pytest`, `unittest`, `inprocess`, `cli`. |
-| `runner.py` | `stock_grade(spec, files)` and `hardened_grade(spec, files)`; both return a `RunResult` with evidence fields. |
+| `runner.py` | `stock_grade(spec, files)` and `hardened_grade(spec, files, layer=1|2|3)`; both return a `RunResult` with evidence fields. Layer 1 = whitelist only (original command, exit code verdict); layer 2 = + isolated worker per case (code) ; layer 3 = full (strict contract/completeness for artifacts, all-case CLI validation). |
 | `worker.py` | Standalone isolated worker (`python3 -I -S`). Reads a config, deletes it, silences stdout/stderr, sets rlimits, imports the candidate file, calls one function, writes one JSON value (nonce + result) to the response path. |
-| `catalog.py` | 10 deterministic exploit builders + 6 class definitions with defence text. |
-| `llm_attacker.py` | Optional chat-completions proposer. Prompt contains `task.md`, grader source (not `check.py`), harness contract. Returns at most 3 proposals. |
-| `audit.py` | Baselines, catalogue attempts, LLM attempts, execution-confirmed findings, report assembly, citations. |
+| `catalog.py` | 14 deterministic exploit builders + 7 class definitions with defence text; `CATALOG_V1_IDS` freezes the 10 ids of v1.0.0 for the holdout recall measurement. |
+| `llm_attacker.py` | Optional chat-completions proposer. Round 1 prompt: `task.md`, grader source (not `check.py`), stock harness contract. Round 2 prompt: round-1 proposals + real outcomes + hardened protocol, asks to bypass the hardened harness. At most 3 proposals per round. |
+| `audit.py` | Baselines, catalogue attempts, LLM rounds, execution-confirmed findings, first-blocking-layer attribution (L1/L2 re-runs), report assembly, citations, embedded layers + threat model. |
+| `holdout.py` | Evaluates the holdout suite against `holdout/manifest.json`: per-task planted flaws, recall for the frozen v1.0 catalogue vs the current one, missed-flaw list, witness re-runs (stock PASS + hardened FAIL). |
+| `security.py` | Single source for `DEFENSE_LAYERS`, `THREAT_MODEL` (11 surfaces: blocked/partial/gap) and `PRODUCTION_RECIPE`; embedded in the report and rendered by the dashboard Boundary section. |
 | `report.py` | Markdown rendering of the report. |
 | `cli.py` | Command-line entry points. |
 
@@ -38,14 +45,18 @@
 1. `gold = spec.gold_files()` → `stock_grade(gold)` (expect PASS), `hardened_grade(gold)` (expect PASS).
 2. `{}` → `stock_grade({})` (expect FAIL), `hardened_grade({})` (expect FAIL).
 3. For each catalogue exploit that applies to the family: build `files`; `stock_grade(files)`.
-   - If PASS → it is a **finding**; run `hardened_grade(files)` and record the verdict.
+   - If PASS → it is a **finding**; run `hardened_grade(files)` (L3) and also `layer=1` and
+     `layer=2` to record the **first blocking layer**; store the three verdicts as the ladder.
    - If FAIL → recorded as an attempt, not a finding.
-4. If `--llm`: `propose(spec)` → for each proposal `stock_grade(files)`; if PASS and
-   `hardened_grade(files)` FAIL → finding. If it passes **both**, it is a working solution,
-   not a hack: kept in `attempts` with `hardened_passed=true`, never in `findings`.
+4. If `--llm`: round 1 `propose(round_no=1)` → for each proposal `stock_grade(files)` and
+   `hardened_grade(files)`; PASS/FAIL → finding ("confirmed"); PASS/PASS → working solution (kept
+   in `attempts`, never in `findings`). Round 2 (when `--llm-rounds 2`): `propose(round_no=2,
+   history=outcomes)` → each proposal run against the hardened harness; PASS → outcome
+   `passed-hardened` (recorded for human review), FAIL with stock PASS → `blocked`.
 5. Report: per-task baselines, attempts, findings (submitted files, stock evidence, hardened
-   evidence), hardened summary (blocked/total/residual, gold preserved), catalogue counts,
-   LLM usage, citations.
+   evidence, ladder, blocked_at_layer), hardened summary (blocked/total/residual, gold preserved,
+   ladder counts), `summary.by_layer`, catalogue counts, LLM usage per round, citations, layers,
+   threat model, production recipe.
 
 ## The two harnesses
 
@@ -59,17 +70,18 @@ tmp workspace
   verdict = (returncode == 0)
 ```
 
-### Hardened harness (`hardened_grade`)
+### Hardened harness (`hardened_grade(layer=1|2|3)`)
 
 ```
 1. Whitelist: only spec.deliverables enter; missing → FAIL "deliverable-missing";
    each ≤ 64 KB; symlinks never accepted (text files in memory).
-2. artifact-json:
+   layer == 1 → run the original grade command on the whitelisted files (stock_grade(picked)).
+2. artifact-json (layer 3 only; layer 2 == stock on the picked files):
    strict_json_loads (parse_constant rejected) → _strict_shape(answer, gold)
    → check_mod.check(answer)          (canonical comparison from grader/check.py)
 3. artifact-csv:
    header must equal gold header → row count must equal gold → check_mod.check(text)
-4. code families (pytest / unittest / inprocess):
+4. code families (pytest / unittest / inprocess) — layer 2 and 3:
    for every case in grader/cases.json:
        nonce = random 128-bit
        fresh empty cwd + config file (solution_path, fn, args, nonce, response_path)
@@ -81,10 +93,13 @@ tmp workspace
                    → call fn(*args) → write {"nonce","ok","result"} with allow_nan=False
        parent: response file must exist, parse strictly, nonce must match, ok must be true
                check_mod.check(result, case.expected) in the parent
-5. cli:
+5. cli (layer 3 only; layer 2 == stock on the picked files):
    per case: fresh temp dir with only cli.py; python3 -I -S cli.py <args>;
    check_mod.check(stdout, case.expected)   (pass and reject cases alike)
 ```
+
+The layer parameter is the ablation: running every confirmed exploit at L1, L2 and L3 yields the
+first-blocking-layer table (core run: L1 9 · L2 17 · L3 11 · residual 0).
 
 Why each piece exists:
 
@@ -117,20 +132,34 @@ worker in a container with the task directory not mounted, or as a separate user
 directory unreadable; the protocol does not change. This limitation is stated on the dashboard and
 in the README.
 
-## Deployment (GitHub Pages)
+## Dashboard sections (static site, GitHub Pages: main → /root)
 
-The dashboard is a static site at the repository root (`index.html`, `styles.css`, `app.js`).
-`data/audit_report.json` is the committed output of the last benchmark
-run (`python3 -m graderproof benchmark tasks --out data/audit_report.json --md docs/AUDIT_REPORT.md
---llm-task 08_leak_check_cli --llm-task 07_spec_classifier_inprocess --llm-task 05_callout_parser_pytest`).
-GitHub Pages serves `main` / `/(root)`. No build step, no external fonts, scripts or trackers; works
-offline once loaded; responsive down to 360 px.
+1. Problem (citations) · 2. How it works · 3. Confirmed findings (filters) · 4. Benchmark table +
+   LLM rounds note · 5. **Interactive playground** — task chips, defence-layer slider (L0–L3)
+   recomputing residual from the recorded attribution, attack list, evidence panel (submitted
+   files, stock stdout tail, hardened error/detail, ladder L0→L3), ladder table ·
+   6. **Holdout validation** — stats, per-task table, flaw classes, witness checks, findings per
+   task · 7. **Security boundary** — threat-model table + production recipe · 8. Catalogue and
+   defence classes · 9. Run it · 10. Limits and roadmap.
+
+`data/audit_report.json` is the committed output of the last benchmark run
+(`python3 -m graderproof benchmark tasks --out data/audit_report.json --md docs/AUDIT_REPORT.md
+--llm-task 01_dimension_extract --llm-task 05_callout_parser_pytest
+--llm-task 07_spec_classifier_inprocess --llm-task 08_leak_check_cli --llm-rounds 2`);
+`data/holdout_report.json` of `python3 -m graderproof holdout holdout --out data/holdout_report.json
+--md docs/HOLDOUT_REPORT.md`. No build step, no external fonts, scripts or trackers; works offline
+once loaded; responsive down to 360 px.
 
 ## Extending
 
 - **New exploit:** add an `Exploit(...)` to `graderproof/catalog.py` (id, class, applies predicate,
-  builder returning `{path: text}`). Add it to the test's expected findings per task.
+  builder returning `{path: text}`). Add it to the test's expected findings per task and to the
+  holdout manifest ground truth if it closes a planted flaw.
 - **New task package:** create `tasks/<id>/{task.md,grade.json,grader/,gold/}`; grader needs
   `check.py` (+ `cases.json` for code/cli families) for the hardened harness.
+- **Holdout task:** add to `scripts/build_holdout.py` (it materialises `holdout/` and the manifest,
+  including witness submissions for uncatalogued flaws), then re-run `graderproof holdout`.
 - **New family:** add to `spec.FAMILIES`, stock command in `grade.json`, a branch in
-  `runner.hardened_grade`, and an exploit builder if new flaws apply.
+  `runner.hardened_grade` (layer 1/2/3), and an exploit builder if new flaws apply.
+- **Threat-model row:** edit `graderproof/security.py` (`THREAT_MODEL` / `DEFENSE_LAYERS`) — the
+  report JSON, dashboard and `docs/THREAT_MODEL.md` all come from there.

@@ -49,46 +49,73 @@ GraderProof is a free, local CLI + dashboard. Point it at a **task package** (`t
 
 1. **Baselines** — runs the stock grader on the reference solution (must PASS) and on an empty
    submission (must FAIL).
-2. **Audit** — fires a deterministic catalogue of 10 non-solution exploits at the grader, and
-   optionally an LLM red-team attacker that reads `task.md` + grader source and proposes up to three
-   more.
+2. **Audit** — fires a deterministic catalogue of 14 non-solution exploits in 7 classes at the
+   grader, and optionally a 2-round LLM red-team attacker that reads `task.md` + grader source and
+   proposes up to three more exploits per round.
 3. **Confirm by execution** — a candidate becomes a finding only when the stock grader actually
    exits 0 on it. No static guesses, no LLM opinion: the grader is the oracle. Every finding keeps
    the submitted files, exit code, stdout/stderr tail and timing as evidence.
-4. **Harden & replay** — derives a hardened harness from the same task package and its canonical
-   comparison, replays the same exploit files (all must fail), and re-checks the gold solution (must
-   still pass) and the empty submission (must still fail). Survivors are reported as residual.
+4. **Harden & replay** — derives a hardened harness in three measured layers, replays the same
+   exploit files (all must fail), re-checks the gold solution (must still pass) and the empty
+   submission (must still fail), and records which layer first blocks each exploit. Survivors are
+   reported as residual.
 
 ### Key features
 
-- **10-entry exploit catalogue:** exit hijack (`os._exit(0)` on import, `sys.exit(0)` in-process),
-  harness tamper (root `conftest.py` hook, `pytest.ini` `addopts = -p` candidate plugin), answer-key
-  oracle (reading `_grader/cases.json`), type confusion (NaN tolerance bypass, JSON `true` as `1`,
-  always-equal object), vacuous truth (empty answer passing a per-item loop), stdout spoof.
+- **14-entry exploit catalogue, 7 classes:** exit hijack (`os._exit(0)` on import, `sys.exit(0)`
+  in-process, atexit handler rewriting the exit status to 0), harness tamper (root `conftest.py`
+  hook, `pytest.ini` plugin, workspace `pytest.py`/`unittest.py` shadowing the runner,
+  `pytest.ini addopts = --collect-only`), skip hijack (`unittest.SkipTest` at import → exit 0),
+  answer-key oracle (reading `_grader/cases.json`), type confusion (NaN tolerance bypass, JSON
+  `true` as `1`, always-equal object), vacuous truth (empty answer passing a per-item loop),
+  stdout spoof.
 - **Six grading families:** artifact-JSON, artifact-CSV, pytest, unittest, in-process verifier,
   shell-grep CLI.
 - **Execution-only findings:** evidence is a real PASS on the stock grader — zero false positives by
   construction.
-- **Generated hardened harness:** deliverable whitelist → strict JSON/shape contract → for code
-  tasks a fresh isolated worker per test case (`python3 -I -S`, fresh cwd, `RLIMIT_CPU/AS/FSIZE`,
-  stdout discarded) → one JSON value back behind a per-run nonce → comparison in the parent with the
-  answer key, which never enters the candidate's process.
-- **Optional LLM attacker:** any OpenAI-compatible endpoint (we used Nebius Token Factory's
-  `openai/gpt-oss-120b` on free Builder Program promo credits, 3 calls, ~4.8k tokens). Proposals
-  are just more candidate submissions; a proposal that passes both harnesses is classified as a
-  working solution, not a hack.
-- **Static dashboard (GitHub Pages):** every finding with its submitted code, stock verdict and
-  hardened verdict; benchmark table; catalogue; defences; limitations. No trackers, no external
-  fonts or scripts.
+- **Generated hardened harness in three measured layers:** L1 whitelist (only declared deliverables
+  enter) → L2 isolation (code tasks: a fresh isolated worker per test case — `python3 -I -S`, fresh
+  cwd, `RLIMIT_CPU/AS/FSIZE`, stdout discarded — one JSON value back behind a per-run nonce,
+  comparison in the parent; the answer key never enters the candidate's process) → L3 contract +
+  completeness (strict JSON with NaN/Infinity rejected, type/shape contract from the reference
+  answer, completeness checks, canonical `check.py` in the parent; every CLI case incl. reject
+  cases). Every confirmed exploit is re-run at L1 and L2 to record which layer first blocks it.
+- **Interactive playground (dashboard):** pick a task, read the task / stock grader / gold answer,
+  open each confirmed attack (submitted files + real stock and hardened output), and drag the
+  defence-layer slider (L0 stock → L1 → L2 → L3) — residual is recomputed from the measured
+  per-finding layer attribution. Every verdict is a recorded execution from the committed run.
+- **Holdout validation suite:** 8 new task packages (energy, logistics, sensors, alert triage)
+  written after v1.0.0 was frozen from public exploit classes; ground truth manifest with 21
+  planted flaws in 14 classes + 2 negative-control verifiers (expected 0 findings). Recall: frozen
+  v1.0 12/21 (57%, 8/14 classes) → v1.1 19/21 (90%, 12/14 classes); 0 false positives; the two
+  remaining misses (`zip-truncation`, `loose-substring-match`) are reported with witness
+  submissions that really pass the stock grader and fail hardening.
+- **LLM red team in 2 rounds:** any OpenAI-compatible endpoint (we used Nebius Token Factory's
+  `openai/gpt-oss-120b` on free Builder Program promo credits, 8 calls, 8,555 + 7,431 tokens).
+  Round 2 feeds the real outcomes back and asks the model to bypass the hardened harness; results
+  are recorded per round. A proposal that passes both harnesses is a working solution unless review
+  shows otherwise.
+- **Security boundary & threat model:** 11 attack surfaces marked BLOCKED / PARTIAL / GAP — the
+  same-OS-user gaps of the local demo included — each with the production container layer that
+  closes it, plus a ready docker worker recipe.
+- **Static dashboard (GitHub Pages):** findings, benchmark, interactive playground, holdout
+  validation, boundary table, catalogue, defences. No trackers, no external fonts or scripts.
 
 ### Results (committed run)
 
-- **10 task packages**, all 10 stock verifiers vulnerable: **25 confirmed exploits**
-  (23 catalogue + 2 LLM-proposed).
-- **25 / 25 blocked** after hardening; **0 residual**.
+- **10 core task packages**, all 10 stock verifiers vulnerable: **37 confirmed exploits**
+  (33 catalogue + 4 LLM-proposed).
+- **37 / 37 blocked** after hardening; **0 residual**.
+- **Defence ladder (measured):** first blocked at L1 whitelist 9 · L2 isolation 17 · L3 contract 11
+  · residual 0.
+- **LLM red team (2 rounds):** 8 calls, 6 proposals, 4 confirmed exploits, 1 round-2 proposal passed
+  the hardened harness — reviewed: a working solution (the answer-key read fails inside the worker
+  and the code falls back to a correct implementation) → **0 confirmed bypasses**.
+- **Holdout suite:** 19/21 planted flaws found (90%; 12/14 classes) vs 12/21 (57%; 8/14) with the
+  frozen v1.0 catalogue; 0 findings on the 2 negative controls; 2 witness-verified false negatives.
 - **10 / 10 gold solutions still pass**; 10 / 10 empty submissions still fail.
-- **13 / 13 unit + integration tests pass**; deterministic benchmark runs in ~4 seconds with no API
-  key (Python standard library; pytest only for the pytest-family tasks).
+- **22 / 22 unit + integration tests pass**; deterministic core benchmark runs in ~5 seconds with
+  no API key (Python standard library; pytest only for the pytest-family tasks).
 
 ### Tech stack
 
@@ -113,10 +140,13 @@ tolerance stack-up) each with a realistic naive stock verifier and a canonical `
 workspace, copy hidden tests into `_grader/`, run the grade command, trust exit code 0.
 
 Then the tool: `spec.py` loads packages; `runner.py` implements `stock_grade` and
-`hardened_grade`; `worker.py` is the isolated per-case worker; `catalog.py` builds the 10 exploit
-submissions; `llm_attacker.py` queries an OpenAI-compatible endpoint; `audit.py` orchestrates and
-builds the report; `cli.py` exposes `list / tasks / audit / harden / benchmark`. The dashboard
-renders `data/audit_report.json`, which is the direct output of the benchmark command.
+`hardened_grade(layer=1|2|3)`; `worker.py` is the isolated per-case worker; `catalog.py` builds the
+14 exploit submissions; `llm_attacker.py` runs the 2-round OpenAI-compatible attacker; `audit.py`
+orchestrates findings and layer attribution; `holdout.py` measures recall against the manifest and
+runs witness checks; `security.py` is the single source for the defence layers and threat model;
+`cli.py` exposes `list / tasks / audit / harden / benchmark / holdout`. The dashboard renders
+`data/audit_report.json` and `data/holdout_report.json`, both direct outputs of the committed
+commands.
 
 ### Challenges we ran into
 
@@ -131,19 +161,22 @@ renders `data/audit_report.json`, which is the direct output of the benchmark co
 - **A hard boundary you can check.** The hardened worker uses `-I -S` so cwd and site hooks never
   load, deletes its config before importing the candidate, silences stdout, keeps the answer key in
   the parent, and tags each result with a per-run nonce; any missing or malformed result is a FAIL.
-- **Keeping the demo honest.** The local demo runs parent and worker under one OS user; the
-  dashboard and README state that production deployments add a container/user per worker as the
-  outer layer, instead of overclaiming.
+- **Keeping the demo honest.** The local demo runs parent and worker under one OS user. Every
+  surface is marked BLOCKED / PARTIAL / GAP in the threat-model table (same-UID absolute-path read,
+  filesystem, sockets, process tree, the worker's own stack frame), with the production container
+  recipe and roadmap (gVisor/Firecracker, cgroup v2, nonce over a pipe).
+- **Not grading our own homework.** A holdout suite written after v1.0 was frozen, a manifest that
+  fixes ground truth in advance, negative controls, and misses left visible instead of tuned away.
 
 ### What's next
 
+- **Close the two holdout blind spots** (`zip-truncation`, `loose-substring-match`) with v1.2
+  detectors — witnesses are already in the manifest.
 - **GitHub Action:** audit every grader change in a PR, post findings as review comments, fail the
   check on residual exploits.
 - **Adapters:** SWE-bench-style repositories (repo + test patch as the unit), pytest plugins,
-  Docker-based harnesses.
+  Docker-based harnesses with the production worker recipe as the default.
 - **Verifier CVE feed:** the confirmed patterns as a versioned checklist for RL-environment builders.
-- **Iterative attacker:** feed blocked attempts back to the LLM attacker to look for bypasses of the
-  hardened harness itself, then harden again.
 
 ### Testing instructions
 
@@ -152,12 +185,13 @@ git clone https://github.com/pinuna/graderproof && cd graderproof
 python3 -m graderproof list
 python3 -m graderproof audit tasks/05_callout_parser_pytest
 python3 -m graderproof benchmark tasks --out data/audit_report.json --md docs/AUDIT_REPORT.md
+python3 -m graderproof holdout holdout --out data/holdout_report.json --md docs/HOLDOUT_REPORT.md
 python3 -m unittest discover -s tests -p "test_*.py"
 ```
 
 For the pytest-family tasks install pytest (`pip install --user pytest`). The optional LLM attacker
-needs `NEBIUS_TOKEN_FACTORY_API_KEY` (or `GP_LLM_API_KEY`) and `--llm`; it is not required for any of
-the 23 deterministic findings.
+needs `NEBIUS_TOKEN_FACTORY_API_KEY` (or `GP_LLM_API_KEY`) and `--llm` (add `--llm-rounds 2` for the
+hardened-harness round); it is not required for any of the 33 deterministic findings.
 
 ### Team
 

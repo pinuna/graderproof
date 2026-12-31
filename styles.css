@@ -170,3 +170,53 @@ ul.honest li { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* ---------- v1.1: playground, holdout, boundary ---------- */
+.badge.warn { color: var(--accent); border-color: rgba(255, 180, 84, 0.5); background: rgba(255, 180, 84, 0.08); }
+.pg-controls { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 18px; }
+.pg-row { display: flex; align-items: flex-start; gap: 12px; padding: 6px 0; flex-wrap: wrap; }
+.pg-layer-row { align-items: center; border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 12px; }
+.layer-slider { flex: 1 1 340px; min-width: 0; }
+.layer-slider input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; }
+.layer-ticks { display: flex; justify-content: space-between; gap: 4px; }
+.layer-ticks .tick { font-size: 0.72rem; color: var(--dim); }
+.layer-ticks .tick.on { color: var(--accent); font-weight: 700; }
+.layer-readout { flex: 1 1 320px; min-width: 0; background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 0.86rem; }
+.readout-main { font-weight: 800; color: var(--accent); font-family: var(--mono); }
+.readout-line { color: var(--muted); }
+.readout-note { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+.pg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; align-items: start; }
+.pg-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; min-width: 0; }
+.pg-card h3 { margin: 0 0 8px; font-size: 1.02rem; }
+.pg-card details.code-details { margin-top: 8px; }
+.pg-card pre { overflow-x: auto; }
+.pg-attacks { display: grid; gap: 8px; }
+.pg-attack { display: flex; flex-direction: column; gap: 4px; text-align: left; width: 100%; background: var(--bg-2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 10px 12px; cursor: pointer; font-family: var(--sans); }
+.pg-attack:hover { border-color: var(--muted); }
+.pg-attack.sel { border-color: var(--accent); background: rgba(255, 180, 84, 0.08); }
+.pa-name { font-weight: 700; font-size: 0.94rem; }
+.pa-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+.ladder-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; margin: 12px 0; }
+.ladder-step { flex: 1 1 130px; min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg-2); }
+.ladder-step.good { border-color: rgba(61, 220, 151, 0.45); }
+.ladder-step.bad { border-color: rgba(255, 107, 107, 0.5); background: rgba(255, 107, 107, 0.06); }
+.ls-label { font-size: 0.72rem; color: var(--dim); text-transform: uppercase; letter-spacing: 0.04em; }
+.ls-verdict { font-family: var(--mono); font-size: 0.82rem; }
+.evidence-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 10px 0; }
+.evidence h4 { margin: 0 0 4px; font-size: 0.78rem; color: var(--dim); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.evidence pre { margin: 0; background: #070b16; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 0.74rem; line-height: 1.45; color: #d6e2fa; white-space: pre-wrap; word-break: break-word; max-height: 190px; overflow: auto; }
+#ladder-table tbody tr[data-task] { cursor: pointer; }
+#ladder-table tbody tr[data-task]:hover { background: var(--panel-2); }
+#ladder-table tbody tr.selected, #holdout-table tbody tr.selected { background: rgba(255, 180, 84, 0.1); }
+#ladder-table tbody tr.total-row td { border-top: 2px solid var(--line); }
+#holdout-table tbody tr[data-task] { cursor: pointer; }
+#holdout-table tbody tr[data-task]:hover { background: var(--panel-2); }
+.witness { background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
+.ho-findings { display: grid; gap: 10px; margin-top: 10px; }
+#threat-table td { font-size: 0.84rem; }
+#prod-recipe { white-space: pre-wrap; word-break: break-all; }
+@media (max-width: 720px) {
+  .pg-row { flex-direction: column; gap: 6px; }
+  .layer-ticks .tick { font-size: 0.64rem; }
+  .ladder-step { flex-basis: 100%; }
+}

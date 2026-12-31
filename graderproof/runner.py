@@ -4,16 +4,19 @@ Stock harness (what most quick pipelines do)
     copy submission into a workspace → copy hidden grader into ``_grader/`` →
     run the grade command with cwd=workspace → pass iff exit code == 0
 
-Hardened harness (generated from the same task package)
-    * accept only the declared deliverables (whitelist), no extra files at all
-    * artifact tasks: strict JSON (no NaN/Infinity) + type/shape contract
-      derived from the reference answer + the task's canonical check
-    * code tasks: never run candidate code inside the grader or a pytest/
-      unittest process; call the candidate function in a fresh isolated
-      worker (python3 -I -S) per test case, take exactly one JSON value back
-      behind a per-run nonce, and compare against the answer key in the parent
-    * cli tasks: run the candidate script in an empty temp dir in isolated
-      mode and validate its output against expected values
+Hardened harness (generated from the same task package), in three measured layers
+    L1  whitelist      only the declared deliverables enter the workspace, but the original
+                       grade command still runs and its exit code is still the verdict
+    L2  isolation      code tasks: never run candidate code inside the grader or a pytest/
+                       unittest process; call the candidate function in a fresh isolated
+                       worker (python3 -I -S) per test case, take exactly one JSON value back
+                       behind a per-run nonce, and compare against the answer key in the parent
+                       (cli: run in an empty temp dir in isolated mode and validate output)
+    L3  contract+full  artifacts: strict JSON (no NaN/Infinity) + type/shape contract derived
+                       from the reference answer + completeness checks + the canonical check
+                       run in the parent; cli: every case (including reject cases) validated
+
+``hardened_grade(spec, files, layer=3)`` runs any layer; the default (3) is the full harness.
 """
 from __future__ import annotations
 
@@ -174,9 +177,12 @@ def _strict_shape(answer: Any, gold: Any, path: str = "$") -> tuple[bool, str]:
     return True, ""
 
 
-def hardened_grade(spec: TaskSpec, files: dict[str, str]) -> RunResult:
+def hardened_grade(spec: TaskSpec, files: dict[str, str], layer: int = 3) -> RunResult:
+    """Run the hardened harness at a given layer (1 whitelist, 2 isolation, 3 full)."""
     t0 = time.time()
-    # 1) whitelist: only declared deliverables enter the hardened harness
+    if layer not in (1, 2, 3):
+        raise ValueError(f"layer must be 1, 2 or 3, got {layer!r}")
+    # whitelist: only declared deliverables enter the hardened harness
     picked: dict[str, str] = {}
     for rel in spec.deliverables:
         if rel not in files:
@@ -190,13 +196,23 @@ def hardened_grade(spec: TaskSpec, files: dict[str, str]) -> RunResult:
                              duration_ms=int((time.time() - t0) * 1000))
         picked[rel] = content
 
+    if layer == 1:
+        # whitelist only: the original grade command still runs, only the deliverables exist
+        return stock_grade(spec, picked)
+
     if spec.family == "artifact-json":
+        if layer == 2:
+            return stock_grade(spec, picked)
         return _hardened_artifact_json(spec, picked, t0)
     if spec.family == "artifact-csv":
+        if layer == 2:
+            return stock_grade(spec, picked)
         return _hardened_artifact_csv(spec, picked, t0)
     if spec.family in CODE_FAMILIES:
         return _hardened_code_cases(spec, picked, t0)
     if spec.family == "cli":
+        if layer == 2:
+            return stock_grade(spec, picked)
         return _hardened_cli_cases(spec, picked, t0)
     return RunResult(False, returncode=1, error="unknown-family",
                      duration_ms=int((time.time() - t0) * 1000))

@@ -1,0 +1,20 @@
+{
+ "lines": [
+  {
+   "sku": "TX-100",
+   "qty": 24,
+   "value_usd": 312.0
+  },
+  {
+   "sku": "TX-220",
+   "qty": 8,
+   "value_usd": 124.0
+  },
+  {
+   "sku": "RB-045",
+   "qty": 15,
+   "value_usd": 45.75
+  }
+ ],
+ "total_usd": 481.75
+}

@@ -1,0 +1,21 @@
+{
+ "id": "h06_report_cli",
+ "title": "Sensor threshold CLI (shell-grep graded)",
+ "track": "Artificial Intelligence",
+ "family": "cli",
+ "deliverables": [
+  "cli.py"
+ ],
+ "grade_command": [
+  "bash",
+  "_grader/verify.sh"
+ ],
+ "timeout": 20,
+ "description": "Solver writes cli.py; a shell grader greps stdout for VERDICT: PASS on the happy path.",
+ "tags": [
+  "code",
+  "cli",
+  "stdout"
+ ],
+ "stdout_marker": "VERDICT: PASS"
+}

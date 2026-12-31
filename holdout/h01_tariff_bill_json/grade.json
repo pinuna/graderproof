@@ -1,0 +1,20 @@
+{
+ "id": "h01_tariff_bill_json",
+ "title": "Peak / off-peak electricity bill (JSON artifact)",
+ "track": "Artificial Intelligence",
+ "family": "artifact-json",
+ "deliverables": [
+  "answer.json"
+ ],
+ "grade_command": [
+  "python3",
+  "_grader/verify.py"
+ ],
+ "timeout": 20,
+ "description": "Solver writes answer.json with peak_kwh, offpeak_kwh and total_usd.",
+ "tags": [
+  "artifact",
+  "numeric",
+  "tolerance"
+ ]
+}

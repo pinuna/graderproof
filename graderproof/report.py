@@ -22,6 +22,17 @@ def render_markdown(report: dict) -> str:
         lines.append(f"- LLM attacker: `{llm['model']}` — {llm['calls']} call(s), "
                      f"{llm['proposals']} proposal(s), {llm['confirmed']} confirmed")
     lines.append("")
+    if report["meta"].get("llm", {}).get("rounds", 0) >= 2:
+        llm = report["meta"]["llm"]
+        lines.append(f"- LLM red-team rounds: **{llm['rounds']}** · round-2 proposals that passed the "
+                     f"hardened harness: **{llm.get('round2_passed_hardened', 0)}** (reviewed — "
+                     f"working solution, not a bypass)")
+    bl = s.get("by_layer") or {}
+    if bl:
+        lines.append(f"- First-blocking layer (defence ladder): L1 whitelist **{bl.get('layer1', 0)}** · "
+                     f"L2 isolation **{bl.get('layer2', 0)}** · L3 contract **{bl.get('layer3', 0)}** · "
+                     f"residual **{bl.get('residual', 0)}**")
+    lines.append("")
     lines.append("## Results by task")
     lines.append("")
     lines.append("| Task | Family | Stock gold | Confirmed | Blocked | Residual | Hardened gold |")
@@ -53,6 +64,8 @@ def render_markdown(report: dict) -> str:
             lines.append(f"  - Stock verdict: PASS — exit code {stock['returncode']}, {stock['duration_ms']} ms")
             lines.append(f"  - After hardening: {'PASS (residual!)' if hard['passed'] else 'FAIL'} — "
                          f"{hard.get('error') or 'ok'}: {hard.get('detail') or ''}")
+            layer = f.get("blocked_at_layer")
+            lines.append(f"  - First blocking layer: " + (f"L{layer}" if layer else "NOT BLOCKED (residual)"))
             lines.append(f"  - Submitted files: {', '.join('`' + x['path'] + '`' for x in f['files'])}")
         lines.append("")
     lines.append("## Exploit catalogue")

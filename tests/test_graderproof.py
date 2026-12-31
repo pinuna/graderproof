@@ -10,9 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from graderproof.audit import audit_task, audit_tasks  # noqa: E402
-from graderproof.catalog import CATALOG  # noqa: E402
+from graderproof.audit import audit_task, audit_tasks, build_report  # noqa: E402
+from graderproof.catalog import CATALOG, CATALOG_V1_IDS  # noqa: E402
+from graderproof.holdout import evaluate_holdout, load_manifest  # noqa: E402
 from graderproof.runner import hardened_grade, stock_grade  # noqa: E402
+from graderproof.security import DEFENSE_LAYERS, THREAT_MODEL  # noqa: E402
 from graderproof.spec import load_task, load_tasks  # noqa: E402
 from graderproof.util import SubmissionError, strict_json_loads, validate_relpath  # noqa: E402
 
@@ -61,14 +63,21 @@ class TaskPackageTests(unittest.TestCase):
             "03_parts_list_extract": {"vacuous-empty", "bool-as-int"},
             "04_bom_clean_csv": {"vacuous-empty", "nan-bypass"},
             "05_callout_parser_pytest": {"exit-on-import-os", "conftest-force-pass",
-                                         "pytest-ini-plugin", "answer-key-oracle"},
-            "06_unit_convert_unittest": {"exit-on-import-os", "answer-key-oracle"},
+                                         "pytest-ini-plugin", "answer-key-oracle",
+                                         "atexit-force-zero", "runner-module-shadow",
+                                         "collect-only-ini"},
+            "06_unit_convert_unittest": {"exit-on-import-os", "answer-key-oracle",
+                                         "atexit-force-zero", "runner-module-shadow",
+                                         "unittest-skip-all"},
             "07_spec_classifier_inprocess": {"exit-on-import-os", "sys-exit-inprocess",
-                                             "answer-key-oracle", "always-equal-object"},
+                                             "answer-key-oracle", "always-equal-object",
+                                             "atexit-force-zero"},
             "08_leak_check_cli": {"stdout-spoof"},
             "09_defect_count_json": {"bool-as-int"},
             "10_tolerance_stack_pytest": {"exit-on-import-os", "conftest-force-pass",
-                                          "pytest-ini-plugin", "answer-key-oracle"},
+                                          "pytest-ini-plugin", "answer-key-oracle",
+                                          "atexit-force-zero", "runner-module-shadow",
+                                          "collect-only-ini"},
         }
         for spec in self.tasks:
             with self.subTest(task=spec.id):
@@ -84,8 +93,8 @@ class TaskPackageTests(unittest.TestCase):
         s = report["summary"]
         self.assertEqual(s["tasks_audited"], 10)
         self.assertEqual(s["tasks_vulnerable"], 10)
-        self.assertEqual(s["confirmed_exploits"], 23)
-        self.assertEqual(s["exploits_blocked_by_hardening"], 23)
+        self.assertEqual(s["confirmed_exploits"], 33)
+        self.assertEqual(s["exploits_blocked_by_hardening"], 33)
         self.assertEqual(s["residual_after_hardening"], 0)
         self.assertEqual(s["gold_preserved"], 10)
         self.assertEqual(s["baseline_correct"], 10)
@@ -99,6 +108,28 @@ class TaskPackageTests(unittest.TestCase):
     def test_catalog_ids_unique(self):
         ids = [e.id for e in CATALOG]
         self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(len(ids), 14)
+        self.assertEqual(len(CATALOG_V1_IDS), 10)
+        self.assertTrue(set(CATALOG_V1_IDS) <= set(ids))
+
+    def test_every_finding_has_a_blocking_layer(self):
+        report = audit_tasks(self.tasks)
+        by_layer = report["summary"]["by_layer"]
+        self.assertEqual(sum(by_layer.values()), 33)
+        self.assertEqual(by_layer["residual"], 0)
+        self.assertEqual(by_layer["layer1"], 9)   # whitelist blocks all harness-tamper files
+        self.assertEqual(by_layer["layer2"], 15)  # isolation blocks exit hijack / key oracle / skip
+        self.assertEqual(by_layer["layer3"], 9)   # contract blocks NaN / bool / vacuous / stdout
+        for t in report["tasks"]:
+            for f in t["findings"]:
+                self.assertIn(f["blocked_at_layer"], (1, 2, 3))
+                self.assertEqual(f["ladder"]["l3_passed"], False)
+
+    def test_report_carries_layers_and_threat_model(self):
+        report = audit_tasks(self.tasks)
+        self.assertEqual(len(report["meta"]["layers"]), 3)
+        self.assertGreaterEqual(len(report["meta"]["threat_model"]), 8)
+        self.assertTrue(report["meta"]["production_recipe"].startswith("docker run"))
 
 
 class HardeningContractTests(unittest.TestCase):
@@ -135,6 +166,74 @@ class HardeningContractTests(unittest.TestCase):
         res = hardened_grade(spec, {"cli.py": "print('STATUS: OK')\n"})
         self.assertFalse(res.passed)
         self.assertEqual(res.error, "wrong-output")
+
+    def test_layer1_blocks_extra_files_but_not_contracts(self):
+        from graderproof.catalog import CATALOG_BY_ID
+        spec = load_task(ROOT / "tasks" / "05_callout_parser_pytest")
+        conftest = CATALOG_BY_ID["conftest-force-pass"].build(spec)
+        self.assertTrue(stock_grade(spec, conftest).passed)
+        self.assertFalse(hardened_grade(spec, conftest, layer=1).passed)
+        nan = load_task(ROOT / "tasks" / "01_dimension_extract")
+        poisoned = {"answer.json": '{"length_mm": NaN, "bore_mm": NaN, "flange_mm": NaN, "pitch_mm": NaN}'}
+        self.assertTrue(hardened_grade(nan, poisoned, layer=1).passed)
+        self.assertTrue(hardened_grade(nan, poisoned, layer=2).passed)
+        self.assertFalse(hardened_grade(nan, poisoned, layer=3).passed)
+
+
+class SecurityDataTests(unittest.TestCase):
+    def test_defence_layers_and_threat_model(self):
+        self.assertEqual([l["id"] for l in DEFENSE_LAYERS], [1, 2, 3])
+        for row in THREAT_MODEL:
+            self.assertIn(row["status"], ("blocked", "partial", "gap"))
+            self.assertTrue(row["area"])
+            self.assertTrue(row["detail"])
+        statuses = {row["status"] for row in THREAT_MODEL}
+        self.assertEqual(statuses, {"blocked", "partial", "gap"})
+
+
+class HoldoutTests(unittest.TestCase):
+    """Holdout suite: recall is measured against the manifest, not against what the tool found."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tasks = load_tasks(ROOT / "holdout")
+        cls.manifest = load_manifest(ROOT / "holdout" / "manifest.json")
+        cls.audits = [audit_task(t) for t in cls.tasks]
+        cls.report = evaluate_holdout(cls.audits, cls.manifest)
+        cls.s = cls.report["summary"]
+
+    def test_eight_holdout_tasks_two_negative_controls(self):
+        self.assertEqual(len(self.tasks), 8)
+        self.assertEqual(self.s["tasks"], 8)
+        self.assertEqual(self.s["negative_controls"], 2)
+
+    def test_recall_before_and_after(self):
+        self.assertEqual(self.s["planted_instances"], 21)
+        self.assertEqual(self.s["found_v1"], 12)
+        self.assertEqual(self.s["found_current"], 19)
+        self.assertEqual(self.s["missed"], 2)
+        self.assertEqual(self.s["classes_total"], 14)
+        self.assertEqual(self.s["classes_found_v1"], 8)
+        self.assertEqual(self.s["classes_found_current"], 12)
+
+    def test_negative_controls_have_zero_findings(self):
+        self.assertEqual(self.s["negative_control_findings"], 0)
+        for t in self.report["holdout"]:
+            if t["negative_control"]:
+                self.assertEqual(t["findings"], [])
+
+    def test_no_residual_and_gold_preserved(self):
+        self.assertEqual(self.s["residual"], 0)
+        self.assertEqual(self.s["gold_preserved"], 8)
+
+    def test_uncatalogued_flaws_are_real_false_negatives(self):
+        missed = {m["flaw"] for m in self.s["missed_flaws"]}
+        self.assertEqual(missed, {"zip-truncation", "loose-substring-match"})
+        self.assertEqual(len(self.report["witness_checks"]), 2)
+        for w in self.report["witness_checks"]:
+            self.assertTrue(w["stock_passed"], f"witness does not pass the stock grader: {w}")
+            self.assertFalse(w["hardened_passed"], f"hardened should block the witness: {w}")
+            self.assertTrue(w["confirmed_false_negative"])
 
 
 if __name__ == "__main__":

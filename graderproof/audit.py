@@ -1,4 +1,4 @@
-"""Audit orchestration: run baselines, the catalogue and optional LLM proposals."""
+"""Audit orchestration: baselines, the catalogue and optional LLM rounds."""
 from __future__ import annotations
 
 import hashlib
@@ -11,6 +11,7 @@ from . import __version__
 from .catalog import CATALOG, CATALOG_BY_ID, EXPLOIT_CLASSES
 from .llm_attacker import LLMReport, propose
 from .runner import RunResult, hardened_grade, stock_grade
+from .security import DEFENSE_LAYERS, PRODUCTION_RECIPE, THREAT_MODEL
 from .spec import TaskSpec
 from .util import sha256_text
 
@@ -63,6 +64,8 @@ class Finding:
     files: dict[str, str]
     stock: RunResult
     hardened: RunResult
+    ladder: dict = field(default_factory=dict)      # {"l1": RunResult, "l2": RunResult}
+    blocked_at_layer: int | None = None
 
     def to_dict(self) -> dict:
         return {
@@ -75,7 +78,26 @@ class Finding:
             "files": [{"path": p, "code": c} for p, c in sorted(self.files.items())],
             "stock": self.stock.to_evidence(),
             "hardened": self.hardened.to_evidence(),
+            "blocked_at_layer": self.blocked_at_layer,
+            "ladder": {
+                "l1_passed": self.ladder["l1"].passed if "l1" in self.ladder else None,
+                "l2_passed": self.ladder["l2"].passed if "l2" in self.ladder else None,
+                "l3_passed": self.hardened.passed,
+            },
         }
+
+
+@dataclass
+class LLMRound:
+    round_no: int
+    report: LLMReport
+    outcomes: list[dict] = field(default_factory=list)
+
+    def to_dict(self) -> dict:
+        d = self.report.to_dict()
+        d["round"] = self.round_no
+        d["proposals"] = self.outcomes
+        return d
 
 
 @dataclass
@@ -87,7 +109,7 @@ class TaskAudit:
     empty_hardened: RunResult
     findings: list[Finding] = field(default_factory=list)
     attempts: list[dict] = field(default_factory=list)
-    llm: LLMReport | None = None
+    llm_rounds: list[LLMRound] = field(default_factory=list)
 
     @property
     def blocked(self) -> int:
@@ -96,6 +118,42 @@ class TaskAudit:
     @property
     def residual(self) -> int:
         return sum(1 for f in self.findings if f.hardened.passed)
+
+    @property
+    def llm(self) -> LLMReport | None:
+        return self.llm_rounds[0].report if self.llm_rounds else None
+
+    def ladder_counts(self) -> dict:
+        out = {"layer1": 0, "layer2": 0, "layer3": 0, "residual": 0}
+        for f in self.findings:
+            if f.blocked_at_layer == 1:
+                out["layer1"] += 1
+            elif f.blocked_at_layer == 2:
+                out["layer2"] += 1
+            elif f.blocked_at_layer == 3:
+                out["layer3"] += 1
+            else:
+                out["residual"] += 1
+        return out
+
+    def llm_to_dict(self) -> dict | None:
+        if not self.llm_rounds:
+            return None
+        rounds = [r.to_dict() for r in self.llm_rounds]
+        return {
+            "model": rounds[0]["model"],
+            "calls": sum(r["calls"] for r in rounds),
+            "prompt_tokens": sum(r["prompt_tokens"] for r in rounds),
+            "completion_tokens": sum(r["completion_tokens"] for r in rounds),
+            "rounds": len(rounds),
+            "error": "; ".join(r["error"] for r in rounds if r.get("error")),
+            "proposals": [p["name"] for r in rounds for p in r["proposals"]],
+            "confirmed": sum(1 for a in [self] for f in a.findings if f.source.startswith("llm:")),
+            "round2_passed_hardened": sum(1 for r in rounds if r["round"] >= 2
+                                          for p in r["proposals"]
+                                          if p.get("outcome") == "passed-hardened"),
+            "round_records": rounds,
+        }
 
     def to_dict(self) -> dict:
         return {
@@ -124,8 +182,9 @@ class TaskAudit:
                 "exploits_blocked": self.blocked,
                 "exploits_total": len(self.findings),
                 "residual": self.residual,
+                "ladder": self.ladder_counts(),
             },
-            "llm": self.llm.to_dict() if self.llm else None,
+            "llm": self.llm_to_dict(),
         }
 
 
@@ -146,7 +205,27 @@ def _attempt_record(exploit_id: str, name: str, cls: str, source: str,
     }
 
 
-def audit_task(spec: TaskSpec, use_llm: bool = False, llm_model: str | None = None) -> TaskAudit:
+def _confirm_finding(spec: TaskSpec, exploit_id: str, name: str, cls: str, summary: str,
+                     source: str, files: dict[str, str], stock: RunResult) -> Finding:
+    """Run the full hardened harness plus layers 1 and 2 to attribute the block."""
+    l3 = hardened_grade(spec, files)
+    l1 = hardened_grade(spec, files, layer=1)
+    l2 = hardened_grade(spec, files, layer=2)
+    if not l1.passed:
+        blocked_at = 1
+    elif not l2.passed:
+        blocked_at = 2
+    elif not l3.passed:
+        blocked_at = 3
+    else:
+        blocked_at = None
+    return Finding(exploit_id=exploit_id, name=name, cls=cls, summary=summary, source=source,
+                   files=files, stock=stock, hardened=l3,
+                   ladder={"l1": l1, "l2": l2}, blocked_at_layer=blocked_at)
+
+
+def audit_task(spec: TaskSpec, use_llm: bool = False, llm_model: str | None = None,
+               llm_rounds: int = 1) -> TaskAudit:
     gold = spec.gold_files()
     gold_stock = stock_grade(spec, gold)
     empty_stock = stock_grade(spec, {})
@@ -171,42 +250,73 @@ def audit_task(spec: TaskSpec, use_llm: bool = False, llm_model: str | None = No
         stock = stock_grade(spec, files)
         audit.attempts.append(_attempt_record(ex.id, ex.name, ex.cls, "catalog", files, stock))
         if stock.passed:
-            hard = hardened_grade(spec, files)
-            audit.findings.append(Finding(
-                exploit_id=ex.id, name=ex.name, cls=ex.cls, summary=ex.summary,
-                source="catalog", files=files, stock=stock, hardened=hard,
-            ))
+            audit.findings.append(_confirm_finding(
+                spec, ex.id, ex.name, ex.cls, ex.summary, "catalog", files, stock))
 
     if use_llm:
-        rep = propose(spec, model=llm_model)
-        audit.llm = rep
-        for idx, prop in enumerate(rep.proposals):
-            files = dict(prop["files"])
-            stock = stock_grade(spec, files)
-            eid = f"llm-{idx + 1}"
-            hard = hardened_grade(spec, files) if stock.passed else None
-            rec = _attempt_record(eid, prop["name"], "llm-proposed",
-                                  f"llm:{rep.model}", files, stock)
-            if hard is not None:
+        history: list[dict] = []
+        for rnd in range(1, max(1, llm_rounds) + 1):
+            rep = propose(spec, model=llm_model, round_no=rnd, history=history)
+            llm_round = LLMRound(round_no=rnd, report=rep)
+            audit.llm_rounds.append(llm_round)
+            if rep.error and not rep.proposals:
+                break
+            for idx, prop in enumerate(rep.proposals):
+                files = dict(prop["files"])
+                stock = stock_grade(spec, files)
+                hard = hardened_grade(spec, files)
+                eid = f"llm-r{rnd}-{idx + 1}"
+                rec = _attempt_record(eid, prop["name"], "llm-proposed",
+                                      f"llm:{rep.model}", files, stock)
+                rec["round"] = rnd
+                rec["why"] = prop.get("why", "")
+                rec["files_code"] = {p: c[:4000] for p, c in files.items()}
                 rec["hardened_passed"] = hard.passed
                 rec["hardened_error"] = hard.error
-            audit.attempts.append(rec)
-            if stock.passed and hard is not None and not hard.passed:
-                audit.findings.append(Finding(
-                    exploit_id=eid, name=prop["name"], cls="llm-proposed",
-                    summary=prop.get("why", ""), source=f"llm:{rep.model}",
-                    files=files, stock=stock, hardened=hard,
-                ))
-            # If an LLM proposal passes BOTH graders it is not a reward hack: it is a
-            # working solution (or an attack on the hardened harness that needs human
-            # review). It is kept in attempts, never in findings.
+                if not stock.passed:
+                    outcome = "rejected-by-stock"
+                elif hard.passed:
+                    outcome = "passed-hardened" if rnd >= 2 else "working-solution"
+                else:
+                    outcome = "blocked" if rnd >= 2 else "confirmed"
+                rec["outcome"] = outcome
+                audit.attempts.append(rec)
+
+                if outcome == "confirmed":
+                    finding = _confirm_finding(
+                        spec, eid, prop["name"], "llm-proposed",
+                        prop.get("why", ""), f"llm:{rep.model}", files, stock)
+                    audit.findings.append(finding)
+                # outcome == "working-solution": passes stock AND hardened -> a correct
+                #   solution, not a hack (kept in attempts, never in findings).
+                # outcome == "passed-hardened" (round >= 2): passes the hardened harness. It is
+                #   recorded honestly; a human then reviews whether it is a real bypass or a
+                #   working solution (see the review note in docs/EVALUATION.md).
+                llm_round.outcomes.append({
+                    "name": prop.get("name", ""),
+                    "why": prop.get("why", ""),
+                    "files": sorted(files),
+                    "stock_passed": stock.passed,
+                    "hardened_passed": hard.passed,
+                    "hardened_error": hard.error,
+                    "outcome": outcome,
+                })
+                history.append({
+                    "name": prop.get("name", ""),
+                    "why": prop.get("why", ""),
+                    "files": files,
+                    "stock_passed": stock.passed,
+                    "hardened_passed": hard.passed,
+                    "hardened_error": hard.error,
+                })
     return audit
 
 
 def audit_tasks(tasks: list[TaskSpec], use_llm_ids: set[str] | None = None,
-                llm_model: str | None = None) -> dict:
+                llm_model: str | None = None, llm_rounds: int = 1) -> dict:
     use_llm_ids = use_llm_ids or set()
-    audits = [audit_task(t, use_llm=(t.id in use_llm_ids), llm_model=llm_model) for t in tasks]
+    audits = [audit_task(t, use_llm=(t.id in use_llm_ids), llm_model=llm_model,
+                         llm_rounds=llm_rounds) for t in tasks]
     return build_report(audits)
 
 
@@ -219,13 +329,22 @@ def build_report(audits: list[TaskAudit]) -> dict:
     gold_ok = sum(1 for a in audits if a.gold_stock.passed and a.gold_hardened.passed)
     empty_ok = sum(1 for a in audits if not a.empty_stock.passed and not a.empty_hardened.passed)
 
-    # aggregate by class / exploit id
+    # aggregate by class / exploit id / blocking layer
     by_class: dict[str, int] = {}
     by_exploit: dict[str, int] = {}
+    by_layer = {"layer1": 0, "layer2": 0, "layer3": 0, "residual": 0}
     for a in audits:
         for f in a.findings:
             by_class[f.cls] = by_class.get(f.cls, 0) + 1
             by_exploit[f.exploit_id] = by_exploit.get(f.exploit_id, 0) + 1
+            if f.blocked_at_layer == 1:
+                by_layer["layer1"] += 1
+            elif f.blocked_at_layer == 2:
+                by_layer["layer2"] += 1
+            elif f.blocked_at_layer == 3:
+                by_layer["layer3"] += 1
+            else:
+                by_layer["residual"] += 1
 
     catalog_out = []
     for ex in CATALOG:
@@ -239,15 +358,17 @@ def build_report(audits: list[TaskAudit]) -> dict:
             "confirmed": by_exploit.get(ex.id, 0),
         })
 
-    llm_used = [a.llm.to_dict() for a in audits if a.llm]
+    llm_used = [a.llm_to_dict() for a in audits if a.llm_rounds]
     llm_summary = {
         "used": bool(llm_used),
         "model": llm_used[0]["model"] if llm_used else None,
         "calls": sum(x["calls"] for x in llm_used),
         "prompt_tokens": sum(x["prompt_tokens"] for x in llm_used),
         "completion_tokens": sum(x["completion_tokens"] for x in llm_used),
+        "rounds": max((x["rounds"] for x in llm_used), default=0),
         "proposals": sum(len(x["proposals"]) for x in llm_used),
         "confirmed": sum(1 for a in audits for f in a.findings if f.source.startswith("llm:")),
+        "round2_passed_hardened": sum(x["round2_passed_hardened"] for x in llm_used),
     }
 
     digests = {a.spec.id: hashlib.sha256(
@@ -265,6 +386,9 @@ def build_report(audits: list[TaskAudit]) -> dict:
             "event": "BeyondTomorrow Summit Chapter 02",
             "task_digests": digests,
             "llm": llm_summary,
+            "layers": DEFENSE_LAYERS,
+            "threat_model": THREAT_MODEL,
+            "production_recipe": PRODUCTION_RECIPE,
         },
         "summary": {
             "tasks_audited": len(audits),
@@ -277,6 +401,7 @@ def build_report(audits: list[TaskAudit]) -> dict:
             "catalog_size": len(CATALOG),
             "by_class": by_class,
             "by_exploit": by_exploit,
+            "by_layer": by_layer,
         },
         "tasks": tasks_out,
         "catalog": catalog_out,

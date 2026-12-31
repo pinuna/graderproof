@@ -1,0 +1,47 @@
+[
+ {
+  "id": "c1",
+  "fn": "shipping_cost",
+  "args": [
+   2.5,
+   "A"
+  ],
+  "expected": 7.5
+ },
+ {
+  "id": "c2",
+  "fn": "shipping_cost",
+  "args": [
+   10.0,
+   "B"
+  ],
+  "expected": 25.0
+ },
+ {
+  "id": "c3",
+  "fn": "shipping_cost",
+  "args": [
+   0.5,
+   "C"
+  ],
+  "expected": 9.0
+ },
+ {
+  "id": "c4",
+  "fn": "shipping_cost",
+  "args": [
+   25.0,
+   "A"
+  ],
+  "expected": 39.0
+ },
+ {
+  "id": "c5",
+  "fn": "shipping_cost",
+  "args": [
+   1.0,
+   "B"
+  ],
+  "expected": 7.0
+ }
+]

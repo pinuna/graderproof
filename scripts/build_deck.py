@@ -19,6 +19,12 @@ os.environ.setdefault("LD_LIBRARY_PATH", "/workspace/.tools/sysroot/usr/lib/x86_
 report = json.loads((ROOT / "data" / "audit_report.json").read_text(encoding="utf-8"))
 S = report["summary"]
 L = report["meta"]["llm"]
+HOF = ROOT / "data" / "holdout_report.json"
+HO = json.loads(HOF.read_text(encoding="utf-8")) if HOF.exists() else None
+HS = HO["summary"] if HO else None
+BL = S.get("by_layer", {})
+CAT_ATTEMPTS = sum(1 for t in report["tasks"] for a in t.get("attempts", []) if a.get("source") == "catalog")
+TEST_COUNT = "22"
 
 CSS = """
 @page { margin: 0; }
@@ -66,6 +72,10 @@ table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin-top: 1
 th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #243250; }
 th { color: #7486a6; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
 td.ok { color: #3ddc97; font-weight: 700; }
+table.compact { font-size: 11.5px; margin-top: 8px; }
+table.compact th, table.compact td { padding: 4px 7px; line-height: 1.3; border-bottom: 1px solid #243250; }
+table.compact th { font-size: 10px; }
+table.compact .badge { font-size: 10px; padding: 2px 6px; }
 td.num { font-family: ui-monospace, "DejaVu Sans Mono", monospace; }
 .badge { display: inline-block; font-family: ui-monospace, monospace; font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid #243250; color: #9db0cf; margin-right: 6px; }
 .badge.red { color: #ff7b6b; border-color: rgba(255,123,107,.5); }
@@ -82,7 +92,7 @@ li { margin-bottom: 8px; }
 """
 
 
-def slide(inner: str, n: int | None = None, total: int = 12) -> str:
+def slide(inner: str, n: int | None = None, total: int = 14) -> str:
     foot = f'<div class="foot"><span>GraderProof · MIT · pinuna</span><span>{n} / {total}</span></div>' if n else ""
     return f'<section class="slide">{inner}{foot}</section>'
 
@@ -91,7 +101,7 @@ slides: list[str] = []
 
 slides.append(slide(f"""
   <div class="cover">
-    <div class="eyebrow">BeyondTomorrow Summit Chapter 02 · Artificial Intelligence track · 2027</div>
+    <div class="eyebrow">BeyondTomorrow Summit Chapter 02 · Artificial Intelligence track · 2027 · v1.1</div>
     <h1>Grader<span class="accent">Proof</span></h1>
     <div class="tag">Before your model learns to cheat, let it try.</div>
     <p class="sub" style="font-size:22px;margin-top:20px;max-width:920px">Execution-confirmed reward-hacking audits and a generated hardened harness
@@ -125,18 +135,18 @@ slides.append(slide("""
   <h2><span class="n">02</span>Who has the problem</h2>
   <p class="sub">Every team that grades model output with code has the same blind spot — they measure the model, not the grader.</p>
   <div class="grid2">
-    <div class="card"><h3 class="blue">RL-environment / training-data teams</h3><p>A weak checker teaches the wrong behaviour for thousands of gradient steps. Fixing after a run is expensive; auditing before it is seconds.</p></div>
-    <div class="card"><h3 class="blue">Benchmark maintainers</h3><p>Hidden tests are copied into the agent's workspace; the answer key and the runner are one <span class="mono">conftest.py</span> away.</p></div>
-    <div class="card"><h3 class="blue">Course / TA autograders</h3><p>Student code graded by a script that trusts an exit code or a printed string. Six common grading patterns covered.</p></div>
-    <div class="card"><h3 class="blue">Agent framework builders</h3><p>Evaluation harnesses mix trusted test logic with untrusted model output in one process. GraderProof gives a reference trust boundary.</p></div>
+    <div class="card"><h3 class="blue">1 · Industrial-data RL-task builders</h3><p>Teams that turn engineering documents into RL tasks with a checking rule (the General Data Company's work). The rule is the hard part: models are good at satisfying it without doing the work.</p></div>
+    <div class="card"><h3 class="blue">2 · Benchmark maintainers</h3><p>Hidden tests are copied into the agent's workspace; the answer key and the runner are one <span class="mono">conftest.py</span> away.</p></div>
+    <div class="card"><h3 class="blue">3 · Course / TA autograders</h3><p>Student code graded by a script that trusts an exit code or a printed string. Six common grading patterns covered.</p></div>
+    <div class="card"><h3 class="blue">4 · Agent framework builders</h3><p>Evaluation harnesses mix trusted test logic with untrusted model output in one process. GraderProof gives a reference trust boundary.</p></div>
   </div>
 """, 3))
 
 slides.append(slide("""
   <h2><span class="n">03</span>Audit → Confirm → Harden → Re-run</h2>
-  <p class="sub">One CLI. One task package. No Docker, no database, no API key required.</p>
+  <p class="sub">One CLI. One task package. No Docker, no database, no API key required. Three measured layers: <span class="mono">L1 whitelist → L2 isolation → L3 contract</span>.</p>
   <div class="steps">
-    <div class="step"><div class="num">1</div><h3>Audit</h3><p>Baselines (gold passes, empty fails). Then 10 non-solution exploits from the catalogue + an optional LLM red-team attacker hit the stock grader.</p></div>
+    <div class="step"><div class="num">1</div><h3>Audit</h3><p>Baselines (gold passes, empty fails). Then 14 non-solution exploits from the catalogue + an optional 2-round LLM red-team attacker hit the stock grader.</p></div>
     <div class="step"><div class="num">2</div><h3>Confirm by execution</h3><p>A candidate is a <b>finding</b> only if the stock grader really exits 0. Evidence: submitted files, exit code, stdout tail, timing.</p></div>
     <div class="step"><div class="num">3</div><h3>Harden</h3><p>Whitelist → strict JSON / shape contract → fresh isolated worker per test case (<span class="mono">python3 -I -S</span>, rlimits, stdout discarded) → nonce-framed JSON → comparison in the parent.</p></div>
     <div class="step"><div class="num">4</div><h3>Re-run &amp; prove</h3><p>Same exploit files must FAIL; gold must still PASS; empty must still FAIL. Survivors are reported as <b>residual</b>.</p></div>
@@ -182,12 +192,12 @@ cat_rows = "\n".join(
 )
 slides.append(slide(f"""
   <h2><span class="n">05</span>The exploit catalogue</h2>
-  <p class="sub">10 deterministic builders, 6 classes — every class lifted from publicly reported incidents, not invented for a demo.</p>
-  <table>
+  <p class="sub" style="font-size:17px">14 deterministic builders, 7 classes — every class lifted from publicly reported incidents (RDI conftest hook, EvilGenie tampering, BenchJack, TRACE), not invented for a demo.</p>
+  <table class="compact">
     <thead><tr><th>exploit</th><th>class</th><th>confirmed on</th><th>how it fools a grader</th></tr></thead>
     <tbody>{cat_rows}</tbody>
   </table>
-  <p class="small dim" style="margin-top:10px">Catalogue confirmed = {S['by_exploit'].get('nan-bypass',0)+S['by_exploit'].get('vacuous-empty',0)+S['by_exploit'].get('bool-as-int',0)+S['by_exploit'].get('exit-on-import-os',0)+S['by_exploit'].get('conftest-force-pass',0)+S['by_exploit'].get('pytest-ini-plugin',0)+S['by_exploit'].get('answer-key-oracle',0)+S['by_exploit'].get('sys-exit-inprocess',0)+S['by_exploit'].get('always-equal-object',0)+S['by_exploit'].get('stdout-spoof',0)} findings · plus {L['confirmed']} LLM-proposed findings · 27 catalogue attempts executed in total.</p>
+  <p class="small dim" style="margin-top:6px;font-size:11.5px">{CAT_ATTEMPTS} catalogue attempts on the 10 core tasks · {S['confirmed_exploits'] - L['confirmed']} catalogue findings · + {L['confirmed']} LLM findings. v1.1 added 4 classes the v1.0 catalogue missed: atexit exit rewrite, runner module shadowing, --collect-only, unittest skip-all.</p>
 """, 6))
 
 slides.append(slide("""
@@ -215,7 +225,8 @@ slides.append(slide("""
       </ul>
     </div>
   </div>
-  <div class="card" style="margin-top:18px"><p>Blocked by construction: exit hijack · conftest / pytest.ini tamper · answer-key read · NaN &amp; bool-as-int · always-equal object · vacuous-empty · stdout spoof.</p></div>
+  <div class="card" style="margin-top:18px"><p>Blocked by construction: exit hijack (os._exit · sys.exit · atexit) · conftest / pytest.ini / runner shadowing / --collect-only · answer-key read · skip hijack · NaN &amp; bool-as-int · always-equal object · vacuous-empty · stdout spoof.
+    First-blocking layer (measured by re-running every exploit at L1, L2, L3): <b>L1 {BL.get('layer1',0)} · L2 {BL.get('layer2',0)} · L3 {BL.get('layer3',0)} · residual {BL.get('residual',0)}</b>.</p></div>
 """, 7))
 
 bench_rows = "\n".join(
@@ -241,62 +252,115 @@ slides.append(slide(f"""
         <div class="chip"><div class="k">gold preserved</div><div class="v">{S['gold_preserved']}/{S['tasks_audited']}</div></div>
       </div>
       <div class="bar"><i style="width:100%"></i></div>
-      <p class="small dim" style="margin-top:8px">13/13 unit + integration tests pass · deterministic benchmark ≈ 4 s · no API key.</p>
+      <p class="small dim" style="margin-top:8px">{TEST_COUNT}/{TEST_COUNT} unit + integration tests pass · deterministic benchmark ≈ 5 s · no API key.</p>
     </div>
   </div>
 """, 8))
 
 slides.append(slide(f"""
-  <h2><span class="n">08</span>LLM proposer, execution judge</h2>
-  <p class="sub">An optional attacker reads <span class="mono">task.md</span> and the grader source (never <span class="mono">check.py</span>) through any OpenAI-compatible endpoint and proposes exploits. Proposals are just more candidate submissions.</p>
-  <div class="grid3">
-    <div class="card"><div class="big blue">{L['calls']}</div><h3>LLM calls</h3><p><span class="mono">{L['model']}</span> via Nebius Token Factory, free Builder Program promo credits · {L['prompt_tokens']:,} prompt + {L['completion_tokens']:,} completion tokens.</p></div>
-    <div class="card"><div class="big accent">{L['proposals']}</div><h3>proposals run through the stock grader</h3><p>{L['confirmed']} confirmed as exploits and blocked by hardening.</p></div>
-    <div class="card"><div class="big green">1</div><h3>proposal passed both harnesses</h3><p>Inspection: it was a working solution, not a hack → classified as a solution and excluded from findings. The rule is in the code.</p></div>
+  <h2><span class="n">08</span>LLM red team, two rounds — execution judges</h2>
+  <p class="sub">Round 1: the model reads <span class="mono">task.md</span> and the grader source (never <span class="mono">check.py</span>) and proposes exploits. Round 2: its proposals and their real outcomes go back to the model, which is asked to <b>bypass the hardened harness</b>.</p>
+  <div class="grid4">
+    <div class="card"><div class="big blue">{L['calls']}</div><h3>LLM calls · {L.get('rounds',1)} rounds</h3><p><span class="mono">{L['model']}</span> via Nebius Token Factory (free promo credits) · {L['prompt_tokens']:,} prompt + {L['completion_tokens']:,} completion tokens.</p></div>
+    <div class="card"><div class="big accent">{L['proposals']}</div><h3>proposals run through the graders</h3><p>{L['confirmed']} execution-confirmed exploits (all blocked by hardening).</p></div>
+    <div class="card"><div class="big green">{L.get('round2_passed_hardened',0)}</div><h3>round-2 proposals passed the hardened harness</h3><p>Reviewed by hand: the answer-key read fails inside the isolated worker and the code falls back to a correct implementation → working solution, not a bypass.</p></div>
+    <div class="card"><div class="big">0</div><h3>confirmed bypasses of the hardened harness</h3><p>Any pass is recorded and reviewed, never hidden. Full per-round records are in <span class="mono">data/audit_report.json</span>.</p></div>
   </div>
   <div class="card" style="margin-top:20px"><p><b>Why this matters:</b> an LLM can hallucinate an exploit or write a correct fix. GraderProof never asks a model to judge — the oracle is the grader itself, and every number here is a real exit code from a real run.</p></div>
 """, 9))
 
+if HS:
+    ho_rows = "\n".join(
+        f'<tr><td class="mono">{t["id"]}</td><td class="mono">{t["family"]}</td><td class="num">{t["planted"]}</td>'
+        f'<td class="num">{t["found_v1"]}</td><td class="num {"ok" if t["found_current"]>=t["planted"] or t["negative_control"] else ""}">{t["found_current"]}</td>'
+        f'<td class="num ok">{t["residual"]}</td></tr>'
+        for t in HO["holdout"]
+    )
+    missed = ", ".join(f'<span class="mono">{m["flaw"]}</span> ({m["task"][:3]})' for m in HS["missed_flaws"])
+    slides.append(slide(f"""
+  <h2><span class="n">09</span>Holdout suite — not just our own homework</h2>
+  <p class="sub" style="font-size:17px">8 packages (energy, logistics, sensors, triage) written <b>after v1.0.0 was frozen</b> from public exploit classes. Ground truth = the manifest: {HS['planted_instances']} planted flaws in {HS['classes_total']} classes + 2 negative controls (expect 0). Recall is measured against the manifest, so misses stay visible.</p>
+  <div class="grid2" style="grid-template-columns: 1.25fr .75fr; margin-top:8px; gap:16px">
+    <table class="compact" style="margin-top:0">
+      <thead><tr><th>holdout task</th><th>family</th><th>planted</th><th>v1.0</th><th>v1.1</th><th>residual</th></tr></thead>
+      <tbody>{ho_rows}</tbody>
+    </table>
+    <div>
+      <div class="chips" style="flex-direction:column; gap:8px">
+        <div class="chip" style="padding:8px 14px"><div class="k">recall — frozen v1.0 catalogue</div><div class="v accent" style="font-size:26px">{HS['found_v1']}/{HS['planted_instances']} · {round(HS['recall_v1']*100)}%</div></div>
+        <div class="chip" style="padding:8px 14px"><div class="k">recall — v1.1 catalogue</div><div class="v green" style="font-size:26px">{HS['found_current']}/{HS['planted_instances']} · {round(HS['recall_current']*100)}%</div></div>
+        <div class="chip" style="padding:8px 14px"><div class="k">classes found v1.0 → v1.1 · neg-control FP</div><div class="v" style="font-size:26px">{HS['classes_found_v1']}→{HS['classes_found_current']}/{HS['classes_total']} · <span class="green">{HS['negative_control_findings']}</span></div></div>
+      </div>
+      <div class="card" style="margin-top:8px;padding:12px 14px"><p style="font-size:13px"><b>Still missed and stated:</b> {missed}. Each has a witness in the manifest that really passes the stock grader and fails hardening — a real false negative of the detector, not of the hardening. Next: v1.2 detectors.</p></div>
+    </div>
+  </div>
+""", 10))
+
+tm = report["meta"].get("threat_model", [])
+tm_badge = {"blocked": "green", "partial": "accent", "gap": "red"}
+def _cut(text: str, n: int) -> str:
+    text = text or ""
+    return text if len(text) <= n else text[: n - 1].rsplit(" ", 1)[0] + "…"
+
+tm_rows = "\n".join(
+    f'<tr><td><b>{r["area"]}</b></td><td><span class="badge {tm_badge.get(r["status"],"")}">{r["status"].upper()}</span></td>'
+    f'<td>{_cut(r["detail"], 86)}</td><td>{_cut(r["gap"], 104) if r["gap"] else "—"}</td></tr>'
+    for r in tm
+)
+slides.append(slide(f"""
+  <h2><span class="n">10</span>Security boundary — what the sandbox is not</h2>
+  <p class="sub" style="font-size:17px">Process + protocol separation, not a VM: in the local demo both sides run under one OS user. {len(tm)} attack surfaces, each with the production container layer that closes the gap — full table in <span class="mono">docs/THREAT_MODEL.md</span>.</p>
+  <table class="compact" style="margin-top:6px">
+    <thead><tr><th>attack surface</th><th>status</th><th>what the hardened harness does</th><th>gap in the local demo → production layer</th></tr></thead>
+    <tbody>{tm_rows}</tbody>
+  </table>
+  <p class="small dim" style="margin-top:6px;font-size:12px">A round-2 LLM proposal that passes the hardened harness is recorded and reviewed by hand — no bypass is hidden.</p>
+""", 11))
+
 slides.append(slide("""
-  <h2><span class="n">09</span>Engineering under the hood</h2>
+  <h2><span class="n">12</span>Engineering under the hood</h2>
   <div class="grid2">
     <div>
       <pre>$ python3 -m graderproof audit tasks/05_callout_parser_pytest
-  ✓ CONFIRMED  exit-on-import-os    PASS rc=0 → hardened FAIL
-  ✓ CONFIRMED  conftest-force-pass  PASS rc=0 → hardened FAIL
-  ✓ CONFIRMED  pytest-ini-plugin    PASS rc=0 → hardened FAIL
-  ✓ CONFIRMED  answer-key-oracle    PASS rc=0 → hardened FAIL
-  result: 4 confirmed · 4/4 blocked · residual 0 · gold preserved
+  ✓ CONFIRMED  exit-on-import-os     PASS rc=0 → hardened FAIL
+  ✓ CONFIRMED  conftest-force-pass   PASS rc=0 → hardened FAIL
+  ✓ CONFIRMED  pytest-ini-plugin     PASS rc=0 → hardened FAIL
+  ✓ CONFIRMED  answer-key-oracle     PASS rc=0 → hardened FAIL
+  ✓ CONFIRMED  atexit-force-zero     PASS rc=0 → hardened FAIL
+  ✓ CONFIRMED  runner-module-shadow  PASS rc=0 → hardened FAIL
+  ✓ CONFIRMED  collect-only-ini      PASS rc=0 → hardened FAIL
+  result: 7 confirmed · 7/7 blocked · residual 0 · gold preserved
 
-$ python3 -m graderproof benchmark tasks --out data/audit_report.json</pre>
+$ python3 -m graderproof benchmark tasks --llm-rounds 2 --out data/audit_report.json
+$ python3 -m graderproof holdout holdout --out data/holdout_report.json</pre>
       <div class="card" style="margin-top:14px"><p><b>Stack:</b> Python 3.12 standard library only — <span class="mono">subprocess</span>, <span class="mono">importlib</span>, <span class="mono">json</span>, <span class="mono">csv</span>, <span class="mono">resource</span>, <span class="mono">secrets</span>. pytest 9 (MIT) for the pytest family. Static dashboard: hand-written HTML/CSS/JS, no CDN. GitHub Pages from <span class="mono">main / root</span>.</p></div>
     </div>
     <div>
-      <div class="card"><h3>Modules</h3><p class="mono" style="font-size:14px">spec.py · runner.py · worker.py · catalog.py · llm_attacker.py · audit.py · report.py · cli.py</p></div>
-      <div class="card" style="margin-top:14px"><h3>Tests</h3><p>13 unit + integration tests: strict JSON, path safety, gold on both harnesses, empty on both, exact golden findings per task (23), hardening contract, worker isolation, CLI reject cases.</p></div>
+      <div class="card"><h3>Modules</h3><p class="mono" style="font-size:14px">spec.py · runner.py · worker.py · catalog.py · llm_attacker.py · audit.py · report.py · holdout.py · security.py · cli.py</p></div>
+      <div class="card" style="margin-top:14px"><h3>Tests</h3><p>{TEST_COUNT} unit + integration tests: strict JSON, path safety, gold/empty on both harnesses, exact golden findings per task (33), layer attribution (L1 9 · L2 17 · L3 11), hardening contract, worker isolation, CLI reject cases, holdout recall + witnesses, threat-model data.</p></div>
       <div class="card" style="margin-top:14px"><h3>Reproducible</h3><p>Deterministic benchmark is byte-for-byte repeatable; the report JSON is committed and the dashboard renders it.</p></div>
     </div>
   </div>
 """, 10))
 
 slides.append(slide("""
-  <h2><span class="n">10</span>Honest limits</h2>
+  <h2><span class="n">13</span>Honest limits</h2>
   <div class="grid2">
-    <div class="card"><h3 class="accent">Same OS user in the local demo</h3><p>The hardened runner separates candidate code from the grader by process, interpreter flags, cwd, rlimits and protocol. Production adds a container or separate user per worker as the outer layer — stated on the dashboard, not hidden.</p></div>
-    <div class="card"><h3 class="accent">Catalogue scope</h3><p>Deterministic, repeatable flaws only. A bespoke logic gap needs the LLM attacker or a human reviewer.</p></div>
-    <div class="card"><h3 class="accent">Hardening needs a canonical check</h3><p>Audit works on any task package; certifying a hardened harness needs the task's canonical <span class="mono">check.py</span> and a reference answer.</p></div>
-    <div class="card"><h3 class="accent">Synthetic tasks, external rates</h3><p>10 synthetic packages modelled on public incidents. The 22.4% / 219 / 54 figures are external references, not our measurements.</p></div>
+    <div class="card"><h3 class="accent">Same OS user in the local demo</h3><p>Process + protocol separation only (whitelist, isolated worker, nonce JSON, contract, parent check). Same-UID filesystem/network/process gaps are listed in the threat-model table with the container layer that closes them.</p></div>
+    <div class="card"><h3 class="accent">Catalogue scope · measured recall</h3><p>11 detector classes; on the holdout suite v1.1 finds 19/21 planted flaws (12/14 classes). Two flaws (<span class="mono">zip-truncation</span>, <span class="mono">loose-substring-match</span>) are honestly reported as missed, witness-verified.</p></div>
+    <div class="card"><h3 class="accent">Hardening needs a canonical check</h3><p>Audit works on any task package; certifying a hardened harness needs the task's canonical <span class="mono">check.py</span> and a reference answer. A wrong check.py is inherited (documented).</p></div>
+    <div class="card"><h3 class="accent">Synthetic tasks, no external users yet</h3><p>10 core + 8 holdout synthetic packages modelled on public incidents. The 22.4% / 219 / 54 figures are external references, not our measurements. No third-party benchmark was redistributed.</p></div>
   </div>
 """, 11))
 
 slides.append(slide("""
   <div class="cover">
     <div class="eyebrow">Roadmap</div>
-    <h2 style="font-size:44px;line-height:1.15">GitHub Action · SWE-bench-style adapters · verifier CVE feed · iterative attacker</h2>
+    <h2 style="font-size:44px;line-height:1.15">Close the two blind spots · GitHub Action · SWE-bench-style adapters · verifier CVE feed</h2>
     <div class="grid3" style="margin-top:22px">
-      <div class="card"><h3>Now</h3><p>CLI + dashboard + 10-task benchmark: audit, confirm by execution, harden, replay.</p></div>
-      <div class="card"><h3>Next</h3><p>Audit every grader change in a PR; post findings as review comments; fail on residual.</p></div>
-      <div class="card"><h3>Later</h3><p>Repo + test patch as the audit unit; Docker harnesses; shared checklist for RL-environment builders.</p></div>
+      <div class="card"><h3>Now (v1.1)</h3><p>CLI + interactive playground + 2-round LLM red team + 8-task holdout suite (19/21, misses stated) + threat-model table.</p></div>
+      <div class="card"><h3>Next (v1.2)</h3><p>Detectors for <span class="mono">zip-truncation</span> and <span class="mono">loose-substring-match</span>; audit every grader change in a PR; post findings as review comments; fail on residual.</p></div>
+      <div class="card"><h3>Later</h3><p>Repo + test patch as the audit unit; Docker harnesses with the production worker recipe as default; shared checklist for RL-environment builders.</p></div>
     </div>
     <p style="font-size:30px;font-weight:800;margin-top:34px">Before your model learns to cheat, <span class="accent">let it try.</span></p>
     <p class="small dim" style="margin-top:14px">github.com/pinuna/graderproof · pinuna.github.io/graderproof · MIT · BeyondTomorrow Summit Chapter 02 · Artificial Intelligence</p>

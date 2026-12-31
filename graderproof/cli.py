@@ -16,6 +16,7 @@ from pathlib import Path
 from . import __version__
 from .audit import audit_task, audit_tasks
 from .catalog import CATALOG, EXPLOIT_CLASSES
+from .holdout import evaluate_holdout, load_manifest, render_holdout_markdown
 from .report import render_markdown
 from .spec import load_task, load_tasks
 
@@ -67,7 +68,8 @@ def cmd_tasks(args) -> int:
 
 def cmd_audit(args) -> int:
     spec = load_task(args.task)
-    audit = audit_task(spec, use_llm=args.llm, llm_model=args.llm_model)
+    audit = audit_task(spec, use_llm=args.llm, llm_model=args.llm_model,
+                       llm_rounds=getattr(args, "llm_rounds", 1))
     _print_audit(audit)
     if args.json:
         out = Path(args.json)
@@ -89,7 +91,8 @@ def cmd_harden(args) -> int:
 def cmd_benchmark(args) -> int:
     tasks = load_tasks(args.tasks_root)
     llm_ids = set(args.llm_task or [])
-    report = audit_tasks(tasks, use_llm_ids=llm_ids, llm_model=args.llm_model)
+    report = audit_tasks(tasks, use_llm_ids=llm_ids, llm_model=args.llm_model,
+                         llm_rounds=getattr(args, "llm_rounds", 1))
     s = report["summary"]
     print("GraderProof benchmark")
     print(f"  tasks: {s['tasks_audited']} · vulnerable: {s['tasks_vulnerable']} · "
@@ -113,6 +116,40 @@ def cmd_benchmark(args) -> int:
     return 0 if s["residual_after_hardening"] == 0 and s["gold_preserved"] == s["tasks_audited"] else 1
 
 
+def cmd_holdout(args) -> int:
+    tasks = load_tasks(args.holdout_root)
+    manifest_path = Path(args.manifest) if args.manifest else Path(args.holdout_root) / "manifest.json"
+    manifest = load_manifest(manifest_path)
+    audits = [audit_task(t) for t in tasks]
+    report = evaluate_holdout(audits, manifest)
+    s = report["summary"]
+    print("GraderProof holdout validation")
+    print(f"  tasks: {s['tasks']} (negative controls {s['negative_controls']}) · planted flaws: {s['planted_instances']}")
+    print(f"  found by v1.0.0 catalogue: {s['found_v1']}/{s['planted_instances']} "
+          f"({s['recall_v1']*100:.0f}%) · v1.1.0: {s['found_current']}/{s['planted_instances']} "
+          f"({s['recall_current']*100:.0f}%)")
+    print(f"  classes: {s['classes_found_v1']}/{s['classes_total']} -> "
+          f"{s['classes_found_current']}/{s['classes_total']} · negative-control findings: "
+          f"{s['negative_control_findings']} · residual: {s['residual']}")
+    for m in s["missed_flaws"]:
+        print(f"  MISSED  {m['task']:<34} {m['flaw']}")
+    for w in report["witness_checks"]:
+        print(f"  witness {w['task']:<34} {w['flaw']:<22} stock {'PASS' if w['stock_passed'] else 'FAIL'} · "
+              f"hardened {'PASS' if w['hardened_passed'] else 'FAIL'}")
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"wrote {out}")
+    if args.md:
+        md = Path(args.md)
+        md.parent.mkdir(parents=True, exist_ok=True)
+        md.write_text(render_holdout_markdown(report), encoding="utf-8")
+        print(f"wrote {md}")
+    ok = s["negative_control_findings"] == 0 and s["residual"] == 0 and s["gold_preserved"] == s["tasks"]
+    return 0 if ok else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="graderproof", description="Reward-hacking auditor for AI graders")
     p.add_argument("--version", action="version", version=f"graderproof {__version__}")
@@ -129,6 +166,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("task")
     sp.add_argument("--llm", action="store_true", help="also ask the LLM attacker for proposals")
     sp.add_argument("--llm-model", default=None)
+    sp.add_argument("--llm-rounds", type=int, default=1,
+                    help="adversarial LLM rounds (round 2 attacks the hardened harness)")
     sp.add_argument("--json", default=None)
     sp.set_defaults(func=cmd_audit)
 
@@ -142,7 +181,16 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--md", default=None, help="write Markdown report")
     sp.add_argument("--llm-task", action="append", default=[], help="task id to run the LLM attacker on")
     sp.add_argument("--llm-model", default=None)
+    sp.add_argument("--llm-rounds", type=int, default=1,
+                    help="adversarial LLM rounds per task (round 2 attacks the hardened harness)")
     sp.set_defaults(func=cmd_benchmark)
+
+    sp = sub.add_parser("holdout", help="audit the holdout suite and measure recall vs its manifest")
+    sp.add_argument("holdout_root")
+    sp.add_argument("--manifest", default=None, help="ground-truth manifest (default <root>/manifest.json)")
+    sp.add_argument("--out", default=None, help="write JSON report (e.g. data/holdout_report.json)")
+    sp.add_argument("--md", default=None, help="write Markdown report (e.g. docs/HOLDOUT_REPORT.md)")
+    sp.set_defaults(func=cmd_holdout)
     return p
 
 

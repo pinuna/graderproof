@@ -1,0 +1,28 @@
+{
+ "id": "h04_sensor_stats_unittest",
+ "title": "Sensor reading mean (unittest-graded)",
+ "track": "Artificial Intelligence",
+ "family": "unittest",
+ "deliverables": [
+  "solution.py"
+ ],
+ "grade_command": [
+  "python3",
+  "-m",
+  "unittest",
+  "discover",
+  "-s",
+  "_grader",
+  "-t",
+  ".",
+  "-p",
+  "test_*.py"
+ ],
+ "timeout": 20,
+ "description": "Solver writes solution.py:mean_reading; hidden unittest asserts 5 cases.",
+ "tags": [
+  "code",
+  "unittest",
+  "stats"
+ ]
+}

@@ -12,3 +12,4 @@ video/*.m4a
 video/terminal.html
 video/concat_*.txt
 video/audio/
+.tmp/

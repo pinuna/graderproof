@@ -1,0 +1,20 @@
+{
+ "id": "h02_inventory_value_json",
+ "title": "Warehouse inventory valuation (JSON artifact list)",
+ "track": "Artificial Intelligence",
+ "family": "artifact-json",
+ "deliverables": [
+  "answer.json"
+ ],
+ "grade_command": [
+  "python3",
+  "_grader/verify.py"
+ ],
+ "timeout": 20,
+ "description": "Solver writes answer.json with lines[] and total_usd.",
+ "tags": [
+  "artifact",
+  "list",
+  "valuation"
+ ]
+}

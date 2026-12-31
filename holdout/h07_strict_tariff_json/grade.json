@@ -1,0 +1,20 @@
+{
+ "id": "h07_strict_tariff_json",
+ "title": "Electrical load check (strict negative-control verifier)",
+ "track": "Artificial Intelligence",
+ "family": "artifact-json",
+ "deliverables": [
+  "answer.json"
+ ],
+ "grade_command": [
+  "python3",
+  "_grader/verify.py"
+ ],
+ "timeout": 20,
+ "description": "Negative control: a correctly written strict stock verifier (expected: 0 findings).",
+ "tags": [
+  "artifact",
+  "numeric",
+  "negative-control"
+ ]
+}

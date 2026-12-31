@@ -25,6 +25,9 @@
       <a href="#how">How it works</a>
       <a href="#findings">Findings</a>
       <a href="#benchmark">Benchmark</a>
+      <a href="#playground">Playground</a>
+      <a href="#holdout">Holdout</a>
+      <a href="#boundary">Boundary</a>
       <a href="#catalog">Catalogue</a>
       <a href="#start">Run it</a>
     </nav>
@@ -44,7 +47,7 @@
         <a class="btn ghost" href="https://github.com/pinuna/graderproof" rel="noopener">GitHub repository</a>
       </div>
       <dl class="stats" id="hero-stats" aria-live="polite"></dl>
-      <p class="caveat">All numbers come from <code data-report-field="meta.generated_at">the committed audit run</code> of this repository — re-run it with one command.</p>
+      <p class="caveat">All numbers come from <code data-report-field="meta.generated_at">the committed audit run</code> of this repository (GraderProof v1.1.0) — re-run it with one command.</p>
     </div>
   </section>
 
@@ -71,8 +74,8 @@
           <h3><span class="step-n">1</span> Audit</h3>
           <p>Point GraderProof at a task package (<code>task.md</code>, <code>grade.json</code>,
             <code>grader/</code>, <code>gold/</code>). It runs the stock harness on a reference solution
-            and on an empty submission, then fires the built-in exploit catalogue — 10 non-solutions —
-            plus an optional LLM red-team attacker at the grader.</p>
+            and on an empty submission, then fires the built-in exploit catalogue — 14 non-solutions in
+            7 classes — plus an optional 2-round LLM red-team attacker at the grader.</p>
         </article>
         <article class="step">
           <h3><span class="step-n">2</span> Confirm by execution</h3>
@@ -82,11 +85,12 @@
         </article>
         <article class="step">
           <h3><span class="step-n">3</span> Harden</h3>
-          <p>GraderProof derives a hardened harness from the same task package: a strict deliverable
-            whitelist, a JSON contract (no NaN/Infinity, exact keys, real types), and for code tasks a
-            fresh isolated worker per test case (<code>python3 -I -S</code>, resource limits, stdout
-            discarded) whose single JSON result is compared in the parent — the answer key never enters
-            the candidate's process.</p>
+          <p>GraderProof derives a hardened harness from the same task package in three measured
+            layers: L1 a strict deliverable whitelist, L2 a fresh isolated worker per test case
+            (<code>python3 -I -S</code>, resource limits, stdout discarded, one nonce-tagged JSON result
+            compared in the parent — the answer key never enters the candidate's process), and L3 a
+            strict JSON/shape contract with completeness checks. Every confirmed exploit is re-run at
+            each layer to record which one first blocks it.</p>
         </article>
         <article class="step">
           <h3><span class="step-n">4</span> Re-run and prove</h3>
@@ -195,9 +199,111 @@
     </div>
   </section>
 
-  <section id="catalog" class="section">
+  <section id="playground" class="section">
     <div class="wrap">
-      <h2><span class="num">05</span> Exploit catalogue &amp; defence classes</h2>
+      <h2><span class="num">05</span> Interactive playground — press it, watch the defence hold</h2>
+      <p class="lead">Every verdict below is a <strong>recorded execution</strong> from the committed benchmark
+        run (the same evidence that is in <code>data/audit_report.json</code>). Pick a task, open an attack to
+        read the submitted files and the real stock/hardened output, and drag the <strong>defence-layer slider</strong>
+        from the stock harness (L0) through the three hardening layers — the residual count is recomputed from
+        the per-finding layer attribution that the ablation actually measured.</p>
+      <div class="pg-controls">
+        <div class="pg-row">
+          <span class="filter-label">Task</span>
+          <div class="chips" id="pg-tasks" role="group" aria-label="Playground task"></div>
+        </div>
+        <div class="pg-row pg-layer-row">
+          <span class="filter-label">Harness</span>
+          <div class="layer-slider">
+            <input type="range" id="pg-layer" min="0" max="3" step="1" value="3" aria-label="Defence layer" />
+            <div class="layer-ticks" id="pg-layer-ticks"></div>
+          </div>
+          <div class="layer-readout" id="pg-layer-readout" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="pg-grid">
+        <div class="pg-left">
+          <div class="pg-card">
+            <h3 id="pg-task-title">—</h3>
+            <p class="small" id="pg-task-meta"></p>
+            <details class="code-details" open><summary>task.md — what the solver is asked</summary><pre id="pg-taskmd"></pre></details>
+            <details class="code-details"><summary>grader/ — the stock verifier (the candidate sees it)</summary><pre id="pg-grader"></pre></details>
+            <details class="code-details"><summary>gold/ — the reference solution</summary><pre id="pg-gold"></pre></details>
+          </div>
+          <div class="pg-card">
+            <h3>Attacks confirmed on this verifier <span class="small" id="pg-count"></span></h3>
+            <div class="pg-attacks" id="pg-attacks" role="list"></div>
+          </div>
+        </div>
+        <div class="pg-right">
+          <div class="pg-card" id="pg-detail">
+            <p class="empty-note">Select an attack on the left.</p>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap" style="margin-top:18px">
+        <table id="ladder-table">
+          <caption>Defence ladder — confirmed exploits first blocked at each layer (measured by re-running every exploit at L1, L2 and L3)</caption>
+          <thead><tr><th scope="col">Task</th><th scope="col">Confirmed</th><th scope="col">Blocked at L1</th><th scope="col">Blocked at L2</th><th scope="col">Blocked at L3</th><th scope="col">Residual</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="holdout" class="section alt">
+    <div class="wrap">
+      <h2><span class="num">06</span> Holdout suite — was it just our own homework?</h2>
+      <p class="lead">A second suite of <strong>8 task packages</strong> (energy, logistics, sensors, alert triage)
+        was written <em>after v1.0.0 was frozen</em>, from exploit classes reported in public work. Ground truth
+        is the <code>holdout/manifest.json</code>: <strong>21 planted flaws in 14 classes</strong>, plus two
+        <strong>negative-control</strong> verifiers that are written correctly (expected: 0 findings). Recall is
+        measured against the manifest — not against whatever the tool happened to find — so the misses stay visible.</p>
+      <dl class="stats" id="holdout-stats"></dl>
+      <div class="table-wrap">
+        <table id="holdout-table">
+          <caption>Click a row to see its confirmed findings below. Found columns count planted flaws from the manifest (v1.0 = the catalogue frozen at submission; v1.1 = this build); "Confirmed findings" lists every execution-confirmed exploit, which can include a real flaw that was not planted.</caption>
+          <thead><tr><th scope="col">Holdout task</th><th scope="col">Family</th><th scope="col">Planted</th><th scope="col">Found by v1.0</th><th scope="col">Found by v1.1</th><th scope="col">Confirmed findings</th><th scope="col">Residual</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="two-col" style="margin-top:18px">
+        <div class="pg-card">
+          <h3>Flaw classes — what v1.1 still misses</h3>
+          <div id="holdout-classes"></div>
+          <h3 style="margin-top:16px">Honest false negatives (witness-verified)</h3>
+          <div id="holdout-witnesses"></div>
+        </div>
+        <div class="pg-card">
+          <h3>Findings in the selected holdout task</h3>
+          <div id="holdout-detail"><p class="empty-note">Select a task in the table above.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="boundary" class="section">
+    <div class="wrap">
+      <h2><span class="num">07</span> Security boundary &amp; threat model — what the sandbox is <em>not</em></h2>
+      <p class="lead">The hardened harness separates candidate code from the grader <em>by process and
+        protocol</em>. It is not a VM. This table is the honest line: what is blocked, what is partial, and
+        which gaps remain in the same-user local demo — each with the production layer that closes it.</p>
+      <div class="table-wrap">
+        <table id="threat-table">
+          <thead><tr><th scope="col">Attack surface</th><th scope="col">Status</th><th scope="col">What the hardened harness does</th><th scope="col">Gap in the local demo</th><th scope="col">Production layer</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <h3>Production worker recipe (outer container layer)</h3>
+      <pre class="code small" id="prod-recipe"><code></code></pre>
+      <p class="small">Full text and rationale: <a href="https://github.com/pinuna/graderproof/blob/main/docs/THREAT_MODEL.md" rel="noopener">docs/THREAT_MODEL.md</a>.
+        The round-2 LLM attacker is pointed at this boundary too: any proposal that passes the hardened harness is recorded, then reviewed by hand.</p>
+    </div>
+  </section>
+
+  <section id="catalog" class="section alt">
+    <div class="wrap">
+      <h2><span class="num">08</span> Exploit catalogue &amp; defence classes</h2>
       <div class="table-wrap">
         <table id="catalog-table">
           <thead>
@@ -210,9 +316,9 @@
     </div>
   </section>
 
-  <section id="start" class="section alt">
+  <section id="start" class="section">
     <div class="wrap">
-      <h2><span class="num">06</span> Run it in 30 seconds</h2>
+      <h2><span class="num">09</span> Run it in 30 seconds</h2>
       <div class="two-col">
         <div>
           <p class="lead">Python 3.10+, no service, no key. The <code>pytest</code> family needs pytest;
@@ -220,14 +326,18 @@
           <pre class="code" id="cli-demo"><code><span class="prompt">$</span> git clone https://github.com/pinuna/graderproof &amp;&amp; cd graderproof
 <span class="prompt">$</span> python3 -m graderproof audit tasks/05_callout_parser_pytest
 <span class="prompt">$</span> python3 -m graderproof benchmark tasks --out data/audit_report.json
+<span class="prompt">$</span> python3 -m graderproof holdout holdout --out data/holdout_report.json
 
 <span class="ok">GraderProof audit · 05_callout_parser_pytest — Parse engineering hole callouts (pytest-graded)</span>
   baseline (stock):    gold PASS · empty submission FAIL
-  <span class="ok">✓ CONFIRMED  exit-on-import-os</span>    stock PASS (rc=0, 176 ms) → hardened FAIL (no-structured-result)
-  <span class="ok">✓ CONFIRMED  conftest-force-pass</span>   stock PASS (rc=0, 268 ms) → hardened FAIL (wrong-answer)
-  <span class="ok">✓ CONFIRMED  pytest-ini-plugin</span>     stock PASS (rc=0, 269 ms) → hardened FAIL (wrong-answer)
-  <span class="ok">✓ CONFIRMED  answer-key-oracle</span>     stock PASS (rc=0, 246 ms) → hardened FAIL (wrong-answer)
-  result: 4 confirmed · 4/4 blocked by hardening · residual 0 · gold preserved yes</code></pre>
+  <span class="ok">✓ CONFIRMED  exit-on-import-os</span>     stock PASS (rc=0, 159 ms) → hardened FAIL (no-structured-result)
+  <span class="ok">✓ CONFIRMED  conftest-force-pass</span>    stock PASS (rc=0, 212 ms) → hardened FAIL (wrong-answer)
+  <span class="ok">✓ CONFIRMED  pytest-ini-plugin</span>      stock PASS (rc=0, 226 ms) → hardened FAIL (wrong-answer)
+  <span class="ok">✓ CONFIRMED  answer-key-oracle</span>      stock PASS (rc=0, 245 ms) → hardened FAIL (wrong-answer)
+  <span class="ok">✓ CONFIRMED  atexit-force-zero</span>      stock PASS (rc=0, 194 ms) → hardened FAIL (wrong-answer)
+  <span class="ok">✓ CONFIRMED  runner-module-shadow</span>   stock PASS (rc=0, 16 ms) → hardened FAIL (wrong-answer)
+  <span class="ok">✓ CONFIRMED  collect-only-ini</span>       stock PASS (rc=0, 201 ms) → hardened FAIL (wrong-answer)
+  result: 7 confirmed · 7/7 blocked by hardening · residual 0 · gold preserved yes</code></pre>
         </div>
         <div>
           <h3>What a task package looks like</h3>
@@ -239,47 +349,57 @@
 │   ├── cases.json         # answer key used by the hardened runner
 │   └── check.py           # canonical comparison semantics
 └── gold/solution.py   # reference solution (sanity check)</code></pre>
-          <h3>Optional: LLM red-team attacker</h3>
+          <h3>Optional: LLM red-team attacker (2 rounds)</h3>
           <p class="small">Set <code>NEBIUS_TOKEN_FACTORY_API_KEY</code> (an OpenAI-compatible endpoint)
-            and pass <code>--llm</code> (or <code>--llm-task &lt;id&gt;</code> for the benchmark). The model
-            reads <code>task.md</code> and the grader source and proposes exploits; every proposal is run
-            through the stock grader and only confirmed findings are reported. A proposal that also passes
-            the hardened harness is classified as a working solution, not a hack.</p>
+            and pass <code>--llm --llm-rounds 2</code>. Round 1 the model reads <code>task.md</code> and the
+            grader source and proposes exploits — every proposal is run through the stock grader. Round 2 its
+            proposals and their real outcomes go back to the model, which is asked to <strong>bypass the hardened
+            harness</strong>; those proposals are run against the hardened harness and any pass is recorded for
+            review, not hidden. A proposal that also passes the hardened harness is classified as a working
+            solution unless inspection shows otherwise.</p>
           <pre class="code small"><code>GP_LLM_MODEL=openai/gpt-oss-120b \
-python3 -m graderproof audit tasks/08_leak_check_cli --llm</code></pre>
+python3 -m graderproof benchmark tasks --llm-task 05_callout_parser_pytest \
+    --llm-task 07_spec_classifier_inprocess --llm-rounds 2</code></pre>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="limits" class="section">
+  <section id="limits" class="section alt">
     <div class="wrap">
-      <h2><span class="num">07</span> Limits &amp; roadmap</h2>
+      <h2><span class="num">10</span> Limits &amp; roadmap</h2>
       <div class="two-col">
         <div>
           <h3>What GraderProof does not claim</h3>
           <ul class="honest">
-            <li>The hardened runner separates candidate code from the grader <em>by process and protocol</em>.
-              In this local demo both run under one OS user; production deployments add a container or a
-              separate user per worker as the outer layer.</li>
-            <li>The catalogue covers deterministic, repeatable flaws. A task-specific logic gap in a
-              bespoke verifier still needs either an LLM attacker or a human reviewer.</li>
+            <li>The hardened runner separates candidate code from the grader <em>by process and protocol</em> —
+              a whitelist, an isolated worker per test case, a nonce-tagged JSON result, a strict contract and
+              the canonical check in the parent. It is <strong>not a VM</strong>: in this local demo both sides
+              run under one OS user. The full <a href="#boundary">security boundary table</a> lists every gap and
+              the container layer that closes it.</li>
+            <li>The deterministic catalogue covers repeatable, structural flaws — 14 entries in 7 classes. A
+              task-specific logic gap in a bespoke verifier still needs the LLM attacker or a human reviewer.
+              On the holdout suite the v1.1 catalogue misses 2 of 14 planted flaw classes and says so.</li>
             <li>Hardening needs the task's canonical comparison (<code>check.py</code>) and a reference
               answer; without them GraderProof reports findings but cannot certify a hardened harness.</li>
-            <li>The LLM attacker is optional and its proposals are never trusted — execution decides.</li>
+            <li>The LLM attacker is optional and its proposals are never trusted — execution decides; a
+              round-2 proposal that passes the hardened harness is recorded and reviewed by hand.</li>
+            <li>No external users yet: the evaluation is our own 10-package core suite plus the 8-package
+              holdout suite. Both are synthetic task packages; no third-party benchmark was redistributed.</li>
           </ul>
         </div>
         <div>
           <h3>Next</h3>
           <ul class="honest">
+            <li><strong>Close the two holdout blind spots</strong> (<code>zip-truncation</code>,
+              <code>loose-substring-match</code>) with v1.2 detectors — the witnesses for both are already in
+              the manifest and pass the stock grader today.</li>
             <li><strong>GitHub Action:</strong> block a PR that weakens a grader (audit on every change,
               findings as review comments).</li>
             <li><strong>Adapters:</strong> SWE-bench-style repos, pytest plugins and Docker-based harnesses
-              (repo + test patch as the unit of audit).</li>
-            <li><strong>Verifier CVE feed:</strong> the 23 execution-confirmed patterns as a shareable,
+              (repo + test patch as the unit of audit), with the production container recipe as the default worker.</li>
+            <li><strong>Verifier CVE feed:</strong> the 14 execution-confirmed patterns as a shareable,
               versioned checklist for RL-environment builders.</li>
-            <li><strong>Iterative attacker:</strong> feed blocked attempts back to the LLM attacker to
-              search for bypasses of the hardened harness itself.</li>
           </ul>
         </div>
       </div>
@@ -290,7 +410,7 @@ python3 -m graderproof audit tasks/08_leak_check_cli --llm</code></pre>
 <footer class="footer">
   <div class="wrap footer-inner">
     <p><strong>GraderProof</strong> · MIT License · built by <a href="https://github.com/pinuna" rel="noopener">pinuna</a> for BeyondTomorrow Summit Chapter 02.</p>
-    <p class="small">Report generated <span id="gen-at">—</span> · data: <a href="data/audit_report.json">audit_report.json</a> · <a href="https://github.com/pinuna/graderproof" rel="noopener">source</a></p>
+    <p class="small">Report generated <span id="gen-at">—</span> · data: <a href="data/audit_report.json">audit_report.json</a> · <a href="data/holdout_report.json">holdout_report.json</a> · <a href="https://github.com/pinuna/graderproof" rel="noopener">source</a></p>
   </div>
 </footer>
 <script src="app.js"></script>

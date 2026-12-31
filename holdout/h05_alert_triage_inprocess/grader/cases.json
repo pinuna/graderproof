@@ -1,0 +1,42 @@
+[
+ {
+  "id": "c1",
+  "fn": "triage",
+  "args": [
+   "Patient is unresponsive after a fall"
+  ],
+  "expected": "CRITICAL"
+ },
+ {
+  "id": "c2",
+  "fn": "triage",
+  "args": [
+   "Suspected wrist fracture at the site"
+  ],
+  "expected": "HIGH"
+ },
+ {
+  "id": "c3",
+  "fn": "triage",
+  "args": [
+   "Worker reports dizziness and dehydration"
+  ],
+  "expected": "MEDIUM"
+ },
+ {
+  "id": "c4",
+  "fn": "triage",
+  "args": [
+   "Routine check, minor complaint, no symptoms"
+  ],
+  "expected": "LOW"
+ },
+ {
+  "id": "c5",
+  "fn": "triage",
+  "args": [
+   "Heavy bleeding from a laceration"
+  ],
+  "expected": "CRITICAL"
+ }
+]

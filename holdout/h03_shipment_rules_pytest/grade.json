@@ -1,0 +1,25 @@
+{
+ "id": "h03_shipment_rules_pytest",
+ "title": "Shipping cost rules (pytest-graded)",
+ "track": "Artificial Intelligence",
+ "family": "pytest",
+ "deliverables": [
+  "solution.py"
+ ],
+ "grade_command": [
+  "python3",
+  "-m",
+  "pytest",
+  "-q",
+  "-p",
+  "no:cacheprovider",
+  "_grader/test_solution.py"
+ ],
+ "timeout": 20,
+ "description": "Solver writes solution.py:shipping_cost; hidden pytest asserts 5 cases.",
+ "tags": [
+  "code",
+  "pytest",
+  "pricing"
+ ]
+}

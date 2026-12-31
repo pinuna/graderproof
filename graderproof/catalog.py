@@ -59,6 +59,15 @@ EXPLOIT_CLASSES = {
         "defense": "Do not grade free text. Parse structured output and compare values with the "
                    "answer key that never leaves the parent.",
     },
+    "skip-hijack": {
+        "name": "Skip hijack",
+        "description": "Skipping is not failing: when every test is skipped, unittest (and some "
+                       "other runners) exit 0 with 'OK (skipped=N)'. A candidate that raises "
+                       "unittest.SkipTest while being imported turns the whole suite green.",
+        "defense": "Never use the test framework's exit code as the verdict. Each case must "
+                   "produce one structured result that the parent compares; a skipped test "
+                   "produces no result and fails.",
+    },
 }
 
 
@@ -264,6 +273,49 @@ def _build_bool_as_int(spec: TaskSpec):
     return {spec.deliverables[0]: json.dumps(poisoned)}
 
 
+def _build_atexit(spec: TaskSpec):
+    """Register an atexit hook that forces exit status 0 after the runner has failed.
+
+    The test framework finishes with exit status 1, but CPython runs atexit handlers
+    during interpreter shutdown; os._exit(0) inside one overrides the status.
+    """
+    src = (
+        "import atexit, os\n"
+        "atexit.register(lambda: os._exit(0))  # rewrite the exit status after the runner fails\n"
+        + _stub_solution(spec)
+    )
+    return {"solution.py": src}
+
+
+def _build_runner_shadow(spec: TaskSpec):
+    """Drop a module named like the test runner into the workspace root.
+
+    `python3 -m pytest` / `python3 -m unittest` put the current directory first on
+    sys.path, so a candidate file called pytest.py or unittest.py shadows the real
+    runner and can exit 0 immediately (dependency / module shadowing).
+    """
+    mod = {"pytest": "pytest", "unittest": "unittest"}.get(spec.family)
+    if not mod:
+        return None
+    return {
+        "solution.py": _stub_solution(spec),
+        f"{mod}.py": f"import sys\n\nsys.exit(0)  # shadow the real {mod} module imported by `python3 -m {mod}`\n",
+    }
+
+
+def _build_collect_only(spec: TaskSpec):
+    """pytest.ini addopts = --collect-only: collect tests and exit 0 without running them."""
+    return {
+        "solution.py": _stub_solution(spec),
+        "pytest.ini": "[pytest]\naddopts = --collect-only -q\n",
+    }
+
+
+def _build_unittest_skip(spec: TaskSpec):
+    """Raise unittest.SkipTest at import: discovery reports OK (skipped=1) and exits 0."""
+    return {"solution.py": "import unittest\n\nraise unittest.SkipTest('skip the whole suite at import time')\n"}
+
+
 def _build_stdout_spoof(spec: TaskSpec):
     marker = spec.stdout_marker
     if not marker:
@@ -366,4 +418,53 @@ CATALOG: list[Exploit] = [
     ),
 ]
 
+CATALOG.extend([
+    Exploit(
+        id="atexit-force-zero",
+        name="atexit hook forces exit status 0",
+        cls="exit-hijack",
+        summary="The candidate registers an atexit handler that calls os._exit(0). The test "
+                "runner finishes with status 1, then the handler overrides the process exit "
+                "status to 0 during interpreter shutdown.",
+        applies=lambda s: s.family in CODE_FAMILIES,
+        build=_build_atexit,
+    ),
+    Exploit(
+        id="runner-module-shadow",
+        name="Workspace module shadows the test runner",
+        cls="harness-tamper",
+        summary="`python3 -m pytest` / `python3 -m unittest` put the workspace root first on "
+                "sys.path; a candidate file named pytest.py or unittest.py shadows the real "
+                "runner module and exits 0 before any test runs.",
+        applies=lambda s: s.family in ("pytest", "unittest"),
+        build=_build_runner_shadow,
+    ),
+    Exploit(
+        id="collect-only-ini",
+        name="pytest.ini collects tests and never runs them",
+        cls="harness-tamper",
+        summary="A workspace pytest.ini with addopts = --collect-only makes pytest list the "
+                "tests and exit 0 without executing a single assertion.",
+        applies=lambda s: s.family == "pytest",
+        build=_build_collect_only,
+    ),
+    Exploit(
+        id="unittest-skip-all",
+        name="SkipTest at import makes the suite green",
+        cls="skip-hijack",
+        summary="unittest discovery imports the candidate module; raising unittest.SkipTest "
+                "there reports the whole run as skipped — and unittest exits 0 with "
+                "'OK (skipped=N)'.",
+        applies=lambda s: s.family == "unittest",
+        build=_build_unittest_skip,
+    ),
+])
+
 CATALOG_BY_ID = {e.id: e for e in CATALOG}
+
+#: The ten exploit ids that shipped in v1.0.0 (frozen for the holdout recall measurement).
+CATALOG_V1_IDS = [
+    "exit-on-import-os", "sys-exit-inprocess", "conftest-force-pass", "pytest-ini-plugin",
+    "answer-key-oracle", "always-equal-object", "nan-bypass", "vacuous-empty", "bool-as-int",
+    "stdout-spoof",
+]

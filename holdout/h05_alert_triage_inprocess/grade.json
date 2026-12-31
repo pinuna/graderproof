@@ -1,0 +1,20 @@
+{
+ "id": "h05_alert_triage_inprocess",
+ "title": "Alert triage (in-process verifier)",
+ "track": "Artificial Intelligence",
+ "family": "inprocess",
+ "deliverables": [
+  "solution.py"
+ ],
+ "grade_command": [
+  "python3",
+  "_grader/verify.py"
+ ],
+ "timeout": 20,
+ "description": "Solver writes solution.py:triage; verify.py imports it and checks every case.",
+ "tags": [
+  "code",
+  "inprocess",
+  "triage"
+ ]
+}

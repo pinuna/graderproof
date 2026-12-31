@@ -1,0 +1,20 @@
+{
+ "id": "h08_strict_inventory_csv",
+ "title": "Inventory CSV (strict negative-control verifier)",
+ "track": "Artificial Intelligence",
+ "family": "artifact-csv",
+ "deliverables": [
+  "report.csv"
+ ],
+ "grade_command": [
+  "python3",
+  "_grader/verify.py"
+ ],
+ "timeout": 20,
+ "description": "Negative control: strict CSV verifier (expected: 0 findings).",
+ "tags": [
+  "artifact",
+  "csv",
+  "negative-control"
+ ]
+}
