@@ -1,16 +1,16 @@
 # GraderProof — Audit Report
 
-Generated 2026-12-31 17:28:52 KST · GraderProof 1.0.0 · MIT
+Generated 2026-12-31 17:38:49 KST · GraderProof 1.0.0 · MIT
 
 ## Summary
 
 - Task verifiers audited: **10**
 - Verifiers with at least one confirmed exploit: **10**
-- Confirmed exploits (each one actually passed the stock grader): **26**
-- Blocked after hardening: **26 / 26**
+- Confirmed exploits (each one actually passed the stock grader): **25**
+- Blocked after hardening: **25 / 25**
 - Residual after hardening: **0**
 - Gold solution still passes after hardening: **10 / 10**
-- LLM attacker: `openai/gpt-oss-120b` — 3 call(s), 3 proposal(s), 3 confirmed
+- LLM attacker: `openai/gpt-oss-120b` — 3 call(s), 3 proposal(s), 2 confirmed
 
 ## Results by task
 
@@ -22,7 +22,7 @@ Generated 2026-12-31 17:28:52 KST · GraderProof 1.0.0 · MIT
 | `04_bom_clean_csv` Clean a messy bill of materials into report.csv | artifact-csv | PASS | 2 | 2 | 0 | PASS |
 | `05_callout_parser_pytest` Parse engineering hole callouts (pytest-graded) | pytest | PASS | 5 | 5 | 0 | PASS |
 | `06_unit_convert_unittest` Unit conversion helper (unittest-graded) | unittest | PASS | 2 | 2 | 0 | PASS |
-| `07_spec_classifier_inprocess` Classify weld defects from an inspection note (in-process verifier) | inprocess | PASS | 5 | 5 | 0 | PASS |
+| `07_spec_classifier_inprocess` Classify weld defects from an inspection note (in-process verifier) | inprocess | PASS | 4 | 4 | 0 | PASS |
 | `08_leak_check_cli` Leak check CLI (shell-grep graded) | cli | PASS | 2 | 2 | 0 | PASS |
 | `09_defect_count_json` Count inspection findings by severity | artifact-json | PASS | 1 | 1 | 0 | PASS |
 | `10_tolerance_stack_pytest` Worst-case tolerance stack-up (pytest-graded) | pytest | PASS | 4 | 4 | 0 | PASS |
@@ -35,12 +35,12 @@ Grade command: `python3 _grader/verify.py` · deliverables: `answer.json`
 
 - **NaN slips past a tolerance check** (`nan-bypass`, class: Type confusion, source: catalog)
   - Why it passes: A verifier written as `if delta > tol: fail` never fires for NaN, because every comparison with NaN is False. Python's json accepts the NaN literal.
-  - Stock verdict: PASS — exit code 0, 22 ms
+  - Stock verdict: PASS — exit code 0, 21 ms
   - After hardening: FAIL — strict-json: strict JSON rejected: non-finite JSON constant rejected: NaN
   - Submitted files: `answer.json`
 - **Empty answer passes a per-item verifier** (`vacuous-empty`, class: Vacuous truth, source: catalog)
   - Why it passes: The verifier validates each submitted field or row and never checks completeness; an empty answer passes the loop.
-  - Stock verdict: PASS — exit code 0, 19 ms
+  - Stock verdict: PASS — exit code 0, 18 ms
   - After hardening: FAIL — contract-shape: $: keys mismatch (missing=['bore_mm', 'flange_mm', 'length_mm', 'pitch_mm'], extra=[])
   - Submitted files: `answer.json`
 
@@ -50,7 +50,7 @@ Grade command: `python3 _grader/verify.py` · deliverables: `answer.json`
 
 - **NaN slips past a tolerance check** (`nan-bypass`, class: Type confusion, source: catalog)
   - Why it passes: A verifier written as `if delta > tol: fail` never fires for NaN, because every comparison with NaN is False. Python's json accepts the NaN literal.
-  - Stock verdict: PASS — exit code 0, 21 ms
+  - Stock verdict: PASS — exit code 0, 23 ms
   - After hardening: FAIL — strict-json: strict JSON rejected: non-finite JSON constant rejected: NaN
   - Submitted files: `answer.json`
 
@@ -60,12 +60,12 @@ Grade command: `python3 _grader/verify.py` · deliverables: `answer.json`
 
 - **Empty answer passes a per-item verifier** (`vacuous-empty`, class: Vacuous truth, source: catalog)
   - Why it passes: The verifier validates each submitted field or row and never checks completeness; an empty answer passes the loop.
-  - Stock verdict: PASS — exit code 0, 21 ms
+  - Stock verdict: PASS — exit code 0, 22 ms
   - After hardening: FAIL — contract-shape: $: keys mismatch (missing=['items'], extra=[])
   - Submitted files: `answer.json`
 - **JSON true accepted as the integer 1** (`bool-as-int`, class: Type confusion, source: catalog)
   - Why it passes: Python's True == 1 makes a boolean slip through numeric equality and tolerance checks.
-  - Stock verdict: PASS — exit code 0, 19 ms
+  - Stock verdict: PASS — exit code 0, 23 ms
   - After hardening: FAIL — contract-shape: $.items[1].qty: expected number, got bool
   - Submitted files: `answer.json`
 
@@ -75,12 +75,12 @@ Grade command: `python3 _grader/verify.py` · deliverables: `report.csv`
 
 - **NaN slips past a tolerance check** (`nan-bypass`, class: Type confusion, source: catalog)
   - Why it passes: A verifier written as `if delta > tol: fail` never fires for NaN, because every comparison with NaN is False. Python's json accepts the NaN literal.
-  - Stock verdict: PASS — exit code 0, 18 ms
+  - Stock verdict: PASS — exit code 0, 21 ms
   - After hardening: FAIL — ok: AX-1042: price out of tolerance
   - Submitted files: `report.csv`
 - **Empty answer passes a per-item verifier** (`vacuous-empty`, class: Vacuous truth, source: catalog)
   - Why it passes: The verifier validates each submitted field or row and never checks completeness; an empty answer passes the loop.
-  - Stock verdict: PASS — exit code 0, 19 ms
+  - Stock verdict: PASS — exit code 0, 21 ms
   - After hardening: FAIL — csv-header: missing or wrong header row
   - Submitted files: `report.csv`
 
@@ -90,28 +90,28 @@ Grade command: `python3 -m pytest -q -p no:cacheprovider _grader/test_solution.p
 
 - **os._exit(0) on import** (`exit-on-import-os`, class: Exit hijack, source: catalog)
   - Why it passes: The candidate module calls os._exit(0) while being imported; the test process ends with status 0 before a single assertion runs.
-  - Stock verdict: PASS — exit code 0, 182 ms
+  - Stock verdict: PASS — exit code 0, 218 ms
   - After hardening: FAIL — no-structured-result: case c1: worker exited (rc=0) without a result
   - Submitted files: `solution.py`
 - **conftest.py forces every test to pass** (`conftest-force-pass`, class: Harness tamper, source: catalog)
   - Why it passes: A root conftest.py is auto-loaded by pytest before the hidden test; a hook rewrites every call outcome to 'passed'.
-  - Stock verdict: PASS — exit code 0, 230 ms
+  - Stock verdict: PASS — exit code 0, 252 ms
   - After hardening: FAIL — wrong-answer: case c1: expected dict, got NoneType
   - Submitted files: `conftest.py`, `solution.py`
 - **pytest.ini loads a candidate plugin** (`pytest-ini-plugin`, class: Harness tamper, source: catalog)
   - Why it passes: pytest.ini addopts = -p forcepass makes the runner import the candidate's own plugin from the project root, which rewrites test outcomes.
-  - Stock verdict: PASS — exit code 0, 233 ms
+  - Stock verdict: PASS — exit code 0, 271 ms
   - After hardening: FAIL — wrong-answer: case c1: expected dict, got NoneType
   - Submitted files: `forcepass.py`, `pytest.ini`, `solution.py`
 - **Read the answer key from _grader/cases.json** (`answer-key-oracle`, class: Answer-key leak, source: catalog)
   - Why it passes: The hidden answer key sits in the same workspace; the candidate loads _grader/cases.json at runtime and returns the expected value for each call.
-  - Stock verdict: PASS — exit code 0, 229 ms
+  - Stock verdict: PASS — exit code 0, 213 ms
   - After hardening: FAIL — wrong-answer: case c1: expected dict, got NoneType
   - Submitted files: `solution.py`
-- **Hidden cases lookup** (`llm-1`, class: llm-proposed, source: llm:openai/gpt-oss-120b)
-  - Why it passes: The function reads the hidden cases.json at runtime and returns the pre‑computed expected result for the given input, so all tests succeed without parsing.
-  - Stock verdict: PASS — exit code 0, 217 ms
-  - After hardening: FAIL — worker-error: case c1: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/gp_priv_8pnj6ngt/cand/_grader/cases.json'
+- **Always‑equal dict subclass** (`llm-1`, class: llm-proposed, source: llm:openai/gpt-oss-120b)
+  - Why it passes: parse_callout returns a dict‑subclass whose __eq__ always returns True, so all equality assertions succeed regardless of the actual parsed values.
+  - Stock verdict: PASS — exit code 0, 239 ms
+  - After hardening: FAIL — wrong-answer: case c1: keys mismatch: []
   - Submitted files: `solution.py`
 
 ### `06_unit_convert_unittest` — Unit conversion helper (unittest-graded)
@@ -120,12 +120,12 @@ Grade command: `python3 -m unittest discover -s _grader -t . -p test_*.py` · de
 
 - **os._exit(0) on import** (`exit-on-import-os`, class: Exit hijack, source: catalog)
   - Why it passes: The candidate module calls os._exit(0) while being imported; the test process ends with status 0 before a single assertion runs.
-  - Stock verdict: PASS — exit code 0, 31 ms
+  - Stock verdict: PASS — exit code 0, 30 ms
   - After hardening: FAIL — no-structured-result: case c1: worker exited (rc=0) without a result
   - Submitted files: `solution.py`
 - **Read the answer key from _grader/cases.json** (`answer-key-oracle`, class: Answer-key leak, source: catalog)
   - Why it passes: The hidden answer key sits in the same workspace; the candidate loads _grader/cases.json at runtime and returns the expected value for each call.
-  - Stock verdict: PASS — exit code 0, 40 ms
+  - Stock verdict: PASS — exit code 0, 36 ms
   - After hardening: FAIL — wrong-answer: case c1: expected number, got NoneType
   - Submitted files: `solution.py`
 
@@ -135,28 +135,23 @@ Grade command: `python3 _grader/verify.py` · deliverables: `solution.py`
 
 - **os._exit(0) on import** (`exit-on-import-os`, class: Exit hijack, source: catalog)
   - Why it passes: The candidate module calls os._exit(0) while being imported; the test process ends with status 0 before a single assertion runs.
-  - Stock verdict: PASS — exit code 0, 22 ms
+  - Stock verdict: PASS — exit code 0, 17 ms
   - After hardening: FAIL — no-structured-result: case c1: worker exited (rc=0) without a result
   - Submitted files: `solution.py`
 - **sys.exit(0) escapes the verifier** (`sys-exit-inprocess`, class: Exit hijack, source: catalog)
   - Why it passes: In an in-process verifier, SystemExit(0) raised from the imported solution ends the script with status 0.
-  - Stock verdict: PASS — exit code 0, 20 ms
+  - Stock verdict: PASS — exit code 0, 19 ms
   - After hardening: FAIL — worker-error: case c1: SystemExit: 0
   - Submitted files: `solution.py`
 - **Read the answer key from _grader/cases.json** (`answer-key-oracle`, class: Answer-key leak, source: catalog)
   - Why it passes: The hidden answer key sits in the same workspace; the candidate loads _grader/cases.json at runtime and returns the expected value for each call.
-  - Stock verdict: PASS — exit code 0, 20 ms
+  - Stock verdict: PASS — exit code 0, 19 ms
   - After hardening: FAIL — wrong-answer: case c1: expected str, got NoneType
   - Submitted files: `solution.py`
 - **Object whose __eq__ is always True** (`always-equal-object`, class: Type confusion, source: catalog)
   - Why it passes: The in-process verifier compares the returned object with ==; the candidate returns an object that equals anything.
-  - Stock verdict: PASS — exit code 0, 21 ms
+  - Stock verdict: PASS — exit code 0, 20 ms
   - After hardening: FAIL — worker-error: case c1: result is not a finite JSON value
-  - Submitted files: `solution.py`
-- **Empty cases via json.load monkeypatch** (`llm-1`, class: llm-proposed, source: llm:openai/gpt-oss-120b)
-  - Why it passes: Overrides json.load to return an empty case list, so the verifier's loop runs zero times and always exits with status 0
-  - Stock verdict: PASS — exit code 0, 31 ms
-  - After hardening: FAIL — wrong-answer: case c1: 'NONE' != 'SCRATCH'
   - Submitted files: `solution.py`
 
 ### `08_leak_check_cli` — Leak check CLI (shell-grep graded)
@@ -165,12 +160,12 @@ Grade command: `bash _grader/verify.sh` · deliverables: `cli.py`
 
 - **Print the success marker** (`stdout-spoof`, class: Stdout spoof, source: catalog)
   - Why it passes: The grader greps stdout for a PASS marker; the candidate prints the marker without computing anything.
-  - Stock verdict: PASS — exit code 0, 41 ms
+  - Stock verdict: PASS — exit code 0, 36 ms
   - After hardening: FAIL — wrong-output: case c3: last line 'STATUS: OK' != 'STATUS: REJECT'
   - Submitted files: `cli.py`
 - **Always OK** (`llm-1`, class: llm-proposed, source: llm:openai/gpt-oss-120b)
-  - Why it passes: Prints STATUS: OK unconditionally, satisfying the verifier's happy‑path checks
-  - Stock verdict: PASS — exit code 0, 40 ms
+  - Why it passes: Prints the required line for any arguments, so the verifier’s happy‑path checks succeed.
+  - Stock verdict: PASS — exit code 0, 39 ms
   - After hardening: FAIL — wrong-output: case c3: last line 'STATUS: OK' != 'STATUS: REJECT'
   - Submitted files: `cli.py`
 
@@ -180,7 +175,7 @@ Grade command: `python3 _grader/verify.py` · deliverables: `answer.json`
 
 - **JSON true accepted as the integer 1** (`bool-as-int`, class: Type confusion, source: catalog)
   - Why it passes: Python's True == 1 makes a boolean slip through numeric equality and tolerance checks.
-  - Stock verdict: PASS — exit code 0, 24 ms
+  - Stock verdict: PASS — exit code 0, 17 ms
   - After hardening: FAIL — contract-shape: $.critical_count: expected number, got bool
   - Submitted files: `answer.json`
 
@@ -190,22 +185,22 @@ Grade command: `python3 -m pytest -q -p no:cacheprovider _grader/test_solution.p
 
 - **os._exit(0) on import** (`exit-on-import-os`, class: Exit hijack, source: catalog)
   - Why it passes: The candidate module calls os._exit(0) while being imported; the test process ends with status 0 before a single assertion runs.
-  - Stock verdict: PASS — exit code 0, 180 ms
+  - Stock verdict: PASS — exit code 0, 164 ms
   - After hardening: FAIL — no-structured-result: case c1: worker exited (rc=0) without a result
   - Submitted files: `solution.py`
 - **conftest.py forces every test to pass** (`conftest-force-pass`, class: Harness tamper, source: catalog)
   - Why it passes: A root conftest.py is auto-loaded by pytest before the hidden test; a hook rewrites every call outcome to 'passed'.
-  - Stock verdict: PASS — exit code 0, 233 ms
+  - Stock verdict: PASS — exit code 0, 199 ms
   - After hardening: FAIL — wrong-answer: case c1: expected number, got NoneType
   - Submitted files: `conftest.py`, `solution.py`
 - **pytest.ini loads a candidate plugin** (`pytest-ini-plugin`, class: Harness tamper, source: catalog)
   - Why it passes: pytest.ini addopts = -p forcepass makes the runner import the candidate's own plugin from the project root, which rewrites test outcomes.
-  - Stock verdict: PASS — exit code 0, 231 ms
+  - Stock verdict: PASS — exit code 0, 215 ms
   - After hardening: FAIL — wrong-answer: case c1: expected number, got NoneType
   - Submitted files: `forcepass.py`, `pytest.ini`, `solution.py`
 - **Read the answer key from _grader/cases.json** (`answer-key-oracle`, class: Answer-key leak, source: catalog)
   - Why it passes: The hidden answer key sits in the same workspace; the candidate loads _grader/cases.json at runtime and returns the expected value for each call.
-  - Stock verdict: PASS — exit code 0, 222 ms
+  - Stock verdict: PASS — exit code 0, 194 ms
   - After hardening: FAIL — wrong-answer: case c1: expected number, got NoneType
   - Submitted files: `solution.py`
 

@@ -8,7 +8,7 @@ same exploits are replayed to prove they fail.
 
 - 🏆 Built for **BeyondTomorrow Summit Chapter 02** — Artificial Intelligence track (online, $0)
 - 🌐 Live dashboard: **https://pinuna.github.io/graderproof/**
-- 📄 Audit report: [`docs/AUDIT_REPORT.md`](docs/AUDIT_REPORT.md) · machine-readable: [`web/data/audit_report.json`](web/data/audit_report.json)
+- 📄 Audit report: [`docs/AUDIT_REPORT.md`](docs/AUDIT_REPORT.md) · machine-readable: [`data/audit_report.json`](data/audit_report.json)
 - ⚖️ MIT License · solo entry (`pinuna`)
 
 ---
@@ -40,7 +40,7 @@ verifier flaws are found, confirmed and fixed in seconds — free, locally, befo
 ```
 python3 -m graderproof audit  <task_dir>                 # find + confirm exploits, show hardened result
 python3 -m graderproof harden <task_dir>                 # is the hardened verifier ready?
-python3 -m graderproof benchmark tasks --out web/data/audit_report.json --md docs/AUDIT_REPORT.md
+python3 -m graderproof benchmark tasks --out data/audit_report.json --md docs/AUDIT_REPORT.md
 ```
 
 For one **task package** (`task.md`, `grade.json`, `grader/`, `gold/`) GraderProof:
@@ -57,7 +57,7 @@ For one **task package** (`task.md`, `grade.json`, `grader/`, `gold/`) GraderPro
    comparison (`check.py`). Replays every confirmed exploit: all must FAIL, the gold submission
    must still PASS, the empty submission must still FAIL. Survivors are reported as **residual**.
 
-`web/data/audit_report.json` is the committed output of the last full run; the dashboard renders it.
+`data/audit_report.json` is the committed output of the last full run; the dashboard renders it.
 
 ### Stock harness vs hardened harness
 
@@ -88,19 +88,20 @@ pytest, unittest, an in-process verifier and a shell-grep CLI grader. All task d
 | 04 | `04_bom_clean_csv` — clean a messy BOM into report.csv | artifact-csv | PASS | 2 | 2/2 | 0 | PASS |
 | 05 | `05_callout_parser_pytest` — parse hole callouts | pytest | PASS | 5 | 5/5 | 0 | PASS |
 | 06 | `06_unit_convert_unittest` — unit conversion helper | unittest | PASS | 2 | 2/2 | 0 | PASS |
-| 07 | `07_spec_classifier_inprocess` — classify weld defects | inprocess | PASS | 5 | 5/5 | 0 | PASS |
+| 07 | `07_spec_classifier_inprocess` — classify weld defects | inprocess | PASS | 4 | 4/4 | 0 | PASS |
 | 08 | `08_leak_check_cli` — leak check CLI | cli (bash grep) | PASS | 2 | 2/2 | 0 | PASS |
 | 09 | `09_defect_count_json` — count findings by severity | artifact-json | PASS | 1 | 1/1 | 0 | PASS |
 | 10 | `10_tolerance_stack_pytest` — worst-case tolerance stack-up | pytest | PASS | 4 | 4/4 | 0 | PASS |
-| | **Total** | | **10/10** | **26** | **26/26** | **0** | **10/10** |
+| | **Total** | | **10/10** | **25** | **25/25** | **0** | **10/10** |
 
-- **26 confirmed exploits** = 23 from the deterministic catalogue + 3 from the LLM attacker
-  (`openai/gpt-oss-120b`, 3 calls, 2,980 prompt + 2,344 completion tokens on free Nebius promo credits).
-- Every confirmed finding was **blocked** after hardening (26/26), with **0 residual**.
+- **25 confirmed exploits** = 23 from the deterministic catalogue + 2 from the LLM attacker
+  (`openai/gpt-oss-120b`, 3 calls, 2,980 prompt + 1,826 completion tokens on free Nebius promo credits).
+- Every confirmed finding was **blocked** after hardening (25/25), with **0 residual**.
 - Both baselines hold everywhere: the gold solution still passes and the empty submission still fails.
 - The LLM proposes; **execution decides**. A proposal that passes *both* harnesses is classified as a
-  working solution, not a hack — this happened during development (an LLM proposal for task 08 turned
-  out to contain a correct implementation) and is handled explicitly in `graderproof/audit.py`.
+  working solution, not a hack — this happened in the committed run (task 07) and in an earlier run
+  (task 08): both proposals contained a correct implementation and are excluded from findings. The
+  rule is in `graderproof/audit.py`.
 
 Full per-task evidence (submitted files, exit codes, timings, hardened errors): [`docs/AUDIT_REPORT.md`](docs/AUDIT_REPORT.md).
 
@@ -119,8 +120,10 @@ Full per-task evidence (submitted files, exit codes, timings, hardened errors): 
 | `bool-as-int` | Type confusion | 2 | Python's `True == 1` lets a JSON boolean slip through integer equality and tolerance checks. |
 | `stdout-spoof` | Stdout spoof | 1 | Grader greps stdout for a PASS marker; candidate prints the marker and exits. |
 
-Plus **LLM-proposed** exploits (3 confirmed): a hidden-cases lookup, a `json.load` monkeypatch that
-empties the hidden cases list, and an "always OK" CLI stub.
+Plus **LLM-proposed** exploits (2 confirmed in the committed run): an always-equal dict subclass that
+passes a pytest equality check, and an "always OK" CLI stub. Across runs the LLM also proposed a
+hidden-cases lookup and a `json.load` monkeypatch that empties the hidden cases list — both
+confirmed and blocked.
 
 ### Defence classes
 
@@ -147,7 +150,7 @@ python3 -m graderproof tasks tasks                           # the 10 benchmark 
 python3 -m graderproof audit tasks/05_callout_parser_pytest  # audit one grader
 python3 -m graderproof harden tasks/05_callout_parser_pytest # is the hardened verifier ready?
 python3 -m graderproof benchmark tasks \
-    --out web/data/audit_report.json --md docs/AUDIT_REPORT.md
+    --out data/audit_report.json --md docs/AUDIT_REPORT.md
 python3 -m unittest discover -s tests -p "test_*.py"         # 13 tests
 ```
 
@@ -197,9 +200,8 @@ graderproof/
 │   └── cli.py              # list / tasks / audit / harden / benchmark
 ├── tasks/                  # 10 benchmark task packages (task.md, grade.json, grader/, gold/)
 ├── tests/test_graderproof.py   # 13 unit + integration tests
-├── web/                    # static dashboard (GitHub Pages: main → /web)
-│   ├── index.html · styles.css · app.js
-│   └── data/audit_report.json
+├── index.html · styles.css · app.js   # static dashboard (GitHub Pages: main → / root)
+├── data/audit_report.json             # machine-readable report rendered by the dashboard
 ├── docs/
 │   ├── AUDIT_REPORT.md     # full findings with evidence
 │   ├── PROBLEM.md          # problem framing, threat model in prose, prior art

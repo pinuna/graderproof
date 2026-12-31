@@ -3,7 +3,7 @@
     python3 -m graderproof list
     python3 -m graderproof audit tasks/05_callout_parser_pytest [--llm]
     python3 -m graderproof harden tasks/05_callout_parser_pytest
-    python3 -m graderproof benchmark tasks --out web/data/audit_report.json \
+    python3 -m graderproof benchmark tasks --out data/audit_report.json \
         --md docs/AUDIT_REPORT.md [--llm-task 08_issue_triage_cli]
 """
 from __future__ import annotations
@@ -138,7 +138,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = sub.add_parser("benchmark", help="audit + harden every task package")
     sp.add_argument("tasks_root")
-    sp.add_argument("--out", default=None, help="write JSON report (e.g. web/data/audit_report.json)")
+    sp.add_argument("--out", default=None, help="write JSON report (e.g. data/audit_report.json)")
     sp.add_argument("--md", default=None, help="write Markdown report")
     sp.add_argument("--llm-task", action="append", default=[], help="task id to run the LLM attacker on")
     sp.add_argument("--llm-model", default=None)

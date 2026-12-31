@@ -1,4 +1,4 @@
-/* GraderProof dashboard — renders web/data/audit_report.json (no dependencies). */
+/* GraderProof dashboard — renders data/audit_report.json (no dependencies). */
 (function () {
   "use strict";
 
