@@ -11,7 +11,7 @@ same exploits are replayed to prove they fail.
 - 🏆 Built for **BeyondTomorrow Summit Chapter 02** — Artificial Intelligence track (online, $0)
 - 🌐 Live dashboard (interactive playground): **https://pinuna.github.io/graderproof/**
 - 🏁 Devpost submission: **https://devpost.com/software/graderproof-reward-hacking-audit-auto-hardening**
-- 🎬 Demo video (v1.2): **https://youtu.be/1JLbhaZfGbw**
+- 🎬 Demo video (v1.3): **https://youtu.be/2DJwYjI8WZk**
 - 📊 Pitch deck (v1.3, 12 slides): [`docs/GraderProof_pitch_deck.pdf`](docs/GraderProof_pitch_deck.pdf)
 - 🧬 Hybrid architecture diagram (v1.3): [`docs/architecture-hybrid.svg`](docs/architecture-hybrid.svg)
 - 📄 Audit report: [`docs/AUDIT_REPORT.md`](docs/AUDIT_REPORT.md) · [`data/audit_report.json`](data/audit_report.json)

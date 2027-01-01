@@ -394,7 +394,7 @@ slides.append(slide("""
       <div class="chip"><div class="k">license</div><div class="v" style="font-size:18px">MIT</div></div>
       <div class="chip"><div class="k">entry</div><div class="v" style="font-size:18px">solo · pinuna</div></div>
     </div>
-    <p class="small dim" style="margin-top:24px">No new public video was recorded for v1.3; the v1.2 demo video (youtu.be/1JLbhaZfGbw) remains the submitted walkthrough.</p>
+    <p class="small dim" style="margin-top:24px">New in v1.3 — the demo video: hybrid architecture, 60-second judge tour, in-browser scanner, mutation oracle and the 1,000-task batch.</p>
   </div>
 """, 12))
 

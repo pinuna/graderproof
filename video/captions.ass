@@ -1,0 +1,55 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,Liberation Sans,44,&H00FFFFFF,&H000000FF,&H4D000000,&H80000000,0,0,0,0,100,100,0,0,3,7,0,2,150,150,46,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.15,0:00:04.44,Cap,,0,0,0,,Every automated grader makes a promise: pass this, and you solved it.
+Dialogue: 0,0:00:04.62,0:00:08.38,Cap,,0,0,0,,GraderProof asks a simpler question: can the grader be tricked?
+Dialogue: 0,0:00:08.56,0:00:09.84,Cap,,0,0,0,,Version one point three.
+Dialogue: 0,0:00:10.19,0:00:11.49,Cap,,0,0,0,,Why now?
+Dialogue: 0,0:00:11.67,0:00:17.55,Cap,,0,0,0,,One conftest hook resolved five hundred SWE-bench Verified instances with zero fixes,
+Dialogue: 0,0:00:17.55,0:00:21.50,Cap,,0,0,0,,and BenchJack found two hundred nineteen benchmark flaws.
+Dialogue: 0,0:00:21.85,0:00:26.36,Cap,,0,0,0,,Version one point three is a hybrid: three oracles, one hardened harness.
+Dialogue: 0,0:00:26.54,0:00:30.83,Cap,,0,0,0,,A deterministic engine proves known exploit classes by execution.
+Dialogue: 0,0:00:31.01,0:00:35.49,Cap,,0,0,0,,A two-round LLM adversary proposes task-specific attacks.
+Dialogue: 0,0:00:35.67,0:00:39.68,Cap,,0,0,0,,A seeded mutation oracle tests what was never published.
+Dialogue: 0,0:00:40.03,0:00:46.99,Cap,,0,0,0,,Point it at a task package: fire sixteen exploits, confirm only when the stock grader really exits zero,
+Dialogue: 0,0:00:46.99,0:00:51.07,Cap,,0,0,0,,then derive and replay a hardened harness to prove they fail.
+Dialogue: 0,0:00:51.42,0:00:55.11,Cap,,0,0,0,,The live dashboard opens with a sixty-second judge tour:
+Dialogue: 0,0:00:55.11,0:00:57.95,Cap,,0,0,0,,three clicks, no clone, nothing to install.
+Dialogue: 0,0:00:58.13,0:01:00.68,Cap,,0,0,0,,One: open a confirmed exploit.
+Dialogue: 0,0:01:00.86,0:01:04.57,Cap,,0,0,0,,Two: drag the defence slider from zero to three —
+Dialogue: 0,0:01:04.57,0:01:08.43,Cap,,0,0,0,,thirty-nine residual at stock, zero at layer three.
+Dialogue: 0,0:01:08.61,0:01:11.56,Cap,,0,0,0,,Three: scan your own grader right in the browser.
+Dialogue: 0,0:01:11.87,0:01:16.62,Cap,,0,0,0,,The scanner is install-free: twelve static rules built on the same catalogue.
+Dialogue: 0,0:01:16.80,0:01:20.40,Cap,,0,0,0,,It names the risk class, the lines, and the defence —
+Dialogue: 0,0:01:20.40,0:01:23.99,Cap,,0,0,0,,a pre-scan, not proof; the CLI confirms by execution.
+Dialogue: 0,0:01:24.52,0:01:27.60,Cap,,0,0,0,,The mutation oracle closes the memorisation gap.
+Dialogue: 0,0:01:27.78,0:01:30.80,Cap,,0,0,0,,Nine code tasks, eighty-six seeded fresh mutants,
+Dialogue: 0,0:01:30.80,0:01:36.66,Cap,,0,0,0,,and every lookup table that passed the fixed tests is now blocked: nine of nine, zero residual.
+Dialogue: 0,0:01:36.97,0:01:38.84,Cap,,0,0,0,,A real thousand-task batch audit:
+Dialogue: 0,0:01:38.84,0:01:42.63,Cap,,0,0,0,,ninety percent were resolved at the deterministic zero-dollar tier.
+Dialogue: 0,0:01:42.81,0:01:46.07,Cap,,0,0,0,,Mean time eight hundred ten milliseconds per task;
+Dialogue: 0,0:01:46.07,0:01:49.78,Cap,,0,0,0,,only a hundred escalated to the LLM, at zero actual cost.
+Dialogue: 0,0:01:50.13,0:01:53.55,Cap,,0,0,0,,Validation: thirty-nine of thirty-nine blocked,
+Dialogue: 0,0:01:53.55,0:01:57.78,Cap,,0,0,0,,holdout recall one hundred percent, thirty-six tests pass.
+Dialogue: 0,0:01:57.96,0:02:03.26,Cap,,0,0,0,,A third external pattern — a SWE-bench log-parsing grader — is confirmed and blocked.
+Dialogue: 0,0:02:03.44,0:02:05.57,Cap,,0,0,0,,CI runs three jobs, all green.
+Dialogue: 0,0:02:05.92,0:02:09.65,Cap,,0,0,0,,From one command line: the audit confirms seven exploits;
+Dialogue: 0,0:02:09.65,0:02:14.62,Cap,,0,0,0,,the mutation check blocks nine of nine lookup tables; thirty-six tests pass.
+Dialogue: 0,0:02:14.80,0:02:17.95,Cap,,0,0,0,,pip install builds the wheel and the graderproof command;
+Dialogue: 0,0:02:17.95,0:02:20.65,Cap,,0,0,0,,the same audit ships as a reusable GitHub Action.
+Dialogue: 0,0:02:22.47,0:02:26.69,Cap,,0,0,0,,Tier one is free: this project actually paid zero dollars,
+Dialogue: 0,0:02:26.69,0:02:32.08,Cap,,0,0,0,,and at list prices routing is ten times cheaper than an LLM on every task.
+Dialogue: 0,0:02:32.43,0:02:37.74,Cap,,0,0,0,,Honest limits: the local demo is process and protocol separation, not a virtual machine.
+Dialogue: 0,0:02:37.92,0:02:42.61,Cap,,0,0,0,,The thirteen-row threat model lists every gap, and the container layer runs in CI.
+Dialogue: 0,0:02:42.96,0:02:46.94,Cap,,0,0,0,,GraderProof: before your model learns to cheat, let it try.
+Dialogue: 0,0:02:47.12,0:02:49.36,Cap,,0,0,0,,MIT licensed; links in the description.

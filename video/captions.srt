@@ -1,0 +1,167 @@
+1
+00:00:00,150 --> 00:00:04,440
+Every automated grader makes a promise: pass this, and you solved it.
+
+2
+00:00:04,620 --> 00:00:08,380
+GraderProof asks a simpler question: can the grader be tricked?
+
+3
+00:00:08,560 --> 00:00:09,840
+Version one point three.
+
+4
+00:00:10,190 --> 00:00:11,490
+Why now?
+
+5
+00:00:11,670 --> 00:00:17,554
+One conftest hook resolved five hundred SWE-bench Verified instances with zero fixes,
+
+6
+00:00:17,554 --> 00:00:21,500
+and BenchJack found two hundred nineteen benchmark flaws.
+
+7
+00:00:21,850 --> 00:00:26,360
+Version one point three is a hybrid: three oracles, one hardened harness.
+
+8
+00:00:26,540 --> 00:00:30,830
+A deterministic engine proves known exploit classes by execution.
+
+9
+00:00:31,010 --> 00:00:35,490
+A two-round LLM adversary proposes task-specific attacks.
+
+10
+00:00:35,670 --> 00:00:39,680
+A seeded mutation oracle tests what was never published.
+
+11
+00:00:40,030 --> 00:00:46,989
+Point it at a task package: fire sixteen exploits, confirm only when the stock grader really exits zero,
+
+12
+00:00:46,989 --> 00:00:51,070
+then derive and replay a hardened harness to prove they fail.
+
+13
+00:00:51,420 --> 00:00:55,114
+The live dashboard opens with a sixty-second judge tour:
+
+14
+00:00:55,114 --> 00:00:57,950
+three clicks, no clone, nothing to install.
+
+15
+00:00:58,130 --> 00:01:00,680
+One: open a confirmed exploit.
+
+16
+00:01:00,860 --> 00:01:04,569
+Two: drag the defence slider from zero to three —
+
+17
+00:01:04,569 --> 00:01:08,430
+thirty-nine residual at stock, zero at layer three.
+
+18
+00:01:08,610 --> 00:01:11,560
+Three: scan your own grader right in the browser.
+
+19
+00:01:11,870 --> 00:01:16,620
+The scanner is install-free: twelve static rules built on the same catalogue.
+
+20
+00:01:16,800 --> 00:01:20,395
+It names the risk class, the lines, and the defence —
+
+21
+00:01:20,395 --> 00:01:23,990
+a pre-scan, not proof; the CLI confirms by execution.
+
+22
+00:01:24,520 --> 00:01:27,600
+The mutation oracle closes the memorisation gap.
+
+23
+00:01:27,780 --> 00:01:30,802
+Nine code tasks, eighty-six seeded fresh mutants,
+
+24
+00:01:30,802 --> 00:01:36,660
+and every lookup table that passed the fixed tests is now blocked: nine of nine, zero residual.
+
+25
+00:01:36,970 --> 00:01:38,838
+A real thousand-task batch audit:
+
+26
+00:01:38,838 --> 00:01:42,630
+ninety percent were resolved at the deterministic zero-dollar tier.
+
+27
+00:01:42,810 --> 00:01:46,067
+Mean time eight hundred ten milliseconds per task;
+
+28
+00:01:46,067 --> 00:01:49,780
+only a hundred escalated to the LLM, at zero actual cost.
+
+29
+00:01:50,130 --> 00:01:53,554
+Validation: thirty-nine of thirty-nine blocked,
+
+30
+00:01:53,554 --> 00:01:57,780
+holdout recall one hundred percent, thirty-six tests pass.
+
+31
+00:01:57,960 --> 00:02:03,260
+A third external pattern — a SWE-bench log-parsing grader — is confirmed and blocked.
+
+32
+00:02:03,440 --> 00:02:05,570
+CI runs three jobs, all green.
+
+33
+00:02:05,920 --> 00:02:09,649
+From one command line: the audit confirms seven exploits;
+
+34
+00:02:09,649 --> 00:02:14,620
+the mutation check blocks nine of nine lookup tables; thirty-six tests pass.
+
+35
+00:02:14,800 --> 00:02:17,946
+pip install builds the wheel and the graderproof command;
+
+36
+00:02:17,946 --> 00:02:20,650
+the same audit ships as a reusable GitHub Action.
+
+37
+00:02:22,470 --> 00:02:26,693
+Tier one is free: this project actually paid zero dollars,
+
+38
+00:02:26,693 --> 00:02:32,080
+and at list prices routing is ten times cheaper than an LLM on every task.
+
+39
+00:02:32,430 --> 00:02:37,740
+Honest limits: the local demo is process and protocol separation, not a virtual machine.
+
+40
+00:02:37,920 --> 00:02:42,610
+The thirteen-row threat model lists every gap, and the container layer runs in CI.
+
+41
+00:02:42,960 --> 00:02:46,940
+GraderProof: before your model learns to cheat, let it try.
+
+42
+00:02:47,120 --> 00:02:49,360
+MIT licensed; links in the description.

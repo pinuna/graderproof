@@ -7,7 +7,7 @@
 
 ## 0. 발표 전 3분 체크리스트
 
-1. 탭 준비: 대시보드 <https://pinuna.github.io/graderproof/> · CI run <https://github.com/pinuna/graderproof/actions/runs/52943667891> · 영상 <https://youtu.be/1JLbhaZfGbw> · 저장소 <https://github.com/pinuna/graderproof>
+1. 탭 준비: 대시보드 <https://pinuna.github.io/graderproof/> · CI run <https://github.com/pinuna/graderproof/actions/runs/52943667891> · 영상 <https://youtu.be/2DJwYjI8WZk> · 저장소 <https://github.com/pinuna/graderproof>
 2. 데모 순서: 대시보드 로드 → Playground에서 task 03 선택 → `zip-truncation` 공격 선택 → 슬라이더 0→3 → Holdout 섹션(57→90→100) → Boundary 표.
 3. 화면 공유가 실패하면: 대시보드 URL과 CI run URL을 채팅에 붙이고 §3의 60초 요약으로 전환.
 4. 말하지 않을 것: 실명·개인 계정, "외부 사용자 확보" 같은 미확인 주장, 수상 확률 단정.
