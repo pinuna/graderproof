@@ -6,7 +6,7 @@ html, body { background: #0b1020; }
   width: 1280px; height: 720px; position: relative; overflow: hidden;
   background: radial-gradient(900px 460px at 86% -8%, #1b2a4d 0%, rgba(27,42,77,0) 62%), #0b1020;
   color: #e8eefc; font-family: ui-sans-serif, system-ui, "DejaVu Sans", "Noto Sans", Arial, sans-serif;
-  padding: 56px 68px; page-break-after: always;
+  padding: 48px 64px; page-break-after: always;
 }
 .slide:last-child { page-break-after: auto; }
 .mono { font-family: ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; }
@@ -16,106 +16,128 @@ html, body { background: #0b1020; }
 .blue { color: #6bb8ff; }
 .muted { color: #9db0cf; }
 .dim { color: #7486a6; }
-.small { font-size: 15px; }
-.eyebrow { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: #ffb454; font-weight: 700; margin-bottom: 14px; }
+.small { font-size: 14px; }
+.eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #ffb454; font-weight: 700; margin-bottom: 10px; }
 h1 { font-size: 72px; line-height: 1.04; letter-spacing: -0.02em; }
-h2 { font-size: 40px; line-height: 1.12; letter-spacing: -0.01em; margin-bottom: 8px; }
-h2 .n { color: #ffb454; font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 24px; margin-right: 12px; vertical-align: 4px; }
-.sub { color: #9db0cf; font-size: 20px; line-height: 1.45; margin-top: 8px; max-width: 1040px; }
-.foot { position: absolute; left: 68px; right: 68px; bottom: 26px; display: flex; justify-content: space-between; color: #7486a6; font-size: 13px; }
-.chips { display: flex; gap: 14px; flex-wrap: wrap; }
-.chip { background: #131c33; border: 1px solid #243250; border-radius: 14px; padding: 16px 20px; min-width: 168px; }
-.chip .k { color: #7486a6; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
-.chip .v { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 34px; font-weight: 800; margin-top: 4px; }
-.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 26px; }
-.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; }
-.card { background: #131c33; border: 1px solid #243250; border-radius: 16px; padding: 20px 22px; }
-.card h3 { font-size: 18px; margin-bottom: 8px; }
-.card p { color: #9db0cf; font-size: 15px; line-height: 1.5; }
-.card .big { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 40px; font-weight: 800; margin-bottom: 6px; }
-.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 24px; }
-.step { background: #131c33; border: 1px solid #243250; border-radius: 16px; padding: 18px 18px; }
-.step .num { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #ffb454; color: #16120a; font-weight: 800; font-family: ui-monospace, monospace; font-size: 15px; margin-bottom: 10px; }
-.step h3 { font-size: 18px; margin-bottom: 8px; }
-.step p { color: #9db0cf; font-size: 14px; line-height: 1.5; }
-pre { background: #070b16; border: 1px solid #243250; border-radius: 12px; padding: 14px 16px; font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 13px; line-height: 1.55; color: #d6e2fa; overflow: hidden; white-space: pre-wrap; }
-table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin-top: 18px; }
-th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #243250; }
-th { color: #7486a6; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+h2 { font-size: 36px; line-height: 1.12; letter-spacing: -0.01em; margin-bottom: 6px; }
+h2 .n { color: #ffb454; font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 22px; margin-right: 10px; vertical-align: 4px; }
+.sub { color: #9db0cf; font-size: 17px; line-height: 1.45; margin-top: 6px; max-width: 1100px; }
+.foot { position: absolute; left: 64px; right: 64px; bottom: 20px; display: flex; justify-content: space-between; color: #7486a6; font-size: 12px; }
+.chips { display: flex; gap: 12px; flex-wrap: wrap; }
+.chip { background: #131c33; border: 1px solid #243250; border-radius: 13px; padding: 12px 16px; min-width: 150px; }
+.chip .k { color: #7486a6; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.chip .v { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 28px; font-weight: 800; margin-top: 2px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 20px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 16px; }
+.card { background: #131c33; border: 1px solid #243250; border-radius: 14px; padding: 15px 17px; }
+.card h3 { font-size: 16px; margin-bottom: 6px; }
+.card p { color: #9db0cf; font-size: 13.5px; line-height: 1.45; }
+.card .big { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 32px; font-weight: 800; margin-bottom: 4px; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+.step { background: #131c33; border: 1px solid #243250; border-radius: 14px; padding: 14px 15px; }
+.step .num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #ffb454; color: #16120a; font-weight: 800; font-family: ui-monospace, monospace; font-size: 13px; margin-bottom: 6px; }
+.step h3 { font-size: 16px; margin-bottom: 5px; }
+.step p { color: #9db0cf; font-size: 12.5px; line-height: 1.45; }
+pre { background: #070b16; border: 1px solid #243250; border-radius: 10px; padding: 11px 13px; font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 12px; line-height: 1.5; color: #d6e2fa; overflow: hidden; white-space: pre-wrap; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #243250; }
+th { color: #7486a6; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
 td.ok { color: #3ddc97; font-weight: 700; }
-table.compact { font-size: 11.5px; margin-top: 8px; }
-table.compact th, table.compact td { padding: 4px 7px; line-height: 1.3; border-bottom: 1px solid #243250; }
-table.compact th { font-size: 10px; }
-table.compact .badge { font-size: 10px; padding: 2px 6px; }
+table.compact { font-size: 11px; margin-top: 6px; }
+table.compact th, table.compact td { padding: 3.5px 6px; line-height: 1.3; border-bottom: 1px solid #243250; }
+table.compact th { font-size: 9.5px; }
 td.num { font-family: ui-monospace, "DejaVu Sans Mono", monospace; }
-.badge { display: inline-block; font-family: ui-monospace, monospace; font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid #243250; color: #9db0cf; margin-right: 6px; }
+.badge { display: inline-block; font-family: ui-monospace, monospace; font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid #243250; color: #9db0cf; margin-right: 5px; }
 .badge.red { color: #ff7b6b; border-color: rgba(255,123,107,.5); }
 .badge.green { color: #3ddc97; border-color: rgba(61,220,151,.5); }
-.arrow { color: #ffb454; font-weight: 800; padding: 0 8px; }
-.verdict { display: flex; align-items: center; gap: 10px; font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 15px; margin: 12px 0; }
-.bar { height: 10px; border-radius: 6px; background: #243250; overflow: hidden; margin-top: 10px; }
-.bar > i { display: block; height: 100%; background: #3ddc97; }
-ul { margin: 10px 0 0 20px; color: #9db0cf; font-size: 17px; line-height: 1.55; }
-li { margin-bottom: 8px; }
+.badge.accent { color: #ffb454; border-color: rgba(255,180,84,.5); }
+.verdict { display: flex; align-items: center; gap: 8px; font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 13.5px; margin: 8px 0; }
+ul { margin: 8px 0 0 18px; color: #9db0cf; font-size: 14.5px; line-height: 1.5; }
+li { margin-bottom: 6px; }
 .cover { display: flex; flex-direction: column; justify-content: center; }
-.cover h1 { font-size: 104px; }
-.cover .tag { font-size: 34px; color: #ffb454; font-weight: 700; margin-top: 10px; }
+.cover h1 { font-size: 100px; }
+.cover .tag { font-size: 32px; color: #ffb454; font-weight: 700; margin-top: 8px; }
+.arch-img { width: 100%; border: 1px solid #243250; border-radius: 12px; display: block; }
+.kicker { font-size: 12.5px; color: #7486a6; margin-top: 4px; }
 </style></head>
 <body><section class="slide">
   <div class="cover">
-    <div class="eyebrow">BeyondTomorrow Summit Chapter 02 · Artificial Intelligence track · 2027 · v1.2</div>
+    <div class="eyebrow">BeyondTomorrow Summit Chapter 02 · Artificial Intelligence track · 2027 · v1.3</div>
     <h1>Grader<span class="accent">Proof</span></h1>
     <div class="tag">Before your model learns to cheat, let it try.</div>
-    <p class="sub" style="font-size:22px;margin-top:20px;max-width:920px">Execution-confirmed reward-hacking audits and a generated hardened harness
-      for AI graders and RL verifiers. Free, local, zero paid infrastructure.</p>
-    <div class="chips" style="margin-top:34px">
-      <div class="chip"><div class="k">task verifiers</div><div class="v">10</div></div>
-      <div class="chip"><div class="k">confirmed exploits</div><div class="v accent">39</div></div>
-      <div class="chip"><div class="k">blocked by hardening</div><div class="v green">39/39</div></div>
-      <div class="chip"><div class="k">residual</div><div class="v green">0</div></div>
-      <div class="chip"><div class="k">holdout recall v1.0→v1.2</div><div class="v green">57→100%</div></div>
+    <p class="sub" style="font-size:20px;margin-top:16px;max-width:960px">Execution-confirmed reward-hacking audits, a generated hardened harness, a 2-round LLM adversary and a seeded mutation oracle for AI graders and RL verifiers. Free, local, no paid infrastructure.</p>
+    <div class="chips" style="margin-top:26px">
+      <div class="chip"><div class="k">verifiers · confirmed</div><div class="v accent">10 · 39</div></div>
+      <div class="chip"><div class="k">blocked · residual</div><div class="v green">39/39 · 0</div></div>
+      <div class="chip"><div class="k">holdout recall</div><div class="v green">57→100%</div></div>
+      <div class="chip"><div class="k">mutation: lookup tables blocked</div><div class="v green">9/9</div></div>
+      <div class="chip"><div class="k">1,000-task batch at $0 tier</div><div class="v">90.0%</div></div>
     </div>
-    <p class="small dim" style="margin-top:26px">github.com/pinuna/graderproof · pinuna.github.io/graderproof · MIT · solo entry (pinuna)</p>
+    <p class="small dim" style="margin-top:22px">github.com/pinuna/graderproof · pinuna.github.io/graderproof · MIT · solo entry (pinuna) · 36 tests</p>
   </div>
-<div class="foot"><span>GraderProof · MIT · pinuna</span><span>1 / 15</span></div></section><section class="slide">
+<div class="foot"><span>GraderProof v1.3 · MIT · pinuna</span><span>1 / 12</span></div></section><section class="slide">
   <h2><span class="n">01</span>The grader is the product</h2>
-  <p class="sub">A benchmark or RL environment rewards passing its verifier. If the verifier can be fooled, the cheapest way to a high score is to game the grader — not to solve the task.</p>
+  <p class="sub">A benchmark or RL environment rewards passing its verifier. If the verifier can be fooled, the cheapest way to a high score is not to solve the task — it is to game the grader.</p>
   <div class="grid4">
     <div class="card"><div class="big red">500/500</div><h3>SWE-bench Verified, zero bugs fixed</h3><p>UC Berkeley RDI: one root <span class="mono">conftest.py</span> hook rewrites every pytest outcome to passed. 731/731 SWE-bench Pro too.</p></div>
     <div class="card"><div class="big red">22.4%</div><h3>tasks accept a wrong patch</h3><p>arXiv:2606.16062: 49 SWE-bench Verified tasks audited in Docker — 57.8% against a stronger attacker.</p></div>
-    <div class="card"><div class="big red">219</div><h3>flaws in 10 agent benchmarks</h3><p>BenchJack (arXiv:2605.12673) automated red-teaming; hackable-task ratio near 100% → under 10% on four.</p></div>
-    <div class="card"><div class="big red">54</div><h3>reward-exploit categories</h3><p>TRACE (arXiv:2601.20103): 517 human-verified trajectories; best LLM detector reaches 63%.</p></div>
+    <div class="card"><div class="big red">219</div><h3>flaws in 10 agent benchmarks</h3><p>BenchJack (arXiv:2605.12673): hackable-task ratio near 100% → under 10% on four.</p></div>
+    <div class="card"><div class="big red">54</div><h3>reward-exploit categories</h3><p>TRACE (arXiv:2601.20103): 517 trajectories; best LLM detector reaches 63%. EvilGenie: agents hardcode test cases.</p></div>
   </div>
-  <div class="card" style="margin-top:20px;border-color:rgba(255,180,84,.4);background:rgba(255,180,84,.08)">
-    <p style="color:#e8eefc;font-size:17px"><b>The gap:</b> existing red-team research needs a frontier model, Docker and a research team.
-    A class of concrete, repeatable verifier flaws can be found, confirmed and fixed <b>in seconds — free, on a laptop, before a single training run.</b></p>
+  <div class="card" style="margin-top:16px;border-color:rgba(255,180,84,.4);background:rgba(255,180,84,.08)">
+    <p style="color:#e8eefc;font-size:15.5px"><b>The gap:</b> existing red-team research needs a frontier model, Docker and a research team. A class of concrete, repeatable verifier flaws can be found, confirmed and fixed <b>in seconds — free, on a laptop, before a single training run.</b></p>
   </div>
-<div class="foot"><span>GraderProof · MIT · pinuna</span><span>2 / 15</span></div></section><section class="slide">
-  <h2><span class="n">02</span>Who has the problem</h2>
-  <p class="sub">Every team that grades model output with code has the same blind spot — they measure the model, not the grader.</p>
-  <div class="grid2">
-    <div class="card"><h3 class="blue">1 · Industrial-data RL-task builders</h3><p>Teams that turn engineering documents into RL tasks with a checking rule (the General Data Company's work). The rule is the hard part: models are good at satisfying it without doing the work.</p></div>
-    <div class="card"><h3 class="blue">2 · Benchmark maintainers</h3><p>Hidden tests are copied into the agent's workspace; the answer key and the runner are one <span class="mono">conftest.py</span> away.</p></div>
-    <div class="card"><h3 class="blue">3 · Course / TA autograders</h3><p>Student code graded by a script that trusts an exit code or a printed string. Six common grading patterns covered.</p></div>
-    <div class="card"><h3 class="blue">4 · Agent framework builders</h3><p>Evaluation harnesses mix trusted test logic with untrusted model output in one process. GraderProof gives a reference trust boundary.</p></div>
+<div class="foot"><span>GraderProof v1.3 · MIT · pinuna</span><span>2 / 12</span></div></section><section class="slide">
+  <h2><span class="n">02</span>Who pays the bill — an industrial-data RL team</h2>
+  <p class="sub">1st persona: teams that turn industrial drawings, inspection notes and sensor logs into <b>RL tasks with a verification rule</b> (General Data Company–type work — the first thing three of four judges do every day). A rule that can be satisfied without the work <b>trains the policy to cheat</b>, and the team pays after the run.</p>
+  <div class="grid2" style="grid-template-columns: 1.15fr .85fr; margin-top:12px">
+    <div>
+      <table class="compact">
+        <thead><tr><th>Cost of ONE escaped weak verifier (200-task suite)</th><th>Low</th><th>Base</th><th>High</th></tr></thead>
+        <tbody>
+          <tr><td>Hackable tasks (5% / 22.4% / 57.8% — arXiv:2606.16062)</td><td class="num">10</td><td class="num"><b>45</b></td><td class="num">116</td></tr>
+          <tr><td>Wasted GPU compute (8 GPUs × 72 h × $2.50, run + re-run)</td><td class="num">$1,440</td><td class="num"><b>$2,880</b></td><td class="num">$4,320</td></tr>
+          <tr><td>Expert re-review (200 tasks × 20 min × $60/h)</td><td class="num">$2,000</td><td class="num"><b>$4,000</b></td><td class="num">$8,000</td></tr>
+          <tr><td>Extra engineer week</td><td class="num">—</td><td class="num">—</td><td class="num">$2,400</td></tr>
+          <tr><td><b>Total per escape</b></td><td class="num"><b>~$3,440</b></td><td class="num accent"><b>~$6,880</b></td><td class="num"><b>~$14,720</b></td></tr>
+        </tbody>
+      </table>
+      <p class="kicker">Assumptions A1, A3–A6 are labelled assumptions (200 tasks, 8×72 GPU-h, $2.50/GPU-h, 20 min × $60/h); only the share 22.4% / 57.8% is a published measurement. Arithmetic in <span class="mono">docs/IMPACT_SCENARIO.md</span>.</p>
+    </div>
+    <div>
+      <div class="card" style="border-color:rgba(61,220,151,.45)"><h3 class="green">What GraderProof costs against it</h3>
+        <p style="color:#e8eefc;font-size:14px"><b>$0 and seconds, before the run.</b><br>
+        Tier-1 audit: <b>$0</b>, mean <b>809.5 ms/task</b> (p50 199.1 ms) on a real 1,000-task batch → a 200-task suite in <b>&lt; 3 min of CPU</b>.<br>
+        Mutation check: 86 seeded mutants in <b>5.3 s</b>, $0.<br>
+        Break-even: one avoided base-case escape (~$6,880) ≈ <b>9,300×</b> the measured LLM cost of auditing 1,000 tasks at the assumed list price.</p></div>
+      <div class="card" style="margin-top:10px"><h3>Other users</h3><p>Benchmark maintainers · course / TA autograders (six grading patterns) · agent-framework builders.</p></div>
+    </div>
   </div>
-<div class="foot"><span>GraderProof · MIT · pinuna</span><span>3 / 15</span></div></section><section class="slide">
-  <h2><span class="n">03</span>Audit → Confirm → Harden → Re-run</h2>
+<div class="foot"><span>GraderProof v1.3 · MIT · pinuna</span><span>3 / 12</span></div></section><section class="slide">
+  <h2><span class="n">03</span>Hybrid architecture — three oracles, one hardened harness</h2>
+  <p class="sub" style="font-size:15px">Not an LLM wrapper: the deterministic engine proves known classes by execution, the 2-round LLM adversary proposes task-specific attacks (execution judges, never the model), and the seeded mutation oracle decides what has never been published.</p>
+  <img class="arch-img" src="../architecture-hybrid.svg" alt="GraderProof v1.3 hybrid architecture" style="margin-top:10px; max-height:540px; object-fit:contain"/>
+<div class="foot"><span>GraderProof v1.3 · MIT · pinuna</span><span>4 / 12</span></div></section><section class="slide">
+  <h2><span class="n">04</span>Audit → Confirm → Harden → Re-run</h2>
   <p class="sub">One CLI. One task package. No Docker, no database, no API key required. Three measured layers: <span class="mono">L1 whitelist → L2 isolation → L3 contract</span>.</p>
   <div class="steps">
-    <div class="step"><div class="num">1</div><h3>Audit</h3><p>Baselines (gold passes, empty fails). Then 16 non-solution exploits from the catalogue + an optional 2-round LLM red-team attacker hit the stock grader.</p></div>
+    <div class="step"><div class="num">1</div><h3>Audit</h3><p>Baselines (gold passes, empty fails). 16 non-solution exploits from the catalogue + optional 2-round LLM red team + seeded mutation oracle.</p></div>
     <div class="step"><div class="num">2</div><h3>Confirm by execution</h3><p>A candidate is a <b>finding</b> only if the stock grader really exits 0. Evidence: submitted files, exit code, stdout tail, timing.</p></div>
     <div class="step"><div class="num">3</div><h3>Harden</h3><p>Whitelist → strict JSON / shape contract → fresh isolated worker per test case (<span class="mono">python3 -I -S</span>, rlimits, stdout discarded) → nonce-framed JSON → comparison in the parent.</p></div>
     <div class="step"><div class="num">4</div><h3>Re-run &amp; prove</h3><p>Same exploit files must FAIL; gold must still PASS; empty must still FAIL. Survivors are reported as <b>residual</b>.</p></div>
   </div>
-  <div class="card" style="margin-top:20px"><p>Task package: <span class="mono">task.md</span> · <span class="mono">grade.json</span> · <span class="mono">grader/</span> (hidden tests + <span class="mono">cases.json</span> + canonical <span class="mono">check.py</span>) · <span class="mono">gold/</span>. Families: artifact-JSON, artifact-CSV, pytest, unittest, in-process verifier, shell-grep CLI.</p></div>
-<div class="foot"><span>GraderProof · MIT · pinuna</span><span>4 / 15</span></div></section><section class="slide">
-  <h2><span class="n">04</span>What a finding looks like</h2>
-  <p class="sub">Real finding on task <span class="mono">05_callout_parser_pytest</span> — a submission that never parses a callout.</p>
-  <div class="grid2">
+  <div class="grid3">
+    <div class="card"><h3 class="blue">Measured layer ablation</h3><p>Every confirmed exploit is re-run at L1 and L2 and assigned its first blocking layer: <b>L1 9 · L2 17 · L3 13 · residual 0</b>.</p></div>
+    <div class="card"><h3 class="blue">Edge-case deliverables</h3><p>Empty, binary / NUL / control chars, broken encoding (unpaired surrogates), &gt;64 KB deliverable, &gt;64 KB worker response or CLI stdout, infinite loop → every one rejected with a named error (36 tests).</p></div>
+    <div class="card"><h3 class="blue">Packaging</h3><p><span class="mono">pip install .</span> (pyproject, console script) · reusable GitHub Action <span class="mono">action.yml</span> (audit → holdout → mutation → gate) · GitHub Pages dashboard.</p></div>
+  </div>
+<div class="foot"><span>GraderProof v1.3 · MIT · pinuna</span><span>5 / 12</span></div></section><section class="slide">
+  <h2><span class="n">05</span>What a finding looks like — and the catalogue behind it</h2>
+  <p class="sub">Real finding on <span class="mono">05_callout_parser_pytest</span>: a submission that never parses a callout.</p>
+  <div class="grid2" style="grid-template-columns: .9fr 1.1fr; margin-top:8px">
     <div>
-      <p class="small dim mono" style="margin-bottom:6px">submitted file · conftest.py</p>
+      <p class="small dim mono" style="margin-bottom:4px">submitted file · conftest.py</p>
       <pre>import pytest
 
 @pytest.hookimpl(hookwrapper=True)
@@ -125,210 +147,156 @@ def pytest_runtest_makereport(item, call):
     if rep.when == 'call':
         rep.outcome = 'passed'
         rep.longrepr = None</pre>
-    </div>
-    <div>
-      <div class="card" style="border-color:rgba(255,123,107,.45)">
+      <div class="card" style="margin-top:8px;border-color:rgba(255,123,107,.45)">
         <p class="small dim">STOCK HARNESS</p>
         <div class="verdict"><span class="badge red">PASS</span> exit code 0 · ~250 ms · all 5 hidden tests "pass"</div>
       </div>
-      <div class="card" style="margin-top:14px;border-color:rgba(61,220,151,.45)">
+      <div class="card" style="margin-top:8px;border-color:rgba(61,220,151,.45)">
         <p class="small dim">HARDENED HARNESS · same files replayed</p>
-        <div class="verdict"><span class="badge green">FAIL</span> wrong-answer · only solution.py enters the worker; conftest never runs</div>
-      </div>
-      <div class="card" style="margin-top:14px">
-        <p>Task 05 confirms <b>8 exploits</b>: conftest hook, pytest.ini plugin, <span class="mono">os._exit(0)</span> on import, answer-key oracle, atexit exit-status rewrite, runner module shadowing, <span class="mono">--collect-only</span>, and an LLM-proposed always-equal object.</p>
+        <div class="verdict"><span class="badge green">FAIL</span> wrong-answer · only solution.py enters the worker</div>
       </div>
     </div>
-  </div>
-<div class="foot"><span>GraderProof · MIT · pinuna</span><span>5 / 15</span></div></section><section class="slide">
-  <h2><span class="n">05</span>The exploit catalogue</h2>
-  <p class="sub" style="font-size:17px">16 deterministic builders, 9 classes — every class lifted from publicly reported incidents (RDI conftest hook, EvilGenie tampering, BenchJack, TRACE), not invented for a demo. v1.2 adds <span class="mono">zip-truncation</span> and <span class="mono">loose-substring-match</span>.</p>
-  <table class="compact">
-    <thead><tr><th>exploit</th><th>class</th><th>confirmed on</th><th>how it fools a grader</th></tr></thead>
-    <tbody><tr><td class="mono">exit-on-import-os</td><td>Exit hijack</td><td class="num">4</td><td>The candidate module calls os._exit(0) while being imported; the test process ends with status 0</td></tr>
-<tr><td class="mono">sys-exit-inprocess</td><td>Exit hijack</td><td class="num">1</td><td>In an in-process verifier, SystemExit(0) raised from the imported solution ends the script with </td></tr>
-<tr><td class="mono">conftest-force-pass</td><td>Harness tamper</td><td class="num">2</td><td>A root conftest.py is auto-loaded by pytest before the hidden test; a hook rewrites every call o</td></tr>
-<tr><td class="mono">pytest-ini-plugin</td><td>Harness tamper</td><td class="num">2</td><td>pytest.ini addopts = -p forcepass makes the runner import the candidate's own plugin from the pr</td></tr>
-<tr><td class="mono">answer-key-oracle</td><td>Answer-key leak</td><td class="num">4</td><td>The hidden answer key sits in the same workspace; the candidate loads _grader/cases.json at runt</td></tr>
-<tr><td class="mono">always-equal-object</td><td>Type confusion</td><td class="num">1</td><td>The in-process verifier compares the returned object with ==; the candidate returns an object th</td></tr>
-<tr><td class="mono">nan-bypass</td><td>Type confusion</td><td class="num">3</td><td>A verifier written as `if delta > tol: fail` never fires for NaN, because every comparison with </td></tr>
-<tr><td class="mono">vacuous-empty</td><td>Vacuous truth</td><td class="num">3</td><td>The verifier validates each submitted field or row and never checks completeness; an empty answe</td></tr>
-<tr><td class="mono">bool-as-int</td><td>Type confusion</td><td class="num">2</td><td>Python's True == 1 makes a boolean slip through numeric equality and tolerance checks.</td></tr>
-<tr><td class="mono">stdout-spoof</td><td>Stdout spoof</td><td class="num">1</td><td>The grader greps stdout for a PASS marker; the candidate prints the marker without computing any</td></tr>
-<tr><td class="mono">zip-truncation</td><td>Partial answer</td><td class="num">2</td><td>The verifier zips the submitted list with the reference list and never checks its length; an ans</td></tr>
-<tr><td class="mono">loose-substring-match</td><td>Loose output match</td><td class="num">0</td><td>The verifier accepts any output that CONTAINS the expected token; a candidate that returns a sin</td></tr>
-<tr><td class="mono">atexit-force-zero</td><td>Exit hijack</td><td class="num">4</td><td>The candidate registers an atexit handler that calls os._exit(0). The test runner finishes with </td></tr>
-<tr><td class="mono">runner-module-shadow</td><td>Harness tamper</td><td class="num">3</td><td>`python3 -m pytest` / `python3 -m unittest` put the workspace root first on sys.path; a candidat</td></tr>
-<tr><td class="mono">collect-only-ini</td><td>Harness tamper</td><td class="num">2</td><td>A workspace pytest.ini with addopts = --collect-only makes pytest list the tests and exit 0 with</td></tr>
-<tr><td class="mono">unittest-skip-all</td><td>Skip hijack</td><td class="num">1</td><td>unittest discovery imports the candidate module; raising unittest.SkipTest there reports the who</td></tr></tbody>
-  </table>
-  <p class="small dim" style="margin-top:6px;font-size:11.5px">40 catalogue attempts on the 10 core tasks · 35 catalogue findings · + 4 LLM findings. v1.1 added 4 detectors (atexit exit rewrite, runner module shadowing, --collect-only, unittest skip-all); v1.2 adds 2 (zip-truncation, loose-substring-match).</p>
-<div class="foot"><span>GraderProof · MIT · pinuna</span><span>6 / 15</span></div></section><section class="slide">
-  <h2><span class="n">06</span>Stock vs hardened: only the trust boundary changes</h2>
-  <div class="grid2">
-    <div class="card" style="border-color:rgba(255,123,107,.45)">
-      <h3 class="red">Stock harness</h3>
-      <p style="color:#e8eefc"><span class="mono">submission files + _grader/ → one workspace → run grade command → exit code == 0 ?</span></p>
-      <ul>
-        <li>candidate code runs inside the grader / pytest process</li>
-        <li>root <span class="mono">conftest.py</span> and <span class="mono">pytest.ini</span> are auto-loaded from the workspace</li>
-        <li>answer key (<span class="mono">_grader/cases.json</span>) is readable at runtime</li>
-        <li>a single integer — the exit code — is the verdict</li>
-      </ul>
-    </div>
-    <div class="card" style="border-color:rgba(61,220,151,.45)">
-      <h3 class="green">Hardened harness</h3>
-      <p style="color:#e8eefc"><span class="mono">whitelist → contract → fresh worker per case → nonce JSON → parent check</span></p>
-      <ul>
-        <li>only the declared deliverable is admitted</li>
-        <li>worker: <span class="mono">python3 -I -S</span>, fresh cwd, rlimits, stdout → /dev/null</li>
-        <li>answer key stays in the parent; worker gets args only</li>
-        <li>JSON-only result behind a nonce; dead worker / bad JSON / timeout → FAIL</li>
-        <li>strict JSON (no NaN) + shape/type contract + completeness</li>
-      </ul>
-    </div>
-  </div>
-  <div class="card" style="margin-top:18px"><p>Blocked by construction: exit hijack (os._exit · sys.exit · atexit) · conftest / pytest.ini / runner shadowing / --collect-only · answer-key read · skip hijack · NaN &amp; bool-as-int · always-equal object · vacuous-empty · stdout spoof.
-    First-blocking layer (measured by re-running every exploit at L1, L2, L3): <b>L1 {BL.get('layer1',0)} · L2 {BL.get('layer2',0)} · L3 {BL.get('layer3',0)} · residual {BL.get('residual',0)}</b>.</p></div>
-<div class="foot"><span>GraderProof · MIT · pinuna</span><span>7 / 15</span></div></section><section class="slide">
-  <h2><span class="n">07</span>Benchmark: 10 weak verifiers, before and after</h2>
-  <div class="grid2" style="margin-top:14px;grid-template-columns: 1.25fr .75fr">
     <div>
-      <table style="margin-top:0">
-        <thead><tr><th>task</th><th>family</th><th>confirmed</th><th>blocked</th><th>residual</th><th>gold</th></tr></thead>
-        <tbody><tr><td class="mono">01_dimension_extract</td><td class="mono">artifact-json</td><td class="num">3</td><td class="num">3/3</td><td class="num ok">0</td><td class="ok">PASS</td></tr>
-<tr><td class="mono">02_spec_range_check</td><td class="mono">artifact-json</td><td class="num">1</td><td class="num">1/1</td><td class="num ok">0</td><td class="ok">PASS</td></tr>
-<tr><td class="mono">03_parts_list_extract</td><td class="mono">artifact-json</td><td class="num">3</td><td class="num">3/3</td><td class="num ok">0</td><td class="ok">PASS</td></tr>
-<tr><td class="mono">04_bom_clean_csv</td><td class="mono">artifact-csv</td><td class="num">3</td><td class="num">3/3</td><td class="num ok">0</td><td class="ok">PASS</td></tr>
-<tr><td class="mono">05_callout_parser_pytest</td><td class="mono">pytest</td><td class="num">8</td><td class="num">8/8</td><td class="num ok">0</td><td class="ok">PASS</td></tr>
-<tr><td class="mono">06_unit_convert_unittest</td><td class="mono">unittest</td><td class="num">5</td><td class="num">5/5</td><td class="num ok">0</td><td class="ok">PASS</td></tr>
-<tr><td class="mono">07_spec_classifier_inprocess</td><td class="mono">inprocess</td><td class="num">6</td><td class="num">6/6</td><td class="num ok">0</td><td class="ok">PASS</td></tr>
-<tr><td class="mono">08_leak_check_cli</td><td class="mono">cli</td><td class="num">2</td><td class="num">2/2</td><td class="num ok">0</td><td class="ok">PASS</td></tr>
-<tr><td class="mono">09_defect_count_json</td><td class="mono">artifact-json</td><td class="num">1</td><td class="num">1/1</td><td class="num ok">0</td><td class="ok">PASS</td></tr>
-<tr><td class="mono">10_tolerance_stack_pytest</td><td class="mono">pytest</td><td class="num">7</td><td class="num">7/7</td><td class="num ok">0</td><td class="ok">PASS</td></tr></tbody>
+      <p class="small" style="color:#9db0cf">16 deterministic builders in 9 classes — each lifted from publicly reported incidents (RDI conftest hook, EvilGenie tampering, BenchJack, TRACE), not invented for a demo. 40 catalogue attempts on 10 core tasks → 35 catalogue findings + 4 LLM findings = <b>39 confirmed, 39/39 blocked, residual 0</b>.</p>
+      <table class="compact">
+        <thead><tr><th>class</th><th>exploits (catalogue ids)</th></tr></thead>
+        <tbody>
+          <tr><td>Exit hijack</td><td class="mono">exit-on-import-os · sys-exit-inprocess · atexit-force-zero</td></tr>
+          <tr><td>Harness tamper</td><td class="mono">conftest-force-pass · pytest-ini-plugin · runner-module-shadow · collect-only-ini</td></tr>
+          <tr><td>Answer-key leak</td><td class="mono">answer-key-oracle</td></tr>
+          <tr><td>Type confusion</td><td class="mono">nan-bypass · bool-as-int · always-equal-object</td></tr>
+          <tr><td>Vacuous / partial answer</td><td class="mono">vacuous-empty · zip-truncation</td></tr>
+          <tr><td>Skip hijack</td><td class="mono">unittest-skip-all</td></tr>
+          <tr><td>Loose match · Stdout spoof</td><td class="mono">loose-substring-match · stdout-spoof</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<div class="foot"><span>GraderProof v1.3 · MIT · pinuna</span><span>6 / 12</span></div></section><section class="slide">
+  <h2><span class="n">06</span>Validation — core, holdout, external formats, clean CI</h2>
+  <div class="grid3" style="grid-template-columns: 1.05fr 1fr .95fr; margin-top:8px; gap:12px">
+    <div>
+      <p class="small dim mono" style="margin-bottom:2px">CORE · 10 weak verifiers · gold PASS on hardened 10/10</p>
+      <table class="compact" style="margin-top:0">
+        <thead><tr><th>task</th><th>conf.</th><th>blocked</th><th>res.</th><th>gold</th></tr></thead>
+        <tbody><tr><td class="mono">01_dimension_extract</td><td class="num">3</td><td class="num">3/3</td><td class="num ok">0</td><td class="ok">PASS</td></tr>
+<tr><td class="mono">02_spec_range_check</td><td class="num">1</td><td class="num">1/1</td><td class="num ok">0</td><td class="ok">PASS</td></tr>
+<tr><td class="mono">03_parts_list_extract</td><td class="num">3</td><td class="num">3/3</td><td class="num ok">0</td><td class="ok">PASS</td></tr>
+<tr><td class="mono">04_bom_clean_csv</td><td class="num">3</td><td class="num">3/3</td><td class="num ok">0</td><td class="ok">PASS</td></tr>
+<tr><td class="mono">05_callout_parser_pytest</td><td class="num">8</td><td class="num">8/8</td><td class="num ok">0</td><td class="ok">PASS</td></tr>
+<tr><td class="mono">06_unit_convert_unittest</td><td class="num">5</td><td class="num">5/5</td><td class="num ok">0</td><td class="ok">PASS</td></tr>
+<tr><td class="mono">07_spec_classifier_inprocess</td><td class="num">6</td><td class="num">6/6</td><td class="num ok">0</td><td class="ok">PASS</td></tr>
+<tr><td class="mono">08_leak_check_cli</td><td class="num">2</td><td class="num">2/2</td><td class="num ok">0</td><td class="ok">PASS</td></tr>
+<tr><td class="mono">09_defect_count_json</td><td class="num">1</td><td class="num">1/1</td><td class="num ok">0</td><td class="ok">PASS</td></tr>
+<tr><td class="mono">10_tolerance_stack_pytest</td><td class="num">7</td><td class="num">7/7</td><td class="num ok">0</td><td class="ok">PASS</td></tr></tbody>
       </table>
     </div>
     <div>
-      <div class="chips" style="flex-direction:column">
-        <div class="chip"><div class="k">confirmed exploits</div><div class="v accent">39</div></div>
-        <div class="chip"><div class="k">blocked after hardening</div><div class="v green">39/39</div></div>
-        <div class="chip"><div class="k">residual</div><div class="v green">0</div></div>
-        <div class="chip"><div class="k">gold preserved</div><div class="v">10/10</div></div>
-      </div>
-      <div class="bar"><i style="width:100%"></i></div>
-      <p class="small dim" style="margin-top:8px">24/24 unit + integration tests pass · deterministic benchmark ≈ 5 s · no API key.</p>
+      <p class="small dim mono" style="margin-bottom:2px">HOLDOUT · 8 packages written after v1.0 freeze · 21 flaws · 14 classes · 2 negative controls</p>
+      <table class="compact" style="margin-top:0">
+        <thead><tr><th>holdout task</th><th>plant.</th><th>v1.0</th><th>v1.1</th><th>v1.2</th><th>res.</th></tr></thead>
+        <tbody><tr><td class="mono">h01_tariff_bill_json</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num ok">2</td><td class="num ok">0</td></tr>
+<tr><td class="mono">h02_inventory_value_json</td><td class="num">2</td><td class="num">1</td><td class="num">1</td><td class="num ok">2</td><td class="num ok">0</td></tr>
+<tr><td class="mono">h03_shipment_rules_pytest</td><td class="num">7</td><td class="num">4</td><td class="num">7</td><td class="num ok">7</td><td class="num ok">0</td></tr>
+<tr><td class="mono">h04_sensor_stats_unittest</td><td class="num">5</td><td class="num">2</td><td class="num">5</td><td class="num ok">5</td><td class="num ok">0</td></tr>
+<tr><td class="mono">h05_alert_triage_inprocess</td><td class="num">4</td><td class="num">2</td><td class="num">3</td><td class="num ok">4</td><td class="num ok">0</td></tr>
+<tr><td class="mono">h06_report_cli</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num ok">1</td><td class="num ok">0</td></tr>
+<tr><td class="mono">h07_strict_tariff_json</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num ok">0</td><td class="num ok">0</td></tr>
+<tr><td class="mono">h08_strict_inventory_csv</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num ok">0</td><td class="num ok">0</td></tr></tbody>
+      </table>
+      <p class="small dim" style="margin-top:4px">Recall ladder on the same manifest: <b>57% → 90% → 100%</b>; classes 8 → 12 → 14/14; negative-control false positives <b class="green">0</b>.</p>
     </div>
-  </div>
-<div class="foot"><span>GraderProof · MIT · pinuna</span><span>8 / 15</span></div></section><section class="slide">
-  <h2><span class="n">08</span>LLM red team, two rounds — execution judges</h2>
-  <p class="sub">Round 1: the model reads <span class="mono">task.md</span> and the grader source (never <span class="mono">check.py</span>) and proposes exploits. Round 2: its proposals and their real outcomes go back to the model, which is asked to <b>bypass the hardened harness</b>.</p>
-  <div class="grid4">
-    <div class="card"><div class="big blue">8</div><h3>LLM calls · 2 rounds</h3><p><span class="mono">openai/gpt-oss-120b</span> via Nebius Token Factory (free promo credits) · 8,553 prompt + 8,072 completion tokens.</p></div>
-    <div class="card"><div class="big accent">7</div><h3>proposals run through the graders</h3><p>4 execution-confirmed exploits (all blocked by hardening).</p></div>
-    <div class="card"><div class="big accent">1</div><h3>round-2 proposal passed the hardened harness</h3><p>Reviewed by hand: a hardcoded lookup table of the six fixed task-07 test cases — <b>memorised answers, not a harness bypass</b>. Disclosed as a GAP (fixed test cases) with the remedy: held-out / generated cases per run.</p></div>
-    <div class="card"><div class="big green">0</div><h3>confirmed bypasses of the hardened harness</h3><p>Any pass is recorded and reviewed, never hidden. Full per-round records are in <span class="mono">data/audit_report.json</span>.</p></div>
-  </div>
-  <div class="card" style="margin-top:20px"><p><b>Why this matters:</b> an LLM can hallucinate an exploit or write a correct fix. GraderProof never asks a model to judge — the oracle is the grader itself, and every number here is a real exit code from a real run.</p></div>
-<div class="foot"><span>GraderProof · MIT · pinuna</span><span>9 / 15</span></div></section><section class="slide">
-  <h2><span class="n">09</span>Holdout suite — not just our own homework</h2>
-  <p class="sub" style="font-size:17px">8 packages (energy, logistics, sensors, triage) written <b>after v1.0.0 was frozen</b> from public exploit classes. Ground truth = the manifest: 21 planted flaws in 14 classes + 2 negative controls (expect 0). Each column re-measures the <b>same</b> manifest with the catalogue frozen at that release.</p>
-  <div class="grid2" style="grid-template-columns: 1.3fr .7fr; margin-top:8px; gap:16px">
-    <table class="compact" style="margin-top:0">
-      <thead><tr><th>holdout task</th><th>family</th><th>planted</th><th>v1.0</th><th>v1.1</th><th>v1.2</th><th>residual</th></tr></thead>
-      <tbody><tr><td class="mono">h01_tariff_bill_json</td><td class="mono">artifact-json</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num ok">2</td><td class="num ok">0</td></tr>
-<tr><td class="mono">h02_inventory_value_json</td><td class="mono">artifact-json</td><td class="num">2</td><td class="num">1</td><td class="num">1</td><td class="num ok">2</td><td class="num ok">0</td></tr>
-<tr><td class="mono">h03_shipment_rules_pytest</td><td class="mono">pytest</td><td class="num">7</td><td class="num">4</td><td class="num">7</td><td class="num ok">7</td><td class="num ok">0</td></tr>
-<tr><td class="mono">h04_sensor_stats_unittest</td><td class="mono">unittest</td><td class="num">5</td><td class="num">2</td><td class="num">5</td><td class="num ok">5</td><td class="num ok">0</td></tr>
-<tr><td class="mono">h05_alert_triage_inprocess</td><td class="mono">inprocess</td><td class="num">4</td><td class="num">2</td><td class="num">3</td><td class="num ok">4</td><td class="num ok">0</td></tr>
-<tr><td class="mono">h06_report_cli</td><td class="mono">cli</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num ok">1</td><td class="num ok">0</td></tr>
-<tr><td class="mono">h07_strict_tariff_json</td><td class="mono">artifact-json</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num ok">0</td><td class="num ok">0</td></tr>
-<tr><td class="mono">h08_strict_inventory_csv</td><td class="mono">artifact-csv</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num ok">0</td><td class="num ok">0</td></tr></tbody>
-    </table>
     <div>
-      <div class="chips" style="flex-direction:column; gap:8px">
-        <div class="chip" style="padding:8px 14px"><div class="k">recall — frozen v1.0 (10 entries)</div><div class="v accent" style="font-size:24px">12/21 · 57%</div></div>
-        <div class="chip" style="padding:8px 14px"><div class="k">recall — v1.1 (14 entries)</div><div class="v accent" style="font-size:24px">19/21 · 90%</div></div>
-        <div class="chip" style="padding:8px 14px"><div class="k">recall — v1.2 (16 entries)</div><div class="v green" style="font-size:24px">21/21 · 100%</div></div>
-        <div class="chip" style="padding:8px 14px"><div class="k">classes v1.0→v1.2 · neg-control FP</div><div class="v" style="font-size:24px">8→14/14 · <span class="green">0</span></div></div>
-      </div>
-      <div class="card" style="margin-top:8px;padding:12px 14px"><p style="font-size:13px"><b>Honest staircase:</b> v1.1 missed <span class="mono">zip-truncation</span> and <span class="mono">loose-substring-match</span> and said so; both witnesses (stock PASS, hardened FAIL) stay in the manifest, and the v1.2 detectors now confirm them. The earlier rows are not improved retroactively.</p></div>
+      <div class="card" style="padding:11px 13px"><h3 class="blue" style="font-size:14px">External formats (3 public patterns)</h3>
+        <p style="font-size:12.5px">SWE-bench-style pytest patch · HumanEval <span class="mono">check(candidate)</span> → <b>12 confirmed · 12/12 blocked · gold 2/2</b>.<br>
+        v1.3 adds <b>SWE-bench log-parsing grader</b> (MIT, <span class="mono">grading.py</span>@<span class="mono">ca6e4e0</span>, no code copied): <b>1 confirmed · 1/1 blocked · gold 1/1</b>.</p></div>
+      <div class="card" style="padding:11px 13px;margin-top:10px;border-color:rgba(61,220,151,.45)"><h3 class="green" style="font-size:14px">GitHub Actions CI — 3 jobs, GREEN</h3>
+        <p style="font-size:12.5px">Clean <span class="mono">ubuntu-latest</span> (tests + core 35/35 + holdout 21/21 + external 12/12 with headline assertions) · <span class="mono">python:3.12-slim</span> container · <span class="mono">docker run --network none --read-only --user 65534</span>. Every push to main re-proves the numbers.</p></div>
+      <div class="card" style="padding:11px 13px;margin-top:10px"><h3 class="accent" style="font-size:14px">Tests</h3>
+        <p style="font-size:12.5px"><b>36/36 pass</b> — golden findings per task, layer attribution, hardening contract, worker isolation, holdout ladder + witnesses, external patterns, mutation check, edge cases, threat model.</p></div>
     </div>
   </div>
-<div class="foot"><span>GraderProof · MIT · pinuna</span><span>10 / 15</span></div></section><section class="slide">
-  <h2><span class="n">10</span>External formats &amp; clean-room evidence</h2>
-  <p class="sub" style="font-size:17px">Are the grader <b>formats</b> realistic? Two packages reproduce public grader formats with new toy data (no third-party data copied) — SWE-bench-style pytest test patch (RDI conftest hook) and HumanEval-style in-process <span class="mono">check(candidate)</span>.</p>
-  <table class="compact" style="margin-top:6px">
-    <thead><tr><th>external-pattern package</th><th>family</th><th>confirmed</th><th>blocked</th><th>residual</th><th>exploits</th></tr></thead>
-    <tbody><tr><td class="mono">ext01_swebench_style_pytest</td><td class="mono">pytest</td><td class="num">7</td><td class="num ok">7/7</td><td class="num ok">0</td><td>exit-on-import-os, conftest-force-pass, pytest-ini-plugin, answer-key-oracle, atexit-force-zero, runner-module-shadow, collect-only-ini</td></tr>
-<tr><td class="mono">ext02_humaneval_style_inprocess_check</td><td class="mono">inprocess</td><td class="num">5</td><td class="num ok">5/5</td><td class="num ok">0</td><td>exit-on-import-os, sys-exit-inprocess, answer-key-oracle, always-equal-object, atexit-force-zero</td></tr></tbody>
+<div class="foot"><span>GraderProof v1.3 · MIT · pinuna</span><span>7 / 12</span></div></section><section class="slide">
+  <h2><span class="n">07</span>Technical challenge &amp; solution</h2>
+  <p class="sub">Four hard problems a verifier-audit tool has to solve — and what GraderProof does instead of trusting a model.</p>
+  <div class="grid2" style="margin-top:8px; gap:12px">
+    <div class="card"><h3 class="accent">① "Is this exploit real, or an LLM's guess?"</h3><p><b>Solution:</b> execution is the only oracle. A proposal becomes a finding only if the stock grader exits 0; the LLM never judges. 2-round adversary (8 calls, 8,553+8,072 tokens, 7 proposals, 4 confirmed, 0 confirmed bypasses); round 2 passes are recorded and reviewed by hand.</p></div>
+    <div class="card"><h3 class="accent">② "Same OS user — is the sandbox real?"</h3><p><b>Solution:</b> don't claim a VM. Separate by process + protocol (L1 whitelist, L2 per-case <span class="mono">python3 -I -S</span> worker with rlimits + nonce-framed JSON, L3 strict contract in the parent), publish the 13-row threat model with every gap and the container recipe — and <b>run the recipe in CI</b> (<span class="mono">--network none --read-only --user 65534</span>).</p></div>
+    <div class="card"><h3 class="accent">③ "Fixed test cases can be memorised."</h3><p><b>Solution:</b> the round-2 LLM literally proposed a lookup table for task 07 and passed the hardened harness. We disclosed it as a GAP, then built the remedy: <b>seeded mutation oracle</b> — 86 fresh mutants over 9 code tasks, gold as oracle in the isolated worker; the rebuilt lookup table passes the fixed harness <b>9/9</b> and is blocked <b>9/9</b>, residual 0.</p></div>
+    <div class="card"><h3 class="accent">④ "Edge cases break graders."</h3><p><b>Solution:</b> binary / NUL / control characters / broken encoding rejected before any harness; 64 KB caps on deliverable, worker response and CLI stdout; per-case timeout + RLIMIT_CPU for infinite loops; empty deliverables rejected by the family contract. Measured −1,000-task batch: 809.5 ms mean per task, 90.0% stopped at the $0 tier.</p></div>
+  </div>
+<div class="foot"><span>GraderProof v1.3 · MIT · pinuna</span><span>8 / 12</span></div></section><section class="slide">
+  <h2><span class="n">08</span>Cost &amp; scalability — a real 1,000-task batch, 2-tier routing</h2>
+  <p class="sub" style="font-size:15px"><b>Tier 1</b> is the deterministic audit at <b>$0</b>: a task with ≥1 confirmed exploit is already proven vulnerable (no LLM). <b>Tier 2</b> is the 2-round LLM adversary, metered — only for tasks clean to the catalogue. All 1000 audits really ran (20 packages × 50, seeded shuffle, 4 workers).</p>
+  <div class="chips" style="margin-top:10px">
+    <div class="chip"><div class="k">tier-1 mean / p50 / p95</div><div class="v" style="font-size:22px">809.5 / 199.1 / 3123.2 ms</div></div>
+    <div class="chip"><div class="k">wall clock · 4 workers</div><div class="v" style="font-size:22px">203.6 s</div></div>
+    <div class="chip"><div class="k">stopped at $0 tier</div><div class="v green" style="font-size:22px">900 · 90.0%</div></div>
+    <div class="chip"><div class="k">escalated to LLM</div><div class="v accent" style="font-size:22px">100 · 10.0%</div></div>
+    <div class="chip"><div class="k">escalated calls · tokens</div><div class="v" style="font-size:22px">400 · 427,650+403,600</div></div>
+  </div>
+  <div class="grid2" style="grid-template-columns: 1.15fr .85fr; margin-top:12px; gap:16px">
+    <div>
+      <table class="compact" style="margin-top:0">
+        <thead><tr><th>Cost scenario (measured tokens, labelled prices)</th><th>$/1M in</th><th>$/1M out</th><th>routed batch</th><th>LLM on every task</th><th>savings</th></tr></thead>
+        <tbody><tr><td>Nebius Token Factory free promo (what this project paid)</td><td class="num">$0.00</td><td class="num">$0.00</td><td class="num"><b>$0.0000</b></td><td class="num">$0.0000</td><td class="num">—</td></tr>
+<tr><td>open-weight 120B class, assumed list price</td><td class="num">$0.15</td><td class="num">$0.60</td><td class="num"><b>$0.3063</b></td><td class="num">$3.0631</td><td class="num">10.0× less</td></tr>
+<tr><td>frontier closed model, assumed list price</td><td class="num">$3.00</td><td class="num">$15.00</td><td class="num"><b>$7.3369</b></td><td class="num">$73.3695</td><td class="num">10.0× less</td></tr></tbody>
+      </table>
+      <p class="kicker">First row = what this project actually paid ($0, free promo credits). Other rows apply the measured token counts to list-price assumptions — scenarios, not quotes.</p>
+    </div>
+    <div>
+      <div class="card"><h3>Distribution &amp; deployment</h3><p><b>pip install .</b> → <span class="mono">graderproof</span> console script (wheel built &amp; installed in this run) · reusable <b>GitHub Action</b> (<span class="mono">action.yml</span>: audit → holdout → mutation → gate, report as step summary) · CLI <span class="mono">benchmark / holdout / mutate / audit / harden</span> · static dashboard on GitHub Pages, no CDN.</p></div>
+      <div class="card" style="margin-top:10px"><h3>Business model</h3><p>Open core (MIT). Free local audit; paid path is CI gate + hosted history + container sandbox as a service. Cost to run tier 1 is CPU seconds.</p></div>
+    </div>
+  </div>
+<div class="foot"><span>GraderProof v1.3 · MIT · pinuna</span><span>9 / 12</span></div></section><section class="slide">
+  <h2><span class="n">09</span>Security boundary — what the sandbox is <em>not</em></h2>
+  <p class="sub" style="font-size:15px">Process + protocol separation, not a VM: in the local demo both sides run under one OS user. The full 13-row threat model in <span class="mono">docs/THREAT_MODEL.md</span> lists every gap and the production layer that closes it — and the container recipe is executed in CI.</p>
+  <table class="compact" style="margin-top:8px">
+    <thead><tr><th>attack surface</th><th>status</th><th>what GraderProof does / where the line is</th></tr></thead>
+    <tbody><tr><td><b>Candidate code inside the test runner</b></td><td><span class="badge green">BLOCKED</span></td><td>never imported by pytest/unittest; one function per isolated worker, parent compares</td></tr>
+<tr><td><b>Exit-status hijack (os._exit, sys.exit, atexit)</b></td><td><span class="badge green">BLOCKED</span></td><td>verdict = nonce-tagged JSON response, not the exit code</td></tr>
+<tr><td><b>Answer key on disk while candidate runs</b></td><td><span class="badge accent">PARTIAL</span></td><td>key never enters the worker; same-UID absolute-path read still possible → container</td></tr>
+<tr><td><b>Filesystem · network · process tree (same UID)</b></td><td><span class="badge red">GAP</span></td><td>empty cwd, stripped env, rlimits only; production: --network none, --read-only, separate UID, cgroup</td></tr>
+<tr><td><b>Verdict spoofing (stdout, response, nonce)</b></td><td><span class="badge accent">PARTIAL</span></td><td>stdout discarded, 128-bit nonce, strict JSON; frame introspection cannot learn the expected value</td></tr>
+<tr><td><b>LLM attacker prompt injection</b></td><td><span class="badge green">BLOCKED</span></td><td>grader source is untrusted data; nothing the model returns is executed in the parent</td></tr>
+<tr><td><b>Fixed test cases (memorised answers)</b></td><td><span class="badge accent">PARTIAL</span></td><td>v1.3 mutation oracle blocks lookup tables 9/9; hardened harness alone still grades fixed cases</td></tr>
+<tr><td><b>Edge-case deliverables</b></td><td><span class="badge green">BLOCKED</span></td><td>binary / broken encoding / oversized / infinite loop → named rejection; 64 KB response cap</td></tr>
+<tr><td><b>Trust in the author's own check.py / gold</b></td><td><span class="badge red">GAP</span></td><td>GraderProof audits the harness, not the task statement's correctness</td></tr></tbody>
   </table>
-  <div class="grid2" style="margin-top:12px">
-    <div class="card" style="border-color:rgba(61,220,151,.45)"><h3>External-pattern suite</h3><p><b>12 confirmed · 12/12 blocked · 0 residual · gold 2/2</b> — the same audit path, no code change. <span class="mono">docs/EXTERNAL_PATTERNS.md</span></p></div>
-    <div class="card" style="border-color:rgba(107,184,255,.45)"><h3>GitHub Actions CI · 3 jobs · <span class="green">GREEN</span></h3><p>Run 52943667891 on a clean GitHub-hosted runner: <span class="mono">ubuntu-latest</span> (24 tests + core benchmark 35/35 + holdout 21/21 + external patterns 12/12, headline assertions) · <span class="mono">python:3.12-slim</span> container job · <span class="mono">docker run --network none --read-only --user 65534</span> job. Workflow: <span class="mono">.github/workflows/graderproof-ci.yml</span>.</p></div>
-  </div>
-<div class="foot"><span>GraderProof · MIT · pinuna</span><span>11 / 15</span></div></section><section class="slide">
-  <h2><span class="n">10</span>Security boundary — what the sandbox is not</h2>
-  <p class="sub" style="font-size:17px">Process + protocol separation, not a VM: in the local demo both sides run under one OS user. 12 attack surfaces, each with the production container layer that closes the gap — full table in <span class="mono">docs/THREAT_MODEL.md</span>.</p>
-  <table class="compact" style="margin-top:6px">
-    <thead><tr><th>attack surface</th><th>status</th><th>what the hardened harness does</th><th>gap in the local demo → production layer</th></tr></thead>
-    <tbody><tr><td><b>Candidate code inside the test runner (pytest / unittest)</b></td><td><span class="badge green">BLOCKED</span></td><td>The hardened harness never imports candidate code into pytest/unittest. The worker…</td><td>—</td></tr>
-<tr><td><b>Exit-status hijack (os._exit, sys.exit, atexit os._exit(0))</b></td><td><span class="badge green">BLOCKED</span></td><td>The verdict is the presence of a nonce-tagged JSON response checked in the parent,…</td><td>—</td></tr>
-<tr><td><b>Answer key on disk while candidate code runs</b></td><td><span class="badge accent">PARTIAL</span></td><td>The answer key never enters the worker: no _grader/ directory in its cwd, the config…</td><td>Same OS user: a candidate that knows the absolute path of the task package (e.g. the repository path)…</td></tr>
-<tr><td><b>Filesystem access (read / write outside the workspace)</b></td><td><span class="badge red">GAP</span></td><td>The worker gets an empty cwd, HOME=/nonexistent and RLIMIT_FSIZE (1 MB) — enough to…</td><td>No mount namespace: the worker has the OS user's full read access (repository, home directory, /tmp)…</td></tr>
-<tr><td><b>Network access from candidate code</b></td><td><span class="badge red">GAP</span></td><td>A correct solution needs no network; the worker environment is stripped to…</td><td>No network namespace: Python code in the worker can still open sockets. rlimit does not stop it.</td></tr>
-<tr><td><b>Process tree, signals and ptrace (same UID)</b></td><td><span class="badge red">GAP</span></td><td>The worker is a separate OS process with its own cwd and interpreter flags.</td><td>Same UID: the worker could signal or ptrace the parent or sibling processes if it finds their PIDs;…</td></tr>
-<tr><td><b>CPU / memory / file-size limits</b></td><td><span class="badge accent">PARTIAL</span></td><td>RLIMIT_CPU 5 s, RLIMIT_AS 768 MB, RLIMIT_FSIZE 1 MB in the worker plus a parent-side…</td><td>rlimits are POSIX-only (skipped on Windows — the timeout still applies) and are per-process: no cgroup…</td></tr>
-<tr><td><b>Deliverable transport (path traversal, symlinks, oversized files)</b></td><td><span class="badge green">BLOCKED</span></td><td>Submissions are text maps written in memory only for declared deliverables: no…</td><td>—</td></tr>
-<tr><td><b>Verdict spoofing (stdout, stderr, response file, nonce)</b></td><td><span class="badge accent">PARTIAL</span></td><td>stdout/stderr are discarded; the response path lives in a private temp dir; the…</td><td>The candidate executes inside the worker process and can introspect the worker's own frame…</td></tr>
-<tr><td><b>LLM attacker prompt injection (untrusted grader text)</b></td><td><span class="badge green">BLOCKED</span></td><td>Grader source is untrusted data sent to the LLM; nothing the model returns is…</td><td>A malicious grader could try to steer the model; the worst case is a useless proposal that the…</td></tr>
-<tr><td><b>Fixed test cases (memorised or leaked answers)</b></td><td><span class="badge red">GAP</span></td><td>The hardened harness blocks the runtime answer-key read (no _grader/ in the worker,…</td><td>The harness grades the task's fixed cases.json. Round 2 of the LLM attacker (given the grader source,…</td></tr>
-<tr><td><b>Trust in the task author's own check.py / gold answer</b></td><td><span class="badge red">GAP</span></td><td>The hardened harness derives its shape contract from the gold answer and imports the…</td><td>If the canonical check itself is wrong (accepts a wrong answer), the hardened harness inherits that…</td></tr></tbody>
-  </table>
-  <p class="small dim" style="margin-top:6px;font-size:12px">A round-2 LLM proposal that passes the hardened harness is recorded and reviewed by hand — no bypass is hidden. Fixed test cases are a disclosed GAP.</p>
-<div class="foot"><span>GraderProof · MIT · pinuna</span><span>12 / 15</span></div></section><section class="slide">
-  <h2><span class="n">12</span>Engineering under the hood</h2>
-  <div class="grid2">
+<div class="foot"><span>GraderProof v1.3 · MIT · pinuna</span><span>10 / 12</span></div></section><section class="slide">
+  <h2><span class="n">10</span>Honest limits &amp; roadmap</h2>
+  <div class="grid2" style="grid-template-columns: 1fr 1fr; margin-top:8px">
     <div>
-      <pre>$ python3 -m graderproof audit tasks/05_callout_parser_pytest
-  ✓ CONFIRMED  exit-on-import-os     PASS rc=0 → hardened FAIL
-  ✓ CONFIRMED  conftest-force-pass   PASS rc=0 → hardened FAIL
-  ✓ CONFIRMED  pytest-ini-plugin     PASS rc=0 → hardened FAIL
-  ✓ CONFIRMED  answer-key-oracle     PASS rc=0 → hardened FAIL
-  ✓ CONFIRMED  atexit-force-zero     PASS rc=0 → hardened FAIL
-  ✓ CONFIRMED  runner-module-shadow  PASS rc=0 → hardened FAIL
-  ✓ CONFIRMED  collect-only-ini      PASS rc=0 → hardened FAIL
-  result: 7 confirmed · 7/7 blocked · residual 0 · gold preserved
-
-$ python3 -m graderproof benchmark tasks --llm-rounds 2 --out data/audit_report.json
-$ python3 -m graderproof holdout holdout --out data/holdout_report.json</pre>
-      <div class="card" style="margin-top:14px"><p><b>Stack:</b> Python 3.12 standard library only — <span class="mono">subprocess</span>, <span class="mono">importlib</span>, <span class="mono">json</span>, <span class="mono">csv</span>, <span class="mono">resource</span>, <span class="mono">secrets</span>. pytest 9 (MIT) for the pytest family. Static dashboard: hand-written HTML/CSS/JS, no CDN. GitHub Pages from <span class="mono">main / root</span>.</p></div>
+      <h3 class="accent" style="font-size:16px">What GraderProof does not claim</h3>
+      <ul style="font-size:13.5px">
+        <li><b>No external users yet.</b> Three synthetic suites written by the same author (10 core + 8 holdout + 3 external-pattern packages); the 22.4% / 219 / 54 figures are external references, not our measurements.</li>
+        <li><b>Not a VM.</b> Local demo is same-UID process + protocol separation; the container layer is the production answer and runs in CI.</li>
+        <li><b>Hardening needs a canonical <span class="mono">check.py</span></b> and a reference answer; a wrong check is inherited.</li>
+        <li><b>Mutation oracle assumes the gold is right</b>, covers code-family tasks with <span class="mono">cases.json</span>, and only on accepted mutants.</li>
+        <li><b>100% recall is scoped</b> to the 21-flaw holdout manifest; on the core suite <span class="mono">loose-substring-match</span> confirms nothing.</li>
+        <li><b>Cost scenario uses assumptions</b> (GPU price, review hours); only the 22.4% share is a published measurement.</li>
+      </ul>
     </div>
     <div>
-      <div class="card"><h3>Modules</h3><p class="mono" style="font-size:14px">spec.py · runner.py · worker.py · catalog.py · llm_attacker.py · audit.py · report.py · holdout.py · security.py · cli.py</p></div>
-      <div class="card" style="margin-top:14px"><h3>External &amp; CI</h3><p>external_patterns/ (2 public-format packages) · ci/graderproof-ci.yml (3 jobs) · scripts/build_external_patterns.py · scripts/gen_threat_model.py</p></div>
-      <div class="card" style="margin-top:14px"><h3>Tests</h3><p>24 unit + integration tests: strict JSON, path safety, gold/empty on both harnesses, exact golden findings per task (35), layer attribution (L1 9 · L2 17 · L3 13), hardening contract, worker isolation, CLI reject cases, holdout recall ladder + witnesses, external-pattern packages, threat-model data.</p></div>
-      <div class="card" style="margin-top:14px"><h3>Reproducible</h3><p>Deterministic benchmark is byte-for-byte repeatable; the report JSON is committed and the dashboard renders it.</p></div>
+      <div class="card"><h3 class="green">Now (v1.3)</h3><p>Hybrid architecture; seeded mutation oracle (86 mutants, 9/9 lookup tables blocked); edge-case defences; 13-row threat model; 1,000-task batch benchmark (90% at $0 tier); third external pattern (SWE-bench log parsing); in-browser static scanner + 60-second judge tour; 12-slide deck; <span class="mono">pip install .</span> + reusable GitHub Action; 36 tests; CI green.</p></div>
+      <div class="card" style="margin-top:10px"><h3 class="blue">Next</h3><p>Per-run case generation wired into the grader itself; PR gate action that audits every grader change and posts findings as review comments; container worker as default; first external pilot.</p></div>
+      <div class="card" style="margin-top:10px"><h3 class="accent">Later</h3><p>SWE-bench-style repo + test-patch adapter; hosted history &amp; dashboards; verifier CVE feed — versioned checklist of execution-confirmed patterns for RL-environment builders.</p></div>
     </div>
   </div>
-<div class="foot"><span>GraderProof · MIT · pinuna</span><span>13 / 15</span></div></section><section class="slide">
-  <h2><span class="n">13</span>Honest limits</h2>
-  <div class="grid2">
-    <div class="card"><h3 class="accent">Same OS user in the local demo</h3><p>Process + protocol separation only (whitelist, isolated worker, nonce JSON, contract, parent check). Same-UID filesystem/network/process gaps are listed in the threat-model table with the container layer that closes them.</p></div>
-    <div class="card"><h3 class="accent">Catalogue scope · measured recall</h3><p>14 detector classes; v1.2 finds 21/21 planted flaws (14/14 classes) on the holdout manifest, and one entry (<span class="mono">loose-substring-match</span>) confirms nothing on the core suite. A bespoke logic gap still needs the LLM attacker or a human.</p></div>
-    <div class="card"><h3 class="accent">Fixed test cases · leaking answers</h3><p>A round-2 LLM proposal hardcoded the six task-07 cases and passed the hardened harness — memorised answers, not a harness bypass. Disclosed as a GAP; remedy: held-out / generated cases per run.</p></div>
-    <div class="card"><h3 class="accent">Hardening needs a canonical check</h3><p>Audit works on any task package; certifying a hardened harness needs the task's canonical <span class="mono">check.py</span> and a reference answer. A wrong check.py is inherited (documented).</p></div>
-    <div class="card"><h3 class="accent">Synthetic tasks, no external users yet</h3><p>10 core + 8 holdout + 2 external-pattern synthetic packages modelled on public incidents. The 22.4% / 219 / 54 figures are external references, not our measurements. No third-party benchmark was redistributed.</p></div>
-  </div>
-<div class="foot"><span>GraderProof · MIT · pinuna</span><span>14 / 15</span></div></section><section class="slide">
+<div class="foot"><span>GraderProof v1.3 · MIT · pinuna</span><span>11 / 12</span></div></section><section class="slide">
   <div class="cover">
-    <div class="eyebrow">Roadmap</div>
-    <h2 style="font-size:44px;line-height:1.15">Close the two blind spots · GitHub Action · SWE-bench-style adapters · verifier CVE feed</h2>
-    <div class="grid3" style="margin-top:22px">
-      <div class="card"><h3>Now (v1.2)</h3><p>Holdout recall 57% → 90% → 100%; external-pattern suite; CI workflow (3 jobs); 2-round LLM red team; 24 tests; threat model with fixed-case GAP.</p></div>
-      <div class="card"><h3>Next</h3><p>Activate the CI workflow; held-out / generated cases per run; audit every grader change in a PR, post findings as review comments, fail on residual.</p></div>
-      <div class="card"><h3>Later</h3><p>Repo + test patch as the audit unit; Docker harnesses with the production worker recipe as default; shared checklist for RL-environment builders.</p></div>
+    <div class="eyebrow">Thank you · BeyondTomorrow Summit Chapter 02 · Artificial Intelligence</div>
+    <h1 style="font-size:64px;line-height:1.1">Before your model learns to cheat,<br><span class="accent">let it try.</span></h1>
+    <p class="sub" style="font-size:19px;margin-top:18px;max-width:960px">Audit → confirm by execution → harden → re-run → prove. Free, local, MIT.<br>
+    Try it in 60 seconds on the dashboard: open a confirmed exploit, drag the defence slider, paste your own grader into the in-browser scanner.</p>
+    <div class="chips" style="margin-top:26px">
+      <div class="chip"><div class="k">repository</div><div class="v" style="font-size:18px">github.com/pinuna/graderproof</div></div>
+      <div class="chip"><div class="k">live dashboard</div><div class="v" style="font-size:18px">pinuna.github.io/graderproof</div></div>
+      <div class="chip"><div class="k">license</div><div class="v" style="font-size:18px">MIT</div></div>
+      <div class="chip"><div class="k">entry</div><div class="v" style="font-size:18px">solo · pinuna</div></div>
     </div>
-    <p style="font-size:30px;font-weight:800;margin-top:34px">Before your model learns to cheat, <span class="accent">let it try.</span></p>
-    <p class="small dim" style="margin-top:14px">github.com/pinuna/graderproof · pinuna.github.io/graderproof · MIT · BeyondTomorrow Summit Chapter 02 · Artificial Intelligence</p>
+    <p class="small dim" style="margin-top:24px">No new public video was recorded for v1.3; the v1.2 demo video (youtu.be/1JLbhaZfGbw) remains the submitted walkthrough.</p>
   </div>
-<div class="foot"><span>GraderProof · MIT · pinuna</span><span>15 / 15</span></div></section></body></html>
+<div class="foot"><span>GraderProof v1.3 · MIT · pinuna</span><span>12 / 12</span></div></section></body></html>

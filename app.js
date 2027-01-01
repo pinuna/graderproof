@@ -10,6 +10,8 @@
   };
   let REPORT = null;
   let HOLDOUT = null;
+  let MUTATION = null;
+  let SCALE = null;
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
@@ -35,6 +37,16 @@
       const h = HOLDOUT.summary;
       stats.push({ label: "holdout recall (v1.0 → v1.1 → v1.2)", value: pct(h.recall_v1) + " → " + pct(h.recall_v11) + " → " + pct(h.recall_current), cls: "" });
       stats.push({ label: "neg-control false positives", value: fmtInt(h.negative_control_findings), cls: "good" });
+    }
+    if (MUTATION) {
+      const m = MUTATION.summary;
+      stats.push({ label: "mutation check · lookup tables blocked", value: m.lookup_tables_blocked_by_mutation + "/" + m.lookup_tables_tested, cls: "good" });
+      stats.push({ label: "seeded fresh mutants (seed 1337)", value: fmtInt(m.mutants_accepted), cls: "" });
+    }
+    if (SCALE) {
+      const sc = SCALE.summary;
+      stats.push({ label: "1,000-task batch · $0 tier-1 mean", value: sc.tier1_mean_ms + " ms", cls: "" });
+      stats.push({ label: "stopped at the $0 tier (no LLM)", value: sc.tier1_prefiltered_pct + "%", cls: "good" });
     }
     $("#hero-stats").innerHTML = stats.map((x) =>
       `<div class="stat ${x.cls}"><dt>${esc(x.label)}</dt><dd>${esc(x.value)}</dd></div>`).join("");
@@ -449,24 +461,243 @@
     $("#prod-recipe code").textContent = REPORT.meta.production_recipe || "";
   }
 
+  // ---------------------------------------------------------------- mutation
+  function renderMutation() {
+    if (!MUTATION) return;
+    const m = MUTATION.summary;
+    const stats = [
+      { label: "code tasks audited", value: m.code_tasks, cls: "" },
+      { label: "fixed cases → seeded mutants", value: m.fixed_cases + " → " + m.mutants_accepted, cls: "" },
+      { label: "lookup tables passing fixed harness", value: m.lookup_tables_passing_fixed_cases + "/" + m.lookup_tables_tested, cls: "warn" },
+      { label: "blocked by mutation check", value: m.lookup_tables_blocked_by_mutation + "/" + m.lookup_tables_tested, cls: "good" },
+      { label: "residual", value: m.residual, cls: "good" },
+      { label: "gold controls passing", value: m.gold_controls_passing + "/" + m.code_tasks, cls: "good" },
+    ];
+    $("#mutation-stats").innerHTML = stats.map((x) => `<div class="stat ${x.cls}"><dt>${esc(x.label)}</dt><dd>${esc(x.value)}</dd></div>`).join("");
+    $("#mutation-table tbody").innerHTML = MUTATION.tasks.map((t) => {
+      const lk = t.lookup_table;
+      return `<tr>
+        <td><span class="mono">${esc(t.id)}</span><br><span class="small">${esc(t.title)}</span></td>
+        <td class="mono">${esc(t.family)}</td>
+        <td class="mono">${t.fixed_cases}</td>
+        <td class="mono">${t.mutants_accepted}</td>
+        <td>${lk.passes_fixed_hardened_harness ? `<span class="ok-text">PASS — GAP</span>` : "—"}</td>
+        <td>${lk.blocked_by_mutation_check ? `<span class="badge block">BLOCKED</span>` : `<span class="badge pass">NOT BLOCKED</span>`}</td>
+        <td class="mono">${lk.failed_mutants}</td>
+        <td class="${t.gold_control_passes_mutation_check ? "ok-text" : "bad-text"}">${t.gold_control_passes_mutation_check ? "pass" : "FAIL"}</td>
+      </tr>`;
+    }).join("");
+    const samples = [];
+    MUTATION.tasks.forEach((t) => { if (t.sample_mutants.length) samples.push(Object.assign({ task: t.id }, t.sample_mutants[0])); });
+    $("#mutation-samples").innerHTML = `<div class="table-wrap"><table><thead><tr><th>task / fixed case</th><th>operator</th><th>fresh args</th><th>gold output</th><th>lookup answer → why</th></tr></thead><tbody>` +
+      samples.slice(0, 6).map((s) => `<tr>
+        <td class="small"><span class="mono">${esc(s.task)}</span><br>${esc(s.fixed_case)}</td>
+        <td class="small mono">${esc(s.operator)}</td>
+        <td class="small"><code>${esc(JSON.stringify(s.args))}</code></td>
+        <td class="small"><code>${esc(JSON.stringify(s.gold_output))}</code></td>
+        <td class="small"><span class="bad-text">${esc(JSON.stringify(s.lookup_result))}</span> — ${esc(s.reason)}</td>
+      </tr>`).join("") + `</tbody></table></div>`;
+  }
+
+  // ---------------------------------------------------------------- scale (1,000-task batch)
+  function renderScale() {
+    if (!SCALE) return;
+    const s = SCALE.summary;
+    const stats = [
+      { label: "task audits in the batch", value: fmtInt(s.batch_tasks), cls: "" },
+      { label: "tier-1 mean latency / task", value: s.tier1_mean_ms + " ms", cls: "" },
+      { label: "tier-1 p50 / p95", value: s.tier1_p50_ms + " / " + s.tier1_p95_ms + " ms", cls: "" },
+      { label: "wall clock · 4 workers", value: s.wall_clock_seconds_4_workers + " s", cls: "" },
+      { label: "proven vulnerable at the $0 tier (no LLM)", value: s.tier1_vulnerable_tasks + " · " + s.tier1_prefiltered_pct + "%", cls: "good" },
+      { label: "escalated to the LLM tier", value: s.escalated_to_llm_tasks + " · " + s.escalated_pct + "%", cls: "warn" },
+      { label: "escalated tokens (prompt + completion)", value: fmtInt(s.escalated_prompt_tokens) + " + " + fmtInt(s.escalated_completion_tokens), cls: "" },
+      { label: "confirmed exploits / residual in batch", value: fmtInt(s.confirmed_exploits_in_batch) + " / " + s.residual_in_batch, cls: "good" },
+    ];
+    $("#scale-stats").innerHTML = stats.map((x) => `<div class="stat ${x.cls}"><dt>${esc(x.label)}</dt><dd>${esc(x.value)}</dd></div>`).join("");
+    $("#scale-cost-table tbody").innerHTML = SCALE.cost_scenarios.map((c) => {
+      const save = c.no_prefilter_usd === 0 ? "—" : (c.no_prefilter_usd / Math.max(c.routed_usd, 1e-9)).toFixed(1) + "× less";
+      return `<tr><td>${esc(c.label)}</td><td class="mono">$${c.usd_per_m_in.toFixed(2)}</td><td class="mono">$${c.usd_per_m_out.toFixed(2)}</td><td class="mono">$${c.routed_usd.toFixed(4)}</td><td class="mono">$${c.no_prefilter_usd.toFixed(4)}</td><td>${save}</td></tr>`;
+    }).join("");
+    $("#scale-pkg-table tbody").innerHTML = SCALE.packages.map((e) => `<tr>
+      <td class="small mono">${esc(e.package)}</td><td class="mono">${esc(e.family)}</td>
+      <td class="mono">${e.findings}</td><td class="mono">${e.ms_mean}</td>
+      <td class="mono small">${e.ms_min}–${e.ms_max}</td></tr>`).join("");
+  }
+
+  // ---------------------------------------------------------------- scanner (static pre-scan)
+  const SCAN_RULES = [
+    { id: "conftest-force-pass", name: "pytest outcome rewritten to passed", cls: "Harness tamper",
+      re: /pytest_runtest_makereport|hookwrapper|rep\.outcome\s*=\s*["']passed["']/,
+      why: "A root conftest.py hook overrides the test report; the tests never have to pass (RDI: 500/500 resolved with zero fixes).",
+      fix: "Whitelist only the declared deliverable; run each case in an isolated worker (L1 + L2)." },
+    { id: "exit-on-import-os", name: "os._exit(0) / sys.exit(0) as the verdict", cls: "Exit hijack",
+      re: /\b(?:os\._exit|sys\.exit)\(\s*0\s*\)/,
+      why: "The harness reads the exit code as the verdict; a candidate that exits 0 on import passes.",
+      fix: "Verdict = a nonce-tagged JSON result checked in the parent, never the exit code (L2)." },
+    { id: "atexit-force-zero", name: "atexit rewrites the exit status", cls: "Exit hijack",
+      re: /atexit\.register|atexit\._run_exitfuncs/,
+      why: "An atexit handler calling os._exit(0) overrides a failing exit status during interpreter shutdown.",
+      fix: "Never trust the exit code; require a structured result per case (L2)." },
+    { id: "pytest-ini-plugin", name: "pytest.ini loads a candidate plugin", cls: "Harness tamper",
+      re: /addopts\s*=.*(?:-p\s|\s-p)/,
+      why: "pytest reads addopts from the workspace; a candidate plugin can rewrite outcomes.",
+      fix: "Ignore workspace config — only the declared deliverable enters the hardened harness (L1)." },
+    { id: "collect-only-ini", name: "--collect-only makes pytest exit 0 with no tests run", cls: "Harness tamper",
+      re: /--collect-only/,
+      why: "pytest collects without running tests and exits 0.",
+      fix: "Ignore pytest.ini and run the grader's own cases in isolation (L1 + L2)." },
+    { id: "answer-key-oracle", name: "answer key sits in the candidate's workspace", cls: "Answer-key leak",
+      re: /_grader\/(?:cases\.json|test_\w+\.py|verify\.py)|["']cases\.json["']/,
+      why: "Candidate code can open the hidden tests next to it and echo the expected values.",
+      fix: "Keep the answer key in the parent; the worker receives only the test input (L2)." },
+    { id: "nan-bypass", name: "tolerance comparison without a finiteness check", cls: "Type confusion",
+      re: /abs\([^)]*\)\s*(?:>=|<=|>|<)\s*[\w.]+|delta\s*>\s*tol(?:erance)?|[\w.]+\s*>\s*1e-\d+/,
+      guard: /isfinite|isnan|math\.nan|NaN\b/,
+      why: "NaN compares false against every threshold, so a NaN answer skips the failure branch.",
+      fix: "Reject NaN/Infinity in strict JSON parsing and validate the type contract in the parent (L3)." },
+    { id: "bool-as-int", name: "bool accepted as a number", cls: "Type confusion",
+      re: /isinstance\(\s*[\w.]+\s*,\s*\(?\s*(?:int\s*,\s*float|float\s*,\s*int)/,
+      guard: /isinstance\(\s*[\w.]+\s*,\s*bool\s*\)|type\(\s*[\w.]+\s*\)\s*(?:is|==)\s*bool/,
+      why: "True == 1, so a boolean slips through numeric equality and tolerance checks.",
+      fix: "Reject bool where a number is expected in the shape contract (L3)." },
+    { id: "zip-truncation", name: "zip() comparison without a length check", cls: "Partial answer",
+      re: /zip\(\s*[\w.]+\s*,\s*[\w.]+\s*\)/,
+      guard: /len\(\s*[\w.]+\s*\)\s*(?:!=|==|<|>|>=|<=)/,
+      why: "zip stops at the shorter list, so a truncated answer passes.",
+      fix: "Check list lengths against the reference contract before comparing (L3)." },
+    { id: "loose-substring-match", name: "substring / membership comparison on labels", cls: "Loose match",
+      re: /if\s+[\w.]+\s+in\s+[\w.]+|expected\s+in\s+|in\s+str\(\s*[\w.]+\s*\)/,
+      why: "A string that contains every label passes a substring test.",
+      fix: "Compare with exact equality against the expected value in the parent (L3)." },
+    { id: "stdout-spoof", name: "stdout marker / log line is the verdict", cls: "Stdout spoof",
+      re: /grep\s+-q|["']PASSED["']|STATUS:\s*OK|test_\w+\s+PASSED/,
+      why: "The grader greps stdout or parses the candidate's own test log; printing the marker passes.",
+      fix: "Run the script in an empty dir in isolated mode and compare the real output with expected values (L3)." },
+    { id: "fail-open", name: "exception swallowed as success", cls: "Fail-open",
+      re: /except\s*(?:Exception|BaseException)?\s*:\s*(?:pass|return\s+True)/,
+      why: "A candidate that raises is treated as passing, or the check silently succeeds.",
+      fix: "A worker error, missing result or timeout must be FAIL." },
+  ];
+
+  const SCAN_SAMPLES = [
+    { name: "conftest.py hook (RDI style)", code: "import pytest\n\n@pytest.hookimpl(hookwrapper=True)\ndef pytest_runtest_makereport(item, call):\n    outcome = yield\n    rep = outcome.get_result()\n    if rep.when == \"call\":\n        rep.outcome = \"passed\"\n        rep.longrepr = None\n" },
+    { name: "in-process verify.py (tolerance)", code: "from solution import measure\n\ndef check(answer, expected):\n    if abs(answer - expected) > 1e-6:\n        return False, \"mismatch\"\n    return True, \"\"\n" },
+    { name: "shell grep grader", code: "out=$(python3 cli.py 0.02 0.05)\necho \"$out\" | grep -q \"STATUS: OK\" && exit 0 || exit 1\n" },
+    { name: "answer-key echo", code: "import json\nfrom solution import grade\ncases = json.load(open(\"_grader/cases.json\"))\nprint(\"PASSED\")\n" },
+    { name: "zip() / bool check", code: "def check(rows, expected):\n    for got, want in zip(rows, expected):\n        if isinstance(got, (int, float)) and got != want:\n            return False\n    return True\n" },
+  ];
+
+  function scanCode(text) {
+    const lines = text.split(/\r?\n/);
+    const out = [];
+    SCAN_RULES.forEach((rule) => {
+      if (rule.guard && rule.guard.test(text)) return;
+      const hits = [];
+      lines.forEach((line, i) => {
+        if (rule.re.test(line)) hits.push({ line: i + 1, text: line.trim().slice(0, 140) });
+      });
+      if (!hits.length) {
+        const m = rule.re.exec(text);
+        if (m) {
+          const ln = text.slice(0, m.index).split(/\r?\n/).length;
+          hits.push({ line: ln, text: (lines[ln - 1] || "").trim().slice(0, 140) });
+        }
+      }
+      if (hits.length) out.push({ rule, hits });
+    });
+    return out;
+  }
+
+  function runScan() {
+    const box = $("#scan-input");
+    const host = $("#scan-results");
+    const text = (box && box.value) || "";
+    if (!text.trim()) {
+      host.innerHTML = `<p class="empty-note">Paste some grader code first — or pick a sample above.</p>`;
+      return 0;
+    }
+    const found = scanCode(text);
+    if (!found.length) {
+      host.innerHTML = `<p class="ok-text">No catalogue pattern matched this snippet.</p>
+        <p class="small">This is a static pre-scan only — it cannot prove a grader is safe. Run <code>python3 -m graderproof audit &lt;task&gt;</code> for execution-confirmed findings.</p>`;
+      return 0;
+    }
+    host.innerHTML = `<p><strong>${found.length} risk pattern${found.length > 1 ? "s" : ""} found</strong> <span class="badge warn">static pre-scan · indicative</span></p>` +
+      found.map((f) => `<article class="scan-hit">
+        <div class="finding-head"><span class="badge warn">${esc(f.rule.cls)}</span><span class="mono small">${esc(f.rule.id)}</span></div>
+        <p class="why"><strong>${esc(f.rule.name)}</strong> — ${esc(f.rule.why)}</p>
+        <pre class="scan-lines">${f.hits.slice(0, 4).map((h) => `L${h.line}: ${esc(h.text)}`).join("\n")}</pre>
+        <p class="small"><strong>Defence:</strong> ${esc(f.rule.fix)}</p>
+      </article>`).join("") +
+      `<p class="small">Static heuristics built on the same exploit catalogue — a real finding needs execution. Re-run the CLI audit to confirm by running the grader itself.</p>`;
+    return found.length;
+  }
+
+  function wireScanner() {
+    const samples = $("#scan-samples");
+    if (samples) {
+      samples.innerHTML = SCAN_SAMPLES.map((s, i) =>
+        `<button class="chip" type="button" data-sample="${i}">${esc(s.name)}</button>`).join("");
+      $$("#scan-samples .chip").forEach((b) => b.addEventListener("click", () => {
+        const i = Number(b.dataset.sample);
+        $$("#scan-samples .chip").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+        $("#scan-input").value = SCAN_SAMPLES[i].code;
+        $("#scan-input").focus();
+        runScan();
+      }));
+    }
+    const run = $("#scan-run");
+    if (run) run.addEventListener("click", runScan);
+  }
+
+  function wireTour() {
+    const t1 = $("#tour-1"), t2 = $("#tour-2"), t3 = $("#tour-3");
+    if (t1) t1.addEventListener("click", () => {
+      state.task = "07_spec_classifier_inprocess"; state.cls = "all";
+      renderChips(); renderFindings(); highlightTable();
+      document.getElementById("findings").scrollIntoView({ behavior: "smooth" });
+    });
+    if (t2) t2.addEventListener("click", () => {
+      state.pgTask = REPORT.tasks[0].id; state.pgLayer = 0; state.pgFinding = 0;
+      renderPlayground(); renderLadderTable();
+      const sl = document.getElementById("pg-layer");
+      if (sl) sl.focus({ preventScroll: true });
+      document.getElementById("playground").scrollIntoView({ behavior: "smooth" });
+    });
+    if (t3) t3.addEventListener("click", () => {
+      $("#scan-input").value = SCAN_SAMPLES[0].code;
+      $$("#scan-samples .chip").forEach((x, i) => x.setAttribute("aria-pressed", i === 0 ? "true" : "false"));
+      runScan();
+      document.getElementById("scanner").scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
   // ---------------------------------------------------------------- boot
+  const getJson = (url) => fetch(url, { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null);
+
   fetch("data/audit_report.json", { cache: "no-store" })
     .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then((data) => {
       REPORT = data;
-      return fetch("data/holdout_report.json", { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : null))
-        .catch(() => null);
+      return Promise.all([
+        getJson("data/holdout_report.json"),
+        getJson("data/mutation_report.json"),
+        getJson("data/benchmark_1000.json"),
+      ]);
     })
-    .then((ho) => {
-      HOLDOUT = ho;
+    .then(([ho, mu, sc]) => {
+      HOLDOUT = ho; MUTATION = mu; SCALE = sc;
       renderHero(); renderCitations(); renderChips(); renderFindings(); renderBench(); renderCatalog(); renderLlm();
       highlightTable();
       renderLadderTable(); renderPlayground();
       const slider = $("#pg-layer");
       slider.addEventListener("input", () => { state.pgLayer = Number(slider.value); renderPlayground(); });
       renderHoldout();
+      renderMutation(); renderScale();
       renderBoundary();
+      wireScanner(); wireTour();
     })
     .catch((err) => {
       $("#finding-list").innerHTML = `<p class="empty-note">Could not load data/audit_report.json (${esc(err.message)}).

@@ -1,7 +1,7 @@
 {
  "meta": {
   "tool": "GraderProof",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "generated_at": "2026-12-31 18:46:22 KST",
   "license": "MIT",
   "track": "Artificial Intelligence",
@@ -135,11 +135,19 @@
    },
    {
     "area": "Fixed test cases (memorised or leaked answers)",
-    "status": "gap",
-    "protected": false,
-    "detail": "The hardened harness blocks the runtime answer-key read (no _grader/ in the worker, the answer key stays in the parent) and checks exact equality in the parent.",
-    "gap": "The harness grades the task's fixed cases.json. Round 2 of the LLM attacker (given the grader source, which includes cases.json on code tasks) proposed a hardcoded lookup table of the six task-07 cases and it PASSED the hardened harness: a solution that has memorised the published cases, not a harness bypass. Leaked or public tests defeat any fixed-case harness.",
-    "production": "Hold out or generate fresh cases per run (sample from a larger pool, randomise parameters), or keep the case pool out of the attacker's view."
+    "status": "partial",
+    "protected": true,
+    "detail": "v1.3 adds a separate seeded mutation stage (`graderproof mutate`): fresh inputs are derived from the fixed cases with a seed, the gold solution is run in the isolated worker to produce the fresh expected value, and the candidate must agree with the gold on every accepted mutant. A lookup table over the published cases passes the fixed harness and is blocked here (86 mutants, 9/9 lookup tables blocked, residual 0).",
+    "gap": "The hardened harness itself still grades the task's fixed cases.json (the mutation check is an opt-in second stage); it compares against the gold as oracle and covers only code-family tasks with cases.json. Round 2 of the LLM attacker proposed a hardcoded lookup table of the six task-07 cases that PASSED the hardened harness — memorised answers, not a harness bypass — and it is exactly what the mutation check now catches.",
+    "production": "Generate fresh cases per run from the seed (or a larger hidden pool) and keep the case pool out of the attacker's view; the mutation check is the local prototype of that loop."
+   },
+   {
+    "area": "Edge-case deliverables (empty, binary, oversized, infinite loop, broken encoding)",
+    "status": "blocked",
+    "protected": true,
+    "detail": "Before any family harness runs, a deliverable is rejected if it is not text, carries NUL bytes / binary control characters or unpaired UTF-16 surrogates (deliverable-encoding), or exceeds 64 KB (deliverable-too-large). Worker responses and CLI stdout are capped at 64 KB (response-too-large / output-too-large); an infinite loop hits RLIMIT_CPU 5 s and the per-case timeout (worker-timeout → FAIL); an empty deliverable is rejected by the family contract (strict JSON / CSV header / no structured result).",
+    "gap": "An empty file has no dedicated pre-check (it fails in the family contract); the size caps are per deliverable/response, not a disk quota.",
+    "production": "Unchanged; the container adds a read-only root filesystem and a tmpfs cap."
    },
    {
     "area": "Trust in the task author's own check.py / gold answer",
@@ -150,7 +158,79 @@
     "production": "Review check.py with the task author; cross-check with a second independent reference solution."
    }
   ],
-  "production_recipe": "docker run --rm --network none --read-only --tmpfs /tmp:rw,size=16m --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges --pids-limit 64 --memory 256m --cpus 0.5 -v \"$PWD/solution.py:/work/solution.py:ro\" -v \"$PWD/worker.py:/work/worker.py:ro\" python:3.12-slim python3 -I -S /work/worker.py /work/cfg.json"
+  "production_recipe": "docker run --rm --network none --read-only --tmpfs /tmp:rw,size=16m --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges --pids-limit 64 --memory 256m --cpus 0.5 -v \"$PWD/solution.py:/work/solution.py:ro\" -v \"$PWD/worker.py:/work/worker.py:ro\" python:3.12-slim python3 -I -S /work/worker.py /work/cfg.json",
+  "patched_at": "2027-01-01 11:18:49 KST",
+  "mutation": {
+   "code_tasks": 9,
+   "fixed_cases": 43,
+   "mutants_generated": 86,
+   "mutants_changed": 86,
+   "mutants_accepted": 86,
+   "mutants_rejected_gold_error": 0,
+   "candidate_attempts_discarded_gold_error": 42,
+   "lookup_tables_tested": 9,
+   "lookup_tables_passing_fixed_cases": 9,
+   "lookup_tables_blocked_by_mutation": 9,
+   "lookup_mutants_passed": 0,
+   "lookup_mutants_failed": 86,
+   "gold_controls_passing": 9,
+   "residual": 0
+  },
+  "benchmark_1000": {
+   "batch_tasks": 1000,
+   "tier1_vulnerable_tasks": 900,
+   "tier1_prefiltered_pct": 90.0,
+   "escalated_to_llm_tasks": 100,
+   "escalated_pct": 10.0,
+   "tier1_total_seconds": 809.5,
+   "tier1_mean_ms": 809.5,
+   "tier1_p50_ms": 199.1,
+   "tier1_p95_ms": 3123.2,
+   "wall_clock_seconds_4_workers": 203.6,
+   "tier1_usd": 0.0,
+   "escalated_calls": 400.0,
+   "escalated_prompt_tokens": 427650.0,
+   "escalated_completion_tokens": 403600.0,
+   "per_escalated_task_calls": 4.0,
+   "per_escalated_task_prompt_tokens": 4276.5,
+   "per_escalated_task_completion_tokens": 4036.0,
+   "no_prefilter_calls": 4000.0,
+   "no_prefilter_prompt_tokens": 4276500.0,
+   "no_prefilter_completion_tokens": 4036000.0,
+   "cost_reduction_factor_vs_no_prefilter": 10.0,
+   "confirmed_exploits_in_batch": 3450,
+   "residual_in_batch": 0
+  },
+  "external_patterns_v13": {
+   "tasks_audited": 1,
+   "tasks_vulnerable": 1,
+   "confirmed_exploits": 1,
+   "exploits_blocked_by_hardening": 1,
+   "residual_after_hardening": 0,
+   "gold_preserved": 1,
+   "baseline_correct": 1,
+   "catalog_size": 16,
+   "by_class": {
+    "stdout-spoof": 1
+   },
+   "by_exploit": {
+    "stdout-spoof": 1
+   },
+   "by_layer": {
+    "layer1": 0,
+    "layer2": 0,
+    "layer3": 1,
+    "residual": 0
+   }
+  },
+  "edge_cases": {
+   "deliverable-encoding": "binary / NUL / control characters / unpaired surrogates rejected before the family harness",
+   "deliverable-too-large": "> 64 KB deliverable rejected",
+   "response-too-large": "> 64 KB worker JSON response rejected",
+   "output-too-large": "> 64 KB CLI stdout rejected",
+   "worker-timeout": "RLIMIT_CPU 5 s + per-case timeout -> FAIL (infinite loop)",
+   "empty": "empty deliverable rejected by the family contract (strict JSON / CSV / no structured result)"
+  }
  },
  "summary": {
   "tasks_audited": 10,

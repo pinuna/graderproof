@@ -12,14 +12,40 @@ same exploits are replayed to prove they fail.
 - 🌐 Live dashboard (interactive playground): **https://pinuna.github.io/graderproof/**
 - 🏁 Devpost submission: **https://devpost.com/software/graderproof-reward-hacking-audit-auto-hardening**
 - 🎬 Demo video (v1.2): **https://youtu.be/1JLbhaZfGbw**
-- 📊 Pitch deck: [`docs/GraderProof_pitch_deck.pdf`](docs/GraderProof_pitch_deck.pdf)
+- 📊 Pitch deck (v1.3, 12 slides): [`docs/GraderProof_pitch_deck.pdf`](docs/GraderProof_pitch_deck.pdf)
+- 🧬 Hybrid architecture diagram (v1.3): [`docs/architecture-hybrid.svg`](docs/architecture-hybrid.svg)
 - 📄 Audit report: [`docs/AUDIT_REPORT.md`](docs/AUDIT_REPORT.md) · [`data/audit_report.json`](data/audit_report.json)
 - 🧪 Holdout validation: [`docs/HOLDOUT_REPORT.md`](docs/HOLDOUT_REPORT.md) · [`data/holdout_report.json`](data/holdout_report.json)
-- 🧩 External-pattern suite: [`docs/EXTERNAL_PATTERNS.md`](docs/EXTERNAL_PATTERNS.md) · [`data/external_patterns_report.json`](data/external_patterns_report.json)
-- 🛡️ Security boundary & threat model: [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md)
+- 🧬 Mutation holdout (v1.3): [`docs/MUTATION_REPORT.md`](docs/MUTATION_REPORT.md) · [`data/mutation_report.json`](data/mutation_report.json)
+- 🧮 1,000-task batch benchmark (v1.3): [`docs/BENCHMARK_1000.md`](docs/BENCHMARK_1000.md) · [`data/benchmark_1000.json`](data/benchmark_1000.json)
+- 💸 Impact scenario — what a weak verifier costs: [`docs/IMPACT_SCENARIO.md`](docs/IMPACT_SCENARIO.md)
+- 🧩 External-pattern suite: [`docs/EXTERNAL_PATTERNS.md`](docs/EXTERNAL_PATTERNS.md) · [`data/external_patterns_report.json`](data/external_patterns_report.json) · [`data/external_patterns_v13_report.json`](data/external_patterns_v13_report.json)
+- 🛡️ Security boundary & threat model (13 rows): [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md)
+- 📦 `pip install .` (pyproject, console script `graderproof`) · reusable GitHub Action [`action.yml`](action.yml)
 - 🔁 CI (GitHub Actions, **green**): [run 52943667891](https://github.com/pinuna/graderproof/actions/runs/52943667891) · [`ci/graderproof-ci.yml`](ci/graderproof-ci.yml) (3 jobs: clean runner · container · read-only no-network docker)
 - ⚖️ MIT License · solo entry (`pinuna`)
 
+---
+
+## 0. v1.3 at a glance — hybrid architecture (deterministic engine + LLM adversary + mutation oracle)
+
+![GraderProof v1.3 hybrid architecture](docs/architecture-hybrid.svg)
+
+Not an LLM wrapper: three independent oracles feed one hardened harness, and **no model's opinion is
+ever the verdict**.
+
+| Layer | What it is | v1.3 evidence (real execution) |
+|---|---|---|
+| ① Deterministic audit engine | 16-entry exploit catalogue (9 classes) + execution oracle + 3-layer ablation, `$0` local CPU | 10 core verifiers → **39 confirmed · 39/39 blocked · residual 0 · gold 10/10** · first block **L1 9 · L2 17 · L3 13** |
+| ② Multi-round LLM adversary | optional OpenAI-compatible attacker, round 2 attacks the hardened harness | 8 calls · 8,553 + 8,072 tokens · 7 proposals · 4 confirmed · **0 confirmed harness bypasses**; the 1 round-2 pass was a memorised lookup table → GAP → closed by ③ |
+| ③ Mutation / fresh-seed oracle (**new in v1.3**) | seeded mutants per fixed case (seed 1337, 2 per case); the gold solution is the oracle in the isolated worker; candidate must agree on every accepted mutant | **86 mutants · 9/9 memorised lookup tables pass the fixed harness → 9/9 blocked by the mutation check · residual 0** ([`docs/MUTATION_REPORT.md`](docs/MUTATION_REPORT.md)) |
+| Edge-case defences (**v1.3**) | binary/NUL/control chars/broken encoding rejected before any harness; 64 KB caps on deliverable, worker response and CLI stdout; infinite-loop timeout; empty deliverable rejected by the family contract | 8 new tests (`deliverable-encoding`, `deliverable-too-large`, `response-too-large`, `output-too-large`, `worker-timeout`) — **36/36 tests pass** |
+| Scale (**v1.3**) | 2-tier routing: `$0` deterministic pre-filter → LLM only for tasks clean to the catalogue | real **1,000-task batch**: mean **809.5 ms/task** (p50 199.1 ms, p95 3,123 ms), **90.0%** resolved at the `$0` tier, 100 tasks escalated (427,650 + 403,600 tokens) → `$0` actual / `$0.31` at an assumed open-weight list price vs `$3.06` with no pre-filter ([`docs/BENCHMARK_1000.md`](docs/BENCHMARK_1000.md)) |
+| Impact (**v1.3**) | 1st persona: industrial-data RL task builder — cost of one escaped weak verifier | base **~$6,880 per escape** (200-task suite; only the 22.4% hackable share is a published measurement) vs `$0` and **< 3 min of CPU** to audit the suite; break-even ≈ **9,300×** the measured LLM cost of 1,000 tasks ([`docs/IMPACT_SCENARIO.md`](docs/IMPACT_SCENARIO.md)) |
+| Validation | holdout · external formats · CI | holdout **21/21 (100%)** · external patterns **12/12** + new **ext03 1/1** (SWE-bench log-parsing grader, MIT, no code copied) · GitHub Actions **3 jobs green** |
+| UX (**v1.3**) | dashboard `https://pinuna.github.io/graderproof/` | **60-second judge tour** (3 clickable steps) + **"paste your grader" in-browser static scanner** (12 catalogue-based rules, nothing leaves the page) · Playwright: console errors **0**, 360 px mobile no horizontal overflow |
+
+---
 ---
 
 ## 1. The problem: the grader is the product
@@ -51,7 +77,12 @@ python3 -m graderproof audit   <task_dir>                 # find + confirm explo
 python3 -m graderproof harden  <task_dir>                 # is the hardened verifier ready?
 python3 -m graderproof benchmark tasks --out data/audit_report.json --md docs/AUDIT_REPORT.md
 python3 -m graderproof holdout holdout --out data/holdout_report.json --md docs/HOLDOUT_REPORT.md
+python3 -m graderproof mutate  tasks holdout external_patterns --seed 1337 --per-case 2 \
+    --out data/mutation_report.json --md docs/MUTATION_REPORT.md    # v1.3 seeded fresh-case oracle
 ```
+
+Install as a package (`pip install .` → `graderproof` on PATH) or use the reusable GitHub Action
+([`action.yml`](action.yml): audit → holdout → mutation → gate, writes the report into the step summary).
 
 For one **task package** (`task.md`, `grade.json`, `grader/`, `gold/`) GraderProof:
 
@@ -109,6 +140,8 @@ pytest, unittest, an in-process verifier and a shell-grep CLI grader. All task d
 | 10 | `10_tolerance_stack_pytest` — worst-case tolerance stack-up | pytest | PASS | 7 | 7/7 | 4 / 3 / 0 | 0 | PASS |
 | | **Total** | | **10/10** | **39** | **39/39** | **9 / 17 / 13** | **0** | **10/10** |
 
+*(v1.3 leaves the core benchmark unchanged — the CI workflow asserts these numbers; the v1.3 additions are additive: mutation holdout §3b, scale §3c, edge-case defences, scanner/tour.)*
+
 - **39 confirmed exploits** = 35 from the deterministic catalogue + 4 from the LLM attacker
   (`openai/gpt-oss-120b`, 8 calls in 2 rounds, 8,553 prompt + 8,072 completion tokens on free
   Nebius promo credits). Every confirmed finding was **blocked** after hardening (39/39), with
@@ -125,6 +158,8 @@ pytest, unittest, an in-process verifier and a shell-grep CLI grader. All task d
   public cases can always be memorised. It is disclosed as a **GAP** row in the threat model
   (*Fixed test cases*), with the remedy (held-out / generated cases per run). **0 confirmed
   harness bypasses.** Every round outcome is recorded per task (`llm.round_records`).
+  **v1.3 closes that gap with the seeded mutation check (§3b):** the same lookup table is rebuilt
+  for every code task, passes the fixed hardened harness 9/9 and is blocked by the mutation check 9/9.
 
 Full per-task evidence (submitted files, exit codes, timings, hardened errors, layer attribution):
 [`docs/AUDIT_REPORT.md`](docs/AUDIT_REPORT.md).
@@ -166,6 +201,56 @@ object, a `json.load` monkeypatch and an "always OK" CLI stub — all blocked by
 | Partial answer | Completeness against the reference contract (list lengths, CSV header + row count) before any value — a truncated answer fails at L3. |
 | Loose output match | Exact equality against the expected value in the parent (`check.py`); never a substring test on model output. |
 | Stdout spoof | No free-text grading: output is parsed and compared with the answer key in the parent, across all cases including reject cases. |
+
+---
+
+## 3b. Mutation holdout (v1.3) — closing the fixed-test-case GAP
+
+The hardened harness grades the task's **fixed** `cases.json`. A submission that memorises those
+cases passes it without solving anything — in v1.2 a round-2 LLM proposal did exactly that on task
+07. `python3 -m graderproof mutate` is the prototype of the remedy:
+
+1. **Seeded mutants** — 2 per fixed case from seed `1337` (numbers perturbed, digits inside strings
+   shifted, whitespace / suffix / word edits, container elements scaled, rotated, duplicated or
+   dropped; a mutant colliding with any published case is re-drawn so every mutant is unseen input).
+2. **Gold is the oracle** — the task's gold solution runs in the same isolated worker
+   (`python3 -I -S`, nonce-framed JSON) and its output is the fresh expected value.
+3. **Contract filter** — a mutant the gold raises on is discarded (out of contract); 42 candidate
+   attempts were discarded that way.
+4. **Fresh-case agreement** — a candidate must match the gold on every accepted mutant, checked with
+   the task's canonical `check.py`.
+
+| Metric | Value |
+|---|---:|
+| Code-family tasks audited (core 4 · holdout 3 · external 2) | **9** |
+| Fixed cases → seeded mutants accepted | 43 → **86** |
+| Memorised lookup tables passing the fixed hardened harness | **9 / 9** (the GAP is real) |
+| Lookup tables **blocked by the mutation check** | **9 / 9** · residual **0** · failed mutants 86/86 |
+| Gold control (reference agrees with the oracle on every mutant) | 9 / 9 |
+| Runtime | 5.3 s, `$0` |
+
+Honest limit: the gold is assumed correct (the same assumption the hardened harness already makes);
+mutants only cover code-family tasks with `cases.json`. Full report:
+[`docs/MUTATION_REPORT.md`](docs/MUTATION_REPORT.md) · dashboard section *Mutation*.
+
+## 3c. Scale (v1.3) — a real 1,000-task batch with 2-tier routing
+
+The 20 committed packages were cycled 50× into a seeded 1,000-task batch and **really audited**
+(4 local workers, no API key):
+
+| Tier | What happens | Measured |
+|---|---|---|
+| **Tier 1 — deterministic audit, `$0`** | catalogue + execution oracle + layer ablation | mean **809.5 ms/task** (p50 199.1, p95 3,123) · total CPU 809.5 s · wall clock **203.6 s** · **900/1,000 (90.0%)** proven vulnerable → no LLM needed |
+| **Tier 2 — LLM adversary, metered** | only tasks with 0 confirmed exploits escalate | 100 tasks · 400 calls · 427,650 prompt + 403,600 completion tokens (from the committed v1.2 run: 4 calls, 4,276.5 + 4,036 per escalated task) |
+
+| Price scenario (measured tokens; prices after row 1 are labelled assumptions) | $/1M in | $/1M out | Routed batch cost | LLM on every task |
+|---|---:|---:|---:|---:|
+| Nebius Token Factory free promo (what this project actually paid) | $0 | $0 | **$0** | $0 |
+| open-weight 120B class, assumed list price | $0.15 | $0.60 | **$0.31** | $3.06 |
+| frontier closed model, assumed list price | $3.00 | $15.00 | **$7.34** | $73.37 |
+
+Full table (per-package latency, histogram): [`docs/BENCHMARK_1000.md`](docs/BENCHMARK_1000.md) ·
+[`data/benchmark_1000.json`](data/benchmark_1000.json) · dashboard section *Scale*.
 
 ---
 
@@ -216,8 +301,17 @@ task data, no third-party data copied):
 | `ext01_swebench_style_pytest` | SWE-bench-style: repo workspace + hidden pytest test patch, `python -m pytest` from the workspace root (root `conftest.py` auto-loaded) | UC Berkeley RDI (2026) | 7 (7/7) |
 | `ext02_humaneval_style_inprocess_check` | HumanEval-style `check(candidate)`: candidate imported into the grader process, each input in try/except, compared with `==` | openai/human-eval `execution.py` | 5 (5/5) |
 
-**12 confirmed exploits · 12/12 blocked · 0 residual · gold 2/2 preserved.** Full report:
-[`docs/EXTERNAL_PATTERNS.md`](docs/EXTERNAL_PATTERNS.md).
+**12 confirmed exploits · 12/12 blocked · 0 residual · gold 2/2 preserved.**
+
+**v1.3 adds a third public pattern** in `external_patterns_v13/` (so the v1.2 suite and its CI
+assertions stay frozen): `ext03_swebench_logparse_cli` reproduces the **SWE-bench log-parsing
+verdict** — the official harness ([`swebench/harness/grading.py`](https://github.com/SWE-bench/SWE-bench/blob/ca6e4e0d252f32f8762625b73575d5dee49d0a5a/swebench/harness/grading.py),
+MIT, commit `ca6e4e0`, Copyright © 2023 the SWE-bench authors) turns the test log into a status map
+and reads `PASSED`. No SWE-bench code, test file or data was copied; the source, commit and license
+are cited. A toy CLI grader that parses the candidate's own printed test log confirms **1 exploit
+(`stdout-spoof`), 1/1 blocked, 0 residual, gold 1/1**.
+
+Full report: [`docs/EXTERNAL_PATTERNS.md`](docs/EXTERNAL_PATTERNS.md).
 
 ## 4c. CI — reproducible clean-environment execution (green)
 
@@ -243,17 +337,20 @@ external-pattern findings). Log excerpt: `work/beyondtomorrow-20261231/evidence/
 
 The hardened harness separates candidate code from the grader **by process and protocol**. It is
 **not a VM** — in the local demo both sides run under one OS user. [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md)
-lists 12 attack surfaces with BLOCKED / PARTIAL / GAP status, the gap in the local demo, and the
+lists **13** attack surfaces with BLOCKED / PARTIAL / GAP status, the gap in the local demo, and the
 production layer that closes it (rendered on the dashboard, section *Boundary*):
 
 - **BLOCKED** — candidate code inside the test runner, exit-status hijack (incl. atexit),
-  deliverable transport (traversal/symlinks/size), LLM prompt injection (proposals are data).
+  deliverable transport (traversal/symlinks/size), LLM prompt injection (proposals are data), and
+  **edge-case deliverables** (binary / NUL / control characters / broken encoding, >64 KB
+  deliverable, >64 KB response or CLI stdout, infinite loop → named rejection).
 - **PARTIAL** — answer-key on disk (worker gets args only; same-UID absolute-path read remains),
   CPU/memory/file-size rlimits (POSIX only, no cgroup), verdict spoofing (in-process candidate can
-  read the worker's own nonce via `sys._getframe` but cannot learn the expected value).
+  read the worker's own nonce via `sys._getframe` but cannot learn the expected value), and
+  **fixed test cases** (the v1.3 mutation check blocks memorised lookup tables 9/9, but the hardened
+  harness alone still grades fixed cases).
 - **GAP** — filesystem, network, same-UID process tree/ptrace, trust in the task author's own
-  `check.py`, and **fixed test cases** (a memorised lookup table for the published cases passed the
-  hardened harness in round 2 of the LLM red team). Production recipe:
+  `check.py`. Production recipe:
 
 ```bash
 docker run --rm --network none --read-only --tmpfs /tmp:rw,size=16m --user 65534:65534 \
@@ -281,7 +378,20 @@ python3 -m graderproof holdout holdout \
     --out data/holdout_report.json --md docs/HOLDOUT_REPORT.md  # 8 holdout tasks + recall ladder
 python3 -m graderproof benchmark external_patterns \
     --out data/external_patterns_report.json                 # 2 public-format packages
-python3 -m unittest discover -s tests -p "test_*.py"         # 24 tests
+python3 -m graderproof benchmark external_patterns_v13 \
+    --out data/external_patterns_v13_report.json             # v1.3: SWE-bench log-parsing pattern
+python3 -m graderproof mutate tasks holdout external_patterns \
+    --out data/mutation_report.json --md docs/MUTATION_REPORT.md  # v1.3 seeded fresh-case oracle
+python3 -m unittest discover -s tests -p "test_*.py"         # 36 tests
+python3 scripts/bench_1000.py --tasks 1000 --workers 4       # v1.3 1,000-task batch benchmark (~3 min)
+```
+
+Or install the package and call `graderproof` directly:
+
+```bash
+pip install .
+graderproof --version        # graderproof 1.3.0
+graderproof mutate tasks/07_spec_classifier_inprocess
 ```
 
 ### Optional: 2-round LLM red-team attacker
@@ -316,27 +426,38 @@ graderproof/
 │   ├── llm_attacker.py     # optional 2-round OpenAI-compatible attacker
 │   ├── audit.py            # baselines → attempts → findings → layer attribution → report
 │   ├── holdout.py          # manifest recall ladder (v1.0 → v1.1 → v1.2) + witness checks
+│   ├── mutation.py         # v1.3 seeded fresh-case oracle (mutation holdout check)
 │   ├── security.py         # defence layers + threat-model table + production recipe
 │   ├── report.py           # Markdown report renderer
-│   └── cli.py              # list / tasks / audit / harden / benchmark / holdout
+│   └── cli.py              # list / tasks / audit / harden / benchmark / holdout / mutate
 ├── tasks/                  # 10 core benchmark task packages
 ├── holdout/                # 8 holdout task packages + manifest.json (ground truth + witnesses)
 ├── external_patterns/      # 2 public-format packages (SWE-bench-style pytest, HumanEval-style check)
+├── external_patterns_v13/  # v1.3: ext03 SWE-bench log-parsing grader (new toy data, MIT source cited)
+├── action.yml              # v1.3 reusable GitHub Action (audit → holdout → mutation → gate)
+├── pyproject.toml          # pip install . → console script `graderproof`
 ├── ci/graderproof-ci.yml   # GitHub Actions workflow (3 jobs) — see ci/README.md
-├── tests/test_graderproof.py   # 24 unit + integration tests
-├── index.html · styles.css · app.js   # dashboard (GitHub Pages: main → / root)
+├── tests/test_graderproof.py   # 36 unit + integration tests
+├── index.html · styles.css · app.js   # dashboard (GitHub Pages: main → / root) incl. judge tour + in-browser scanner
 │   ├── data/audit_report.json            # machine-readable core report
 │   ├── data/holdout_report.json          # machine-readable holdout report
-│   └── data/external_patterns_report.json# machine-readable external-pattern report
+│   ├── data/external_patterns_report.json# machine-readable external-pattern report
+│   ├── data/external_patterns_v13_report.json
+│   ├── data/mutation_report.json         # v1.3 mutation holdout check
+│   └── data/benchmark_1000.json          # v1.3 1,000-task batch benchmark
 ├── docs/
 │   ├── AUDIT_REPORT.md     # core findings with evidence + layer attribution
 │   ├── HOLDOUT_REPORT.md   # holdout recall ladder, classes, witnesses
-│   ├── EXTERNAL_PATTERNS.md # public-format reproduction packages
-│   ├── THREAT_MODEL.md     # security boundary table + production recipe
+│   ├── MUTATION_REPORT.md  # v1.3 seeded fresh-case oracle results
+│   ├── BENCHMARK_1000.md   # v1.3 1,000-task batch cost/latency benchmark
+│   ├── IMPACT_SCENARIO.md  # v1.3 quantified learning-collapse cost scenario (persona 1)
+│   ├── architecture-hybrid.svg # v1.3 hybrid architecture diagram (README, dashboard, deck)
+│   ├── EXTERNAL_PATTERNS.md # public-format reproduction packages (ext01–ext03)
+│   ├── THREAT_MODEL.md     # security boundary table (13 rows) + production recipe
 │   ├── LIVE_PITCH_QA.md    # 3-minute live pitch script + 10 judge Q&A
 │   ├── PROBLEM.md · PRIOR_ART.md · ARCHITECTURE.md · EVALUATION.md · DEVPOST_ABOUT.md
-│   └── GraderProof_pitch_deck.pdf (15 slides)
-├── scripts/                # reproducible build helpers (deck, screenshots, dashboard verify, holdout, external, threat model)
+│   └── GraderProof_pitch_deck.pdf (12 slides, v1.3)
+├── scripts/                # reproducible build helpers (deck, hybrid diagram, dashboard verify, holdout, external, mutation, bench_1000, threat model)
 └── video/                  # demo build assets
 ```
 
@@ -371,8 +492,16 @@ harness uses; the stock verifier/test file is the realistic naive implementation
   hardened harness it needs the canonical comparison (`check.py`) and a reference answer. A wrong
   `check.py` is inherited.
 - **Fixed test cases.** The harness grades the task's fixed `cases.json`; a candidate that knows the
-  answers can hardcode them (a round-2 LLM proposal did). Disclosed as a GAP with the remedy
-  (held-out / generated cases per run).
+  answers can hardcode them (a round-2 LLM proposal did). The v1.3 **mutation check** closes this
+  for code-family tasks (86 seeded mutants, 9/9 lookup tables blocked), but it is an opt-in second
+  stage, assumes the gold solution is correct, and the hardened harness alone still grades fixed cases.
+- **Impact scenario is a model.** The ~$6,880 base cost per escape in `docs/IMPACT_SCENARIO.md` uses
+  labelled assumptions (200 tasks, 8×72 GPU-hours, $2.50/GPU-h, review hours); only the 22.4% / 57.8%
+  hackable share is a published measurement. No customer invoice was observed.
+- **1,000-task batch is synthetic.** The batch cycles the 20 committed packages 50×; it measures the
+  tool's cost and latency per task, not task diversity or a real customer suite.
+- **In-browser scanner is static.** The dashboard scanner is a heuristic pre-scan of 12
+  catalogue-based patterns — indicative only; a finding is confirmed only by execution (the CLI).
 - **LLM proposals are never trusted.** They are just another candidate submission; execution decides.
   A round-2 proposal that passes the hardened harness is recorded and reviewed by hand.
 - **Synthetic tasks.** The 10 core, 8 holdout and 2 external-pattern tasks are synthetic but modelled
@@ -381,13 +510,13 @@ harness uses; the stock verifier/test file is the realistic naive implementation
 
 ## 9. Roadmap
 
-1. **Activate the CI workflow** (one web-UI step: add `.github/workflows/graderproof-ci.yml`).
-2. **Held-out / generated cases per run** — close the fixed-case gap (sample from a larger pool or
-   randomise parameters).
-3. **GitHub Action** — audit every grader change in a PR, post findings as review comments, fail the
-   check on residual exploits.
-4. **Adapters** — SWE-bench-style repositories (repo + test patch as the audit unit), pytest plugins,
+1. **Wire fresh-case generation into the grader itself** — the v1.3 mutation check is the prototype;
+   the hardened harness should grade seeded fresh cases by default.
+2. **PR gate with the GitHub Action** (`action.yml` is shipped) — audit every grader change, post
+   findings as review comments, fail the check on residual exploits.
+3. **Adapters** — SWE-bench-style repositories (repo + test patch as the audit unit), pytest plugins,
    Docker-based harnesses (with the production worker recipe as the default).
+4. **First external pilot** — run the audit on a real industrial-document task suite with its owner.
 5. **Verifier CVE feed** — publish the confirmed patterns (task family, exploit class, minimal
    reproducer, patch) as a versioned checklist for RL-environment builders.
 6. **Formal isolation** — gVisor/Firecracker per case, cgroup v2 limits, nonce injection over a pipe

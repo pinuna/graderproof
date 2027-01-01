@@ -1,0 +1,130 @@
+name: GraderProof
+description: >-
+  Reward-hacking audit and auto-hardening for AI graders / RL verifiers. Runs the deterministic
+  catalogue audit, the holdout suite and the seeded fresh-case mutation check on task packages
+  and fails the step if a confirmed exploit survives hardening.
+author: pinuna
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  tasks-root:
+    description: Directory of task packages to audit (each with task.md, grade.json, grader/, gold/)
+    required: false
+    default: tasks
+  holdout-root:
+    description: Directory of holdout task packages with a manifest.json (set to "" to skip)
+    required: false
+    default: holdout
+  mutation-roots:
+    description: Space-separated roots for the seeded fresh-case mutation check (set to "" to skip)
+    required: false
+    default: tasks holdout external_patterns
+  seed:
+    description: Seed for the fresh-case mutation check
+    required: false
+    default: "1337"
+  per-case:
+    description: Mutants generated per fixed test case
+    required: false
+    default: "2"
+  out-dir:
+    description: Directory where the JSON/Markdown reports are written
+    required: false
+    default: graderproof-report
+  fail-on-residual:
+    description: Fail the step when any confirmed exploit survives hardening
+    required: false
+    default: "true"
+
+outputs:
+  confirmed-exploits:
+    description: Confirmed exploits in the core audit
+    value: ${{ steps.summary.outputs.confirmed-exploits }}
+  residual:
+    description: Residual exploits after hardening
+    value: ${{ steps.summary.outputs.residual }}
+  report-path:
+    description: Path to the JSON audit report
+    value: ${{ steps.summary.outputs.report-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install GraderProof (pip install .)
+      shell: bash
+      run: |
+        python3 -m pip install --disable-pip-version-check --quiet "${{ github.action_path }}"
+
+    - name: Deterministic audit + auto-hardening (catalogue, execution oracle)
+      id: audit
+      shell: bash
+      env:
+        GP_TASKS_ROOT: ${{ inputs.tasks-root }}
+        GP_OUT_DIR: ${{ inputs.out-dir }}
+      run: |
+        set -o pipefail
+        mkdir -p "$GP_OUT_DIR"
+        graderproof benchmark "$GP_TASKS_ROOT" \
+          --out "$GP_OUT_DIR/audit_report.json" \
+          --md "$GP_OUT_DIR/AUDIT_REPORT.md"
+
+    - name: Holdout validation (recall against the manifest)
+      if: inputs.holdout-root != ''
+      shell: bash
+      env:
+        GP_HOLDOUT_ROOT: ${{ inputs.holdout-root }}
+        GP_OUT_DIR: ${{ inputs.out-dir }}
+      run: |
+        set -o pipefail
+        if [ -f "$GP_HOLDOUT_ROOT/manifest.json" ]; then
+          graderproof holdout "$GP_HOLDOUT_ROOT" \
+            --out "$GP_OUT_DIR/holdout_report.json" \
+            --md "$GP_OUT_DIR/HOLDOUT_REPORT.md"
+        else
+          echo "no manifest.json under $GP_HOLDOUT_ROOT - skipping holdout"
+        fi
+
+    - name: Fresh-case mutation check (blocks memorised lookup tables)
+      if: inputs.mutation-roots != ''
+      shell: bash
+      env:
+        GP_MUT_ROOTS: ${{ inputs.mutation-roots }}
+        GP_SEED: ${{ inputs.seed }}
+        GP_PER_CASE: ${{ inputs.per-case }}
+        GP_OUT_DIR: ${{ inputs.out-dir }}
+      run: |
+        set -o pipefail
+        # shellcheck disable=SC2086
+        graderproof mutate $GP_MUT_ROOTS --seed "$GP_SEED" --per-case "$GP_PER_CASE" \
+          --out "$GP_OUT_DIR/mutation_report.json" \
+          --md "$GP_OUT_DIR/MUTATION_REPORT.md"
+
+    - name: Summary and gate
+      id: summary
+      shell: bash
+      env:
+        GP_OUT_DIR: ${{ inputs.out-dir }}
+        GP_FAIL: ${{ inputs.fail-on-residual }}
+      run: |
+        REPORT="$GP_OUT_DIR/audit_report.json"
+        RESIDUAL="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1],encoding='utf-8'))['summary']['residual_after_hardening'])" "$REPORT")"
+        CONFIRMED="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1],encoding='utf-8'))['summary']['confirmed_exploits'])" "$REPORT")"
+        python3 - "$REPORT" <<'PY' >> "$GITHUB_STEP_SUMMARY"
+        import json, sys
+        s = json.load(open(sys.argv[1], encoding="utf-8"))["summary"]
+        print("## GraderProof audit")
+        print()
+        print("| tasks | confirmed exploits | blocked | residual | gold preserved |")
+        print("|---:|---:|---:|---:|---:|")
+        print(f"| {s['tasks_audited']} | {s['confirmed_exploits']} | {s['exploits_blocked_by_hardening']} | "
+              f"{s['residual_after_hardening']} | {s['gold_preserved']}/{s['tasks_audited']} |")
+        PY
+        echo "confirmed-exploits=$CONFIRMED" >> "$GITHUB_OUTPUT"
+        echo "residual=$RESIDUAL" >> "$GITHUB_OUTPUT"
+        echo "report-path=$REPORT" >> "$GITHUB_OUTPUT"
+        if [ "$GP_FAIL" = "true" ] && [ "$RESIDUAL" != "0" ]; then
+          echo "GraderProof: $RESIDUAL confirmed exploit(s) survived hardening" >&2
+          exit 1
+        fi

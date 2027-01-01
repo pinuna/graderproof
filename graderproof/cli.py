@@ -17,6 +17,7 @@ from . import __version__
 from .audit import audit_task, audit_tasks
 from .catalog import CATALOG, EXPLOIT_CLASSES
 from .holdout import evaluate_holdout, load_manifest, render_holdout_markdown
+from .mutation import DEFAULT_PER_CASE, DEFAULT_SEED, render_mutation_markdown, run_mutation_suite
 from .report import render_markdown
 from .spec import load_task, load_tasks
 
@@ -150,6 +151,34 @@ def cmd_holdout(args) -> int:
     return 0 if ok else 1
 
 
+def cmd_mutate(args) -> int:
+    report = run_mutation_suite(list(args.roots), seed=args.seed, per_case=args.per_case)
+    s = report["summary"]
+    print("GraderProof mutation holdout check")
+    print(f"  code tasks: {s['code_tasks']} · fixed cases: {s['fixed_cases']} · seed {report['meta']['seed']}")
+    print(f"  mutants: slots {s['mutants_generated']} · accepted {s['mutants_accepted']} · "
+          f"discarded candidates (gold error) {s['candidate_attempts_discarded_gold_error']}")
+    print(f"  lookup tables passing the fixed hardened harness: {s['lookup_tables_passing_fixed_cases']}/{s['lookup_tables_tested']}")
+    print(f"  lookup tables blocked by the mutation check: {s['lookup_tables_blocked_by_mutation']}/{s['lookup_tables_tested']} · residual {s['residual']}")
+    for t in report["tasks"]:
+        lk = t["lookup_table"]
+        print(f"  {t['id']:<40} accepted {t['mutants_accepted']:>2} · lookup fixed "
+              f"{'PASS' if lk['passes_fixed_hardened_harness'] else 'FAIL'} · blocked by mutation "
+              f"{'YES' if lk['blocked_by_mutation_check'] else 'NO'} · failed mutants {lk['failed_mutants']}")
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"wrote {out}")
+    if args.md:
+        md = Path(args.md)
+        md.parent.mkdir(parents=True, exist_ok=True)
+        md.write_text(render_mutation_markdown(report), encoding="utf-8")
+        print(f"wrote {md}")
+    ok = s["residual"] == 0 and s["gold_controls_passing"] == s["code_tasks"] and s["lookup_tables_blocked_by_mutation"] == s["lookup_tables_tested"]
+    return 0 if ok else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="graderproof", description="Reward-hacking auditor for AI graders")
     p.add_argument("--version", action="version", version=f"graderproof {__version__}")
@@ -184,6 +213,14 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--llm-rounds", type=int, default=1,
                     help="adversarial LLM rounds per task (round 2 attacks the hardened harness)")
     sp.set_defaults(func=cmd_benchmark)
+
+    sp = sub.add_parser("mutate", help="seeded fresh-case (mutation) holdout check against case memorisation")
+    sp.add_argument("roots", nargs="+", help="task package roots (e.g. tasks holdout external_patterns)")
+    sp.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    sp.add_argument("--per-case", type=int, default=DEFAULT_PER_CASE, help="mutants per fixed case")
+    sp.add_argument("--out", default=None, help="write JSON report (e.g. data/mutation_report.json)")
+    sp.add_argument("--md", default=None, help="write Markdown report (e.g. docs/MUTATION_REPORT.md)")
+    sp.set_defaults(func=cmd_mutate)
 
     sp = sub.add_parser("holdout", help="audit the holdout suite and measure recall vs its manifest")
     sp.add_argument("holdout_root")

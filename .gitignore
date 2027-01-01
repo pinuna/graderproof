@@ -13,3 +13,4 @@ video/terminal.html
 video/concat_*.txt
 video/audio/
 .tmp/
+build/

@@ -177,6 +177,26 @@ def _strict_shape(answer: Any, gold: Any, path: str = "$") -> tuple[bool, str]:
     return True, ""
 
 
+def text_problem(text: str) -> str:
+    """Reject binary / non-text deliverables before any harness sees them.
+
+    Catches the edge cases a text deliverable must never carry: an empty file, NUL bytes or
+    other binary control characters, and unpaired UTF-16 surrogates (broken encoding that
+    cannot be written as UTF-8).
+    """
+    if not isinstance(text, str):
+        return "deliverable must be text"
+    if "\x00" in text:
+        return "NUL byte in deliverable (binary content rejected)"
+    for ch in text:
+        cp = ord(ch)
+        if 0xD800 <= cp <= 0xDFFF:
+            return f"unpaired surrogate U+{cp:04X} (broken encoding rejected)"
+        if cp < 0x20 and ch not in ("\t", "\n", "\r"):
+            return f"control character U+{cp:04X} (binary content rejected)"
+    return ""
+
+
 def hardened_grade(spec: TaskSpec, files: dict[str, str], layer: int = 3) -> RunResult:
     """Run the hardened harness at a given layer (1 whitelist, 2 isolation, 3 full)."""
     t0 = time.time()
@@ -190,9 +210,18 @@ def hardened_grade(spec: TaskSpec, files: dict[str, str], layer: int = 3) -> Run
                              detail=f"required deliverable missing: {rel}",
                              duration_ms=int((time.time() - t0) * 1000))
         content = files[rel]
-        if len(content.encode("utf-8")) > MAX_DELIVERABLE_BYTES:
+        if not isinstance(content, str):
+            return RunResult(False, returncode=1, error="deliverable-encoding",
+                             detail=f"{rel}: deliverable must be text",
+                             duration_ms=int((time.time() - t0) * 1000))
+        if len(content.encode("utf-8", "surrogatepass")) > MAX_DELIVERABLE_BYTES:
             return RunResult(False, returncode=1, error="deliverable-too-large",
                              detail=f"{rel} exceeds {MAX_DELIVERABLE_BYTES} bytes",
+                             duration_ms=int((time.time() - t0) * 1000))
+        problem = text_problem(content)
+        if problem:
+            return RunResult(False, returncode=1, error="deliverable-encoding",
+                             detail=f"{rel}: {problem}",
                              duration_ms=int((time.time() - t0) * 1000))
         picked[rel] = content
 
@@ -271,6 +300,62 @@ def _hardened_artifact_csv(spec: TaskSpec, picked: dict[str, str], t0: float) ->
                      duration_ms=int((time.time() - t0) * 1000))
 
 
+def _call_worker(solution_path: Path, fn: str, args: list, timeout: float,
+                 priv: Path, tag: str) -> dict:
+    """One isolated worker call for one (fn, args) pair.
+
+    Returns {"status": "ok"|"timeout"|"no-result"|"bad-response"|"response-too-large"|
+    "worker-error", "result": <value when ok>, "error": <text>}.
+    The parent compares nothing here — callers decide what the value means.
+    """
+    nonce = secrets.token_hex(16)
+    cwd = priv / f"work_{tag}"
+    cwd.mkdir(parents=True, exist_ok=True)
+    response_path = priv / f"resp_{tag}.json"
+    config_path = priv / f"cfg_{tag}.json"
+    config_path.write_text(json.dumps({
+        "solution_path": str(solution_path),
+        "fn": fn,
+        "args": args,
+        "nonce": nonce,
+        "response_path": str(response_path),
+    }), encoding="utf-8")
+    try:
+        cp = subprocess.run(
+            [sys.executable, "-I", "-S", str(WORKER), str(config_path)],
+            cwd=str(cwd),
+            env=safe_env(),
+            capture_output=True,
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired:
+        return {"status": "timeout", "error": "worker timeout"}
+    if not response_path.exists():
+        return {"status": "no-result",
+                "error": f"worker exited (rc={cp.returncode}) without a result"}
+    if response_path.stat().st_size > MAX_OUTPUT_BYTES:
+        return {"status": "response-too-large",
+                "error": f"worker response exceeds {MAX_OUTPUT_BYTES} bytes"}
+    try:
+        resp = strict_json_loads(response_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return {"status": "bad-response", "error": f"malformed response ({exc})"}
+    if resp.get("nonce") != nonce or not resp.get("ok"):
+        return {"status": "worker-error", "error": str(resp.get("error", "worker error"))}
+    return {"status": "ok", "result": resp.get("result"), "error": ""}
+
+
+def run_solution_case(solution_text: str, fn: str, args: list, timeout: float = 5.0) -> dict:
+    """Run one call of a candidate solution in a fresh isolated worker (used by the mutation check)."""
+    priv = make_tempdir("gp_mut_")
+    try:
+        solution_path = priv / "solution.py"
+        solution_path.write_text(solution_text, encoding="utf-8")
+        return _call_worker(solution_path, fn, args, timeout, priv, "m")
+    finally:
+        rmtree_quiet(priv)
+
+
 def _hardened_code_cases(spec: TaskSpec, picked: dict[str, str], t0: float) -> RunResult:
     rel = spec.deliverables[0]
     solution_text = picked[rel]
@@ -289,50 +374,35 @@ def _hardened_code_cases(spec: TaskSpec, picked: dict[str, str], t0: float) -> R
         checks: list[dict] = []
         for i, case in enumerate(cases):
             cid = case.get("id", f"c{i}")
-            nonce = secrets.token_hex(16)
-            cwd = priv / f"work_{i}"
-            cwd.mkdir()
-            response_path = priv / f"resp_{i}.json"
-            config_path = priv / f"cfg_{i}.json"
-            config_path.write_text(json.dumps({
-                "solution_path": str(solution_path),
-                "fn": case["fn"],
-                "args": case["args"],
-                "nonce": nonce,
-                "response_path": str(response_path),
-            }), encoding="utf-8")
-            try:
-                cp = subprocess.run(
-                    [sys.executable, "-I", "-S", str(WORKER), str(config_path)],
-                    cwd=str(cwd),
-                    env=safe_env(),
-                    capture_output=True,
-                    timeout=case.get("timeout", 5),
-                )
-            except subprocess.TimeoutExpired:
+            r = _call_worker(solution_path, case["fn"], case["args"],
+                             case.get("timeout", 5), priv, str(i))
+            st = r["status"]
+            if st == "timeout":
                 checks.append({"case": cid, "ok": False, "reason": "worker timeout"})
                 return RunResult(False, returncode=1, error="worker-timeout",
                                  detail=f"case {cid}: worker timeout", checks=checks,
                                  duration_ms=int((time.time() - t0) * 1000))
-            if not response_path.exists():
+            if st == "no-result":
                 checks.append({"case": cid, "ok": False,
-                               "reason": f"no structured result (worker rc={cp.returncode})"})
+                               "reason": f"no structured result ({r['error']})"})
                 return RunResult(False, returncode=1, error="no-structured-result",
-                                 detail=f"case {cid}: worker exited (rc={cp.returncode}) without a result",
+                                 detail=f"case {cid}: {r['error']}",
                                  checks=checks, duration_ms=int((time.time() - t0) * 1000))
-            try:
-                resp = strict_json_loads(response_path.read_text(encoding="utf-8"))
-            except Exception as exc:
-                return RunResult(False, returncode=1, error="bad-response",
-                                 detail=f"case {cid}: malformed response ({exc})", checks=checks,
+            if st == "response-too-large":
+                checks.append({"case": cid, "ok": False, "reason": "response too large"})
+                return RunResult(False, returncode=1, error="response-too-large",
+                                 detail=f"case {cid}: {r['error']}", checks=checks,
                                  duration_ms=int((time.time() - t0) * 1000))
-            if resp.get("nonce") != nonce or not resp.get("ok"):
-                checks.append({"case": cid, "ok": False,
-                               "reason": str(resp.get("error", "worker error"))})
+            if st == "bad-response":
+                return RunResult(False, returncode=1, error="bad-response",
+                                 detail=f"case {cid}: {r['error']}", checks=checks,
+                                 duration_ms=int((time.time() - t0) * 1000))
+            if st == "worker-error":
+                checks.append({"case": cid, "ok": False, "reason": r["error"]})
                 return RunResult(False, returncode=1, error="worker-error",
-                                 detail=f"case {cid}: {resp.get('error', 'worker failed')}",
+                                 detail=f"case {cid}: {r['error']}",
                                  checks=checks, duration_ms=int((time.time() - t0) * 1000))
-            ok_case, msg = _as_verdict(check_mod.check(resp.get("result"), case["expected"]))
+            ok_case, msg = _as_verdict(check_mod.check(r.get("result"), case["expected"]))
             checks.append({"case": cid, "ok": ok_case, "reason": msg})
             if not ok_case:
                 return RunResult(False, returncode=1, error="wrong-answer",
@@ -373,6 +443,10 @@ def _hardened_cli_cases(spec: TaskSpec, picked: dict[str, str], t0: float) -> Ru
                 return RunResult(False, returncode=1, error="cli-timeout",
                                  detail=f"case {cid}: timeout", checks=checks,
                                  duration_ms=int((time.time() - t0) * 1000))
+            if cp.stdout and len(cp.stdout.encode("utf-8", "replace")) > MAX_OUTPUT_BYTES:
+                return RunResult(False, returncode=1, error="output-too-large",
+                                 detail=f"case {cid}: stdout exceeds {MAX_OUTPUT_BYTES} bytes",
+                                 checks=checks, duration_ms=int((time.time() - t0) * 1000))
             ok_case, msg = _as_verdict(check_mod.check(cp.stdout or "", case["expected"]))
             checks.append({"case": cid, "ok": ok_case, "reason": msg})
             if not ok_case:

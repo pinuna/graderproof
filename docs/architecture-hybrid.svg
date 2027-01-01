@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 712" role="img" aria-label="GraderProof v1.3 hybrid architecture: deterministic audit engine, multi-round LLM adversary and mutation oracle feeding one hardened harness">
+<defs>
+  <marker id="h-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8b9bb4"/></marker>
+  <marker id="h-ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3ddc97"/></marker>
+  <style>
+    .h-bg { fill: #0b1020; }
+    .h-title { fill: #e8eefc; font: 800 21px ui-sans-serif, system-ui, DejaVu Sans, Arial, sans-serif; }
+    .h-sub { fill: #9db0cf; font: 13px ui-sans-serif, system-ui, DejaVu Sans, Arial, sans-serif; }
+    .h-lane { fill: #e8eefc; font: 800 16px ui-sans-serif, system-ui, DejaVu Sans, Arial, sans-serif; }
+    .h-lanesub { fill: #7486a6; font: 11.5px ui-sans-serif, system-ui, DejaVu Sans, Arial, sans-serif; }
+    .h-box-t { fill: #e8eefc; font: 700 12.5px ui-sans-serif, system-ui, DejaVu Sans, Arial, sans-serif; }
+    .h-el { fill: #b7c6e0; font: 11px ui-monospace, DejaVu Sans Mono, Menlo, monospace; }
+    .h-foot { fill: #9db0cf; font: 11.5px ui-monospace, DejaVu Sans Mono, Menlo, monospace; }
+    .h-bar { fill: #e8eefc; font: 700 12.5px ui-sans-serif, system-ui, DejaVu Sans, Arial, sans-serif; }
+    .h-bar2 { fill: #b7c6e0; font: 11px ui-monospace, DejaVu Sans Mono, Menlo, monospace; }
+    .h-box { fill: #18233f; stroke: #243250; stroke-width: 1.2; }
+    .h-lane-frame { stroke-width: 1.5; }
+    .h-ln { stroke: #8b9bb4; stroke-width: 1.6; fill: none; }
+    .h-lng { stroke: #3ddc97; stroke-width: 1.8; fill: none; }
+  </style>
+</defs>
+<rect class="h-bg" x="0" y="0" width="1180" height="712" rx="16"/>
+<text class="h-title" x="28" y="40">GraderProof v1.3 — hybrid architecture: three independent oracles, one hardened harness</text>
+<text class="h-sub" x="28" y="62">No single model's opinion is ever the verdict: the grader's own execution decides, the LLM only proposes, and the seed decides what has never been published.</text>
+<rect class="h-lane-frame" x="20" y="82" width="360" height="460" rx="14" fill="rgba(107,184,255,0.07)" stroke="#6bb8ff" stroke-opacity="0.55"/>
+<text class="h-lane" x="38" y="110" fill="#6bb8ff">① Deterministic audit engine</text>
+<text class="h-lanesub" x="38" y="128">local CPU · $0 · 0.2–0.8 s per task</text>
+<rect class="h-box" x="36" y="142" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="48" y="164">Task package</text>
+<text class="h-el" x="48" y="182">task.md · grade.json · grader/ · gold/</text>
+<line class="h-ln" x1="200.0" y1="200" x2="200.0" y2="211" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="36" y="212" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="48" y="234">Baselines</text>
+<text class="h-el" x="48" y="252">gold → PASS · empty → FAIL</text>
+<line class="h-ln" x1="200.0" y1="270" x2="200.0" y2="281" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="36" y="282" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="48" y="304">Catalogue: 16 exploits · 9 classes</text>
+<text class="h-el" x="48" y="322">from public incidents (RDI, BenchJack, TRACE,</text>
+<text class="h-el" x="48" y="336">EvilGenie)</text>
+<line class="h-ln" x1="200.0" y1="340" x2="200.0" y2="351" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="36" y="352" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="48" y="374">Execution oracle</text>
+<text class="h-el" x="48" y="392">a submission is a FINDING only if the stock grader</text>
+<text class="h-el" x="48" y="406">exits 0</text>
+<line class="h-ln" x1="200.0" y1="410" x2="200.0" y2="421" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="36" y="422" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="48" y="444">Layer ablation</text>
+<text class="h-el" x="48" y="462">re-run each exploit at L1 · L2 · L3 → first blocking</text>
+<text class="h-el" x="48" y="476">layer</text>
+<text class="h-foot" x="38" y="510" fill="#6bb8ff">39 confirmed (35 cat. + 4 LLM) · blocked 39/39 · residual 0 · gold 10/10</text>
+<text class="h-foot" x="38" y="527" fill="#6bb8ff">first block  L1 9 · L2 17 · L3 13</text>
+<rect class="h-lane-frame" x="410" y="82" width="360" height="460" rx="14" fill="rgba(255,180,84,0.07)" stroke="#ffb454" stroke-opacity="0.55"/>
+<text class="h-lane" x="428" y="110" fill="#ffb454">② Multi-round LLM adversary</text>
+<text class="h-lanesub" x="428" y="128">optional · metered · proposals are never trusted</text>
+<rect class="h-box" x="426" y="142" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="438" y="164">Round 1 — propose</text>
+<text class="h-el" x="438" y="182">model reads task + grader source (never check.py) →</text>
+<text class="h-el" x="438" y="196">≤3 exploits → run on stock</text>
+<line class="h-ln" x1="590.0" y1="200" x2="590.0" y2="211" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="426" y="212" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="438" y="234">Feedback from real outcomes</text>
+<text class="h-el" x="438" y="252">each proposal's stock/hardened verdict + error goes</text>
+<text class="h-el" x="438" y="266">back to the model</text>
+<line class="h-ln" x1="590.0" y1="270" x2="590.0" y2="281" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="426" y="282" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="438" y="304">Round 2 — attack the harness</text>
+<text class="h-el" x="438" y="322">asked to bypass the hardened harness; any pass is</text>
+<text class="h-el" x="438" y="336">recorded, reviewed by hand</text>
+<line class="h-ln" x1="590.0" y1="340" x2="590.0" y2="351" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="426" y="352" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="438" y="374">Rule: execution judges</text>
+<text class="h-el" x="438" y="392">no LLM opinion is ever a verdict — only exit codes</text>
+<text class="h-el" x="438" y="406">and worker results</text>
+<text class="h-foot" x="428" y="440" fill="#ffb454">8 calls · 8,553 + 8,072 tokens · 7 proposals · 4 confirmed</text>
+<text class="h-foot" x="428" y="457" fill="#ffb454">1 round-2 pass = memorised lookup table → GAP → closed by ③</text>
+<rect class="h-lane-frame" x="800" y="82" width="360" height="460" rx="14" fill="rgba(61,220,151,0.07)" stroke="#3ddc97" stroke-opacity="0.55"/>
+<text class="h-lane" x="818" y="110" fill="#3ddc97">③ Mutation / fresh-seed oracle</text>
+<text class="h-lanesub" x="818" y="128">v1.3 · $0 · seed 1337 · 2 mutants per fixed case</text>
+<rect class="h-box" x="816" y="142" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="828" y="164">Seeded mutants</text>
+<text class="h-el" x="828" y="182">perturb args: numbers, digits in strings,</text>
+<text class="h-el" x="828" y="196">whitespace, suffix, container edits</text>
+<line class="h-ln" x1="980.0" y1="200" x2="980.0" y2="211" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="816" y="212" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="828" y="234">Gold is the oracle</text>
+<text class="h-el" x="828" y="252">gold solution runs in the same isolated worker →</text>
+<text class="h-el" x="828" y="266">fresh expected value</text>
+<line class="h-ln" x1="980.0" y1="270" x2="980.0" y2="281" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="816" y="282" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="828" y="304">Contract filter</text>
+<text class="h-el" x="828" y="322">mutants the gold raises on are discarded (out of</text>
+<text class="h-el" x="828" y="336">contract)</text>
+<line class="h-ln" x1="980.0" y1="340" x2="980.0" y2="351" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="816" y="352" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="828" y="374">Fresh-case agreement</text>
+<text class="h-el" x="828" y="392">candidate must match the gold on every accepted</text>
+<text class="h-el" x="828" y="406">mutant, not the published cases</text>
+<text class="h-foot" x="818" y="440" fill="#3ddc97">86 mutants · 9/9 lookup tables pass the fixed harness</text>
+<text class="h-foot" x="818" y="457" fill="#3ddc97">→ 9/9 blocked by the mutation check · residual 0</text>
+<rect x="20" y="556" width="1140" height="140" rx="14" fill="rgba(61,220,151,0.07)" stroke="rgba(61,220,151,0.5)" stroke-width="1.5"/>
+<text class="h-lane" x="38" y="584" fill="#3ddc97">Converge → hardened harness → re-run proof → report</text>
+<rect class="h-box" x="38" y="598" width="262" height="56" rx="9"/>
+<text class="h-bar" x="52" y="621">Confirmed findings</text>
+<text class="h-bar2" x="52" y="640">from ① ② ③</text>
+<line class="h-lng" x1="300" y1="626" x2="318" y2="626" marker-end="url(#h-ahg)"/>
+<rect class="h-box" x="319" y="598" width="262" height="56" rx="9"/>
+<text class="h-bar" x="333" y="621">Hardened harness</text>
+<text class="h-bar2" x="333" y="640">L1 whitelist → L2 isolation → L3 contract</text>
+<line class="h-lng" x1="581" y1="626" x2="599" y2="626" marker-end="url(#h-ahg)"/>
+<rect class="h-box" x="600" y="598" width="262" height="56" rx="9"/>
+<text class="h-bar" x="614" y="621">Re-run same exploits</text>
+<text class="h-bar2" x="614" y="640">exploit FAIL · gold PASS · empty FAIL</text>
+<line class="h-lng" x1="862" y1="626" x2="880" y2="626" marker-end="url(#h-ahg)"/>
+<rect class="h-box" x="881" y="598" width="262" height="56" rx="9"/>
+<text class="h-bar" x="895" y="621">Report + gates</text>
+<text class="h-bar2" x="895" y="640">JSON · dashboard · CLI · GitHub Action</text>
+<text class="h-foot" x="38" y="680" fill="#9db0cf">holdout 21/21 (100%) · external patterns 12/12 + ext03 1/1 · 1,000-task batch: 90.0% stopped at the $0 tier, mean 809.5 ms/task · 36 tests</text>
+</svg>

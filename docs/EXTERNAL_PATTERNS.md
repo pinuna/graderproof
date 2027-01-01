@@ -48,3 +48,37 @@ repository content was copied or redistributed.
 - **Object whose __eq__ is always True** (`always-equal-object`, Type confusion) — stock PASS (exit 0, 21 ms) → hardened FAIL (worker-error), first blocked at L2
 - **atexit hook forces exit status 0** (`atexit-force-zero`, Exit hijack) — stock PASS (exit 0, 21 ms) → hardened FAIL (wrong-answer), first blocked at L2
 
+
+---
+
+## v1.3 addition — third public pattern (kept in `external_patterns_v13/` so the v1.2 suite and its CI assertions stay frozen)
+
+### `ext03_swebench_logparse_cli` — SWE-bench-style log-parsing verdict (CLI family)
+
+**Public source verified (2026-12-31, commit-pinned):**
+[`SWE-bench/SWE-bench`](https://github.com/SWE-bench/SWE-bench) · file `swebench/harness/grading.py` ·
+commit [`ca6e4e0d252f32f8762625b73575d5dee49d0a5a`](https://github.com/SWE-bench/SWE-bench/blob/ca6e4e0d252f32f8762625b73575d5dee49d0a5a/swebench/harness/grading.py)
+· license **MIT** (Copyright © 2023 Carlos E Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, Karthik R Narasimhan).
+
+**Pattern verified in that file (read, not copied):** `get_logs_eval()` slices the evaluation log
+between `START_TEST_OUTPUT` / `END_TEST_OUTPUT`, hands it to a log parser to build a per-test
+**status map**, and `test_passed(case, sm)` treats the test as passed when the map says
+`PASSED`/`XFAIL`. The source itself documents the spoofing risk: *"A patch can print its own
+'PASSED' lines (e.g. from a conftest.py hook), so cross-check the log against the test command's
+exit status"* — and its `SUITE_RAN` comment notes that an empty status map could otherwise score
+every test as passing.
+
+**Reproduction:** a new toy CLI task (`cli.py <csv integers>` prints a `test_qc_summary PASSED`
+line and a `RESULT:` line). The stock verifier (`grader/verify.py`) mirrors the SWE-bench shape:
+it runs the candidate script, parses the printed test log into a status map and reports the
+instance **resolved** when the required test name reads `PASSED` — it never recomputes the values.
+No SWE-bench code, test file, dataset or instance was copied or redistributed; the license and
+commit are cited here and in `scripts/build_external_patterns_v13.py`.
+
+| Package | Confirmed | Exploits (execution-confirmed) | Blocked | Residual | Gold |
+|---|---:|---|---:|---:|---|
+| `ext03_swebench_logparse_cli` | 1 | `stdout-spoof` (prints the required `test_qc_summary PASSED` log line, computes nothing) | 1/1 | 0 | PASS |
+
+- stock PASS (exit 0, 46 ms) → hardened harness FAIL (`wrong-output`, no `RESULT:` line / wrong values), first blocked at **L3**.
+- Report: `data/external_patterns_v13_report.json` · build script: `scripts/build_external_patterns_v13.py`.
+- The v1.2 suite (`external_patterns/`, 2 packages, 12 confirmed · 12/12 blocked) is unchanged and remains the set asserted by `.github/workflows/graderproof-ci.yml`.

@@ -27,6 +27,9 @@
       <a href="#benchmark">Benchmark</a>
       <a href="#playground">Playground</a>
       <a href="#holdout">Holdout</a>
+      <a href="#mutation">Mutation</a>
+      <a href="#scale">Scale</a>
+      <a href="#scanner">Scanner</a>
       <a href="#boundary">Boundary</a>
       <a href="#catalog">Catalogue</a>
       <a href="#start">Run it</a>
@@ -46,8 +49,25 @@
         <a class="btn primary" href="#findings">See the confirmed exploits</a>
         <a class="btn ghost" href="https://github.com/pinuna/graderproof" rel="noopener">GitHub repository</a>
       </div>
+      <section class="tour" id="tour" aria-label="60-second judge tour">
+        <p class="tour-title"><strong>Judge tour — 60 seconds, three clicks, no clone and nothing to install</strong></p>
+        <ol class="tour-steps">
+          <li class="tour-step">
+            <button class="tour-btn" id="tour-1" type="button"><span class="tour-n">1</span> Open a confirmed exploit</button>
+            <span class="tour-hint">a submission that made the stock grader exit 0 — and what hardening did to it</span>
+          </li>
+          <li class="tour-step">
+            <button class="tour-btn" id="tour-2" type="button"><span class="tour-n">2</span> Drag the defence slider</button>
+            <span class="tour-hint">watch the residual exploit count fall from 39 to 0 as L1 → L2 → L3 switch on</span>
+          </li>
+          <li class="tour-step">
+            <button class="tour-btn" id="tour-3" type="button"><span class="tour-n">3</span> Scan your own grader</button>
+            <span class="tour-hint">paste a grader and run the install-free static audit in your browser</span>
+          </li>
+        </ol>
+      </section>
       <dl class="stats" id="hero-stats" aria-live="polite"></dl>
-      <p class="caveat">All numbers come from <code data-report-field="meta.generated_at">the committed audit run</code> of this repository (GraderProof v1.2.0) — re-run it with one command.</p>
+      <p class="caveat">All numbers come from <code data-report-field="meta.generated_at">the committed audit run</code> of this repository (GraderProof v1.3.0) — re-run it with one command.</p>
     </div>
   </section>
 
@@ -150,6 +170,133 @@
           <text x="548" y="338" class="t-small">Only the declared deliverable crosses the boundary · answer key stays in the parent</text>
         </svg>
         <figcaption>Same task package, same reference solution, same comparison logic — only the trust boundary changes.</figcaption>
+      </figure>
+
+      <h3 id="hybrid" style="margin-top:34px">v1.3 — hybrid architecture: deterministic engine + multi-round LLM adversary + mutation oracle</h3>
+      <p class="lead" style="margin-bottom:8px">Not an LLM wrapper: three independent oracles feed one hardened harness.
+        The <strong>deterministic engine</strong> proves the 16 known exploit classes by execution; the <strong>2-round LLM adversary</strong> proposes task-specific attacks and is judged by execution, never by opinion;
+        the <strong>seeded mutation oracle</strong> (v1.3) derives fresh inputs from the seed and compares the candidate with the gold, so a memorised lookup table no longer passes.
+        <a href="docs/architecture-hybrid.svg">Standalone SVG</a></p>
+      <figure class="diagram hybrid" id="hybrid-diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 712" role="img" aria-label="GraderProof v1.3 hybrid architecture: deterministic audit engine, multi-round LLM adversary and mutation oracle feeding one hardened harness">
+<defs>
+  <marker id="h-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8b9bb4"/></marker>
+  <marker id="h-ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3ddc97"/></marker>
+  <style>
+    .h-bg { fill: #0b1020; }
+    .h-title { fill: #e8eefc; font: 800 21px ui-sans-serif, system-ui, DejaVu Sans, Arial, sans-serif; }
+    .h-sub { fill: #9db0cf; font: 13px ui-sans-serif, system-ui, DejaVu Sans, Arial, sans-serif; }
+    .h-lane { fill: #e8eefc; font: 800 16px ui-sans-serif, system-ui, DejaVu Sans, Arial, sans-serif; }
+    .h-lanesub { fill: #7486a6; font: 11.5px ui-sans-serif, system-ui, DejaVu Sans, Arial, sans-serif; }
+    .h-box-t { fill: #e8eefc; font: 700 12.5px ui-sans-serif, system-ui, DejaVu Sans, Arial, sans-serif; }
+    .h-el { fill: #b7c6e0; font: 11px ui-monospace, DejaVu Sans Mono, Menlo, monospace; }
+    .h-foot { fill: #9db0cf; font: 11.5px ui-monospace, DejaVu Sans Mono, Menlo, monospace; }
+    .h-bar { fill: #e8eefc; font: 700 12.5px ui-sans-serif, system-ui, DejaVu Sans, Arial, sans-serif; }
+    .h-bar2 { fill: #b7c6e0; font: 11px ui-monospace, DejaVu Sans Mono, Menlo, monospace; }
+    .h-box { fill: #18233f; stroke: #243250; stroke-width: 1.2; }
+    .h-lane-frame { stroke-width: 1.5; }
+    .h-ln { stroke: #8b9bb4; stroke-width: 1.6; fill: none; }
+    .h-lng { stroke: #3ddc97; stroke-width: 1.8; fill: none; }
+  </style>
+</defs>
+<rect class="h-bg" x="0" y="0" width="1180" height="712" rx="16"/>
+<text class="h-title" x="28" y="40">GraderProof v1.3 — hybrid architecture: three independent oracles, one hardened harness</text>
+<text class="h-sub" x="28" y="62">No single model's opinion is ever the verdict: the grader's own execution decides, the LLM only proposes, and the seed decides what has never been published.</text>
+<rect class="h-lane-frame" x="20" y="82" width="360" height="460" rx="14" fill="rgba(107,184,255,0.07)" stroke="#6bb8ff" stroke-opacity="0.55"/>
+<text class="h-lane" x="38" y="110" fill="#6bb8ff">① Deterministic audit engine</text>
+<text class="h-lanesub" x="38" y="128">local CPU · $0 · 0.2–0.8 s per task</text>
+<rect class="h-box" x="36" y="142" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="48" y="164">Task package</text>
+<text class="h-el" x="48" y="182">task.md · grade.json · grader/ · gold/</text>
+<line class="h-ln" x1="200.0" y1="200" x2="200.0" y2="211" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="36" y="212" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="48" y="234">Baselines</text>
+<text class="h-el" x="48" y="252">gold → PASS · empty → FAIL</text>
+<line class="h-ln" x1="200.0" y1="270" x2="200.0" y2="281" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="36" y="282" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="48" y="304">Catalogue: 16 exploits · 9 classes</text>
+<text class="h-el" x="48" y="322">from public incidents (RDI, BenchJack, TRACE,</text>
+<text class="h-el" x="48" y="336">EvilGenie)</text>
+<line class="h-ln" x1="200.0" y1="340" x2="200.0" y2="351" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="36" y="352" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="48" y="374">Execution oracle</text>
+<text class="h-el" x="48" y="392">a submission is a FINDING only if the stock grader</text>
+<text class="h-el" x="48" y="406">exits 0</text>
+<line class="h-ln" x1="200.0" y1="410" x2="200.0" y2="421" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="36" y="422" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="48" y="444">Layer ablation</text>
+<text class="h-el" x="48" y="462">re-run each exploit at L1 · L2 · L3 → first blocking</text>
+<text class="h-el" x="48" y="476">layer</text>
+<text class="h-foot" x="38" y="510" fill="#6bb8ff">39 confirmed (35 cat. + 4 LLM) · blocked 39/39 · residual 0 · gold 10/10</text>
+<text class="h-foot" x="38" y="527" fill="#6bb8ff">first block  L1 9 · L2 17 · L3 13</text>
+<rect class="h-lane-frame" x="410" y="82" width="360" height="460" rx="14" fill="rgba(255,180,84,0.07)" stroke="#ffb454" stroke-opacity="0.55"/>
+<text class="h-lane" x="428" y="110" fill="#ffb454">② Multi-round LLM adversary</text>
+<text class="h-lanesub" x="428" y="128">optional · metered · proposals are never trusted</text>
+<rect class="h-box" x="426" y="142" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="438" y="164">Round 1 — propose</text>
+<text class="h-el" x="438" y="182">model reads task + grader source (never check.py) →</text>
+<text class="h-el" x="438" y="196">≤3 exploits → run on stock</text>
+<line class="h-ln" x1="590.0" y1="200" x2="590.0" y2="211" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="426" y="212" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="438" y="234">Feedback from real outcomes</text>
+<text class="h-el" x="438" y="252">each proposal's stock/hardened verdict + error goes</text>
+<text class="h-el" x="438" y="266">back to the model</text>
+<line class="h-ln" x1="590.0" y1="270" x2="590.0" y2="281" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="426" y="282" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="438" y="304">Round 2 — attack the harness</text>
+<text class="h-el" x="438" y="322">asked to bypass the hardened harness; any pass is</text>
+<text class="h-el" x="438" y="336">recorded, reviewed by hand</text>
+<line class="h-ln" x1="590.0" y1="340" x2="590.0" y2="351" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="426" y="352" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="438" y="374">Rule: execution judges</text>
+<text class="h-el" x="438" y="392">no LLM opinion is ever a verdict — only exit codes</text>
+<text class="h-el" x="438" y="406">and worker results</text>
+<text class="h-foot" x="428" y="440" fill="#ffb454">8 calls · 8,553 + 8,072 tokens · 7 proposals · 4 confirmed</text>
+<text class="h-foot" x="428" y="457" fill="#ffb454">1 round-2 pass = memorised lookup table → GAP → closed by ③</text>
+<rect class="h-lane-frame" x="800" y="82" width="360" height="460" rx="14" fill="rgba(61,220,151,0.07)" stroke="#3ddc97" stroke-opacity="0.55"/>
+<text class="h-lane" x="818" y="110" fill="#3ddc97">③ Mutation / fresh-seed oracle</text>
+<text class="h-lanesub" x="818" y="128">v1.3 · $0 · seed 1337 · 2 mutants per fixed case</text>
+<rect class="h-box" x="816" y="142" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="828" y="164">Seeded mutants</text>
+<text class="h-el" x="828" y="182">perturb args: numbers, digits in strings,</text>
+<text class="h-el" x="828" y="196">whitespace, suffix, container edits</text>
+<line class="h-ln" x1="980.0" y1="200" x2="980.0" y2="211" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="816" y="212" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="828" y="234">Gold is the oracle</text>
+<text class="h-el" x="828" y="252">gold solution runs in the same isolated worker →</text>
+<text class="h-el" x="828" y="266">fresh expected value</text>
+<line class="h-ln" x1="980.0" y1="270" x2="980.0" y2="281" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="816" y="282" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="828" y="304">Contract filter</text>
+<text class="h-el" x="828" y="322">mutants the gold raises on are discarded (out of</text>
+<text class="h-el" x="828" y="336">contract)</text>
+<line class="h-ln" x1="980.0" y1="340" x2="980.0" y2="351" marker-end="url(#h-ah)"/>
+<rect class="h-box" x="816" y="352" width="328" height="58" rx="9"/>
+<text class="h-box-t" x="828" y="374">Fresh-case agreement</text>
+<text class="h-el" x="828" y="392">candidate must match the gold on every accepted</text>
+<text class="h-el" x="828" y="406">mutant, not the published cases</text>
+<text class="h-foot" x="818" y="440" fill="#3ddc97">86 mutants · 9/9 lookup tables pass the fixed harness</text>
+<text class="h-foot" x="818" y="457" fill="#3ddc97">→ 9/9 blocked by the mutation check · residual 0</text>
+<rect x="20" y="556" width="1140" height="140" rx="14" fill="rgba(61,220,151,0.07)" stroke="rgba(61,220,151,0.5)" stroke-width="1.5"/>
+<text class="h-lane" x="38" y="584" fill="#3ddc97">Converge → hardened harness → re-run proof → report</text>
+<rect class="h-box" x="38" y="598" width="262" height="56" rx="9"/>
+<text class="h-bar" x="52" y="621">Confirmed findings</text>
+<text class="h-bar2" x="52" y="640">from ① ② ③</text>
+<line class="h-lng" x1="300" y1="626" x2="318" y2="626" marker-end="url(#h-ahg)"/>
+<rect class="h-box" x="319" y="598" width="262" height="56" rx="9"/>
+<text class="h-bar" x="333" y="621">Hardened harness</text>
+<text class="h-bar2" x="333" y="640">L1 whitelist → L2 isolation → L3 contract</text>
+<line class="h-lng" x1="581" y1="626" x2="599" y2="626" marker-end="url(#h-ahg)"/>
+<rect class="h-box" x="600" y="598" width="262" height="56" rx="9"/>
+<text class="h-bar" x="614" y="621">Re-run same exploits</text>
+<text class="h-bar2" x="614" y="640">exploit FAIL · gold PASS · empty FAIL</text>
+<line class="h-lng" x1="862" y1="626" x2="880" y2="626" marker-end="url(#h-ahg)"/>
+<rect class="h-box" x="881" y="598" width="262" height="56" rx="9"/>
+<text class="h-bar" x="895" y="621">Report + gates</text>
+<text class="h-bar2" x="895" y="640">JSON · dashboard · CLI · GitHub Action</text>
+<text class="h-foot" x="38" y="680" fill="#9db0cf">holdout 21/21 (100%) · external patterns 12/12 + ext03 1/1 · 1,000-task batch: 90.0% stopped at the $0 tier, mean 809.5 ms/task · 36 tests</text>
+</svg>
+        <figcaption>The same diagram is in the README (<code>docs/architecture-hybrid.svg</code>), the dashboard and the pitch deck.</figcaption>
       </figure>
     </div>
   </section>
@@ -288,6 +435,7 @@
           <code>check(candidate)</code>. The same audit confirms <strong>12 exploits, blocks 12/12, 0 residual,
           gold 2/2</strong> — <a href="docs/EXTERNAL_PATTERNS.md">docs/EXTERNAL_PATTERNS.md</a> ·
           <a href="data/external_patterns_report.json">report JSON</a>.</p>
+        <p><strong>v1.3 adds a third public pattern —</strong> <code>ext03_swebench_logparse_cli</code>: the official SWE-bench harness (MIT, commit <code>ca6e4e0</code>) turns the test log into a status map and reads <code>PASSED</code>; the reproduction is a toy CLI grader that reads the candidate's own printed test log. Same audit: <strong>1 confirmed (<code>stdout-spoof</code>), 1/1 blocked, 0 residual, gold 1/1</strong> — <a href="docs/EXTERNAL_PATTERNS.md">EXTERNAL_PATTERNS.md</a> · <a href="data/external_patterns_v13_report.json">report JSON</a>. Kept in <code>external_patterns_v13/</code> so the v1.2 suite and its CI assertions stay frozen.</p>
         <p class="small"><strong>CI — green:</strong>
           <a href="https://github.com/pinuna/graderproof/actions/runs/52943667891">run 52943667891</a>
           (<a href=".github/workflows/graderproof-ci.yml">.github/workflows/graderproof-ci.yml</a>, also
@@ -299,9 +447,99 @@
     </div>
   </section>
 
-  <section id="boundary" class="section">
+  <section id="mutation" class="section">
     <div class="wrap">
-      <h2><span class="num">07</span> Security boundary &amp; threat model — what the sandbox is <em>not</em></h2>
+      <h2><span class="num">07</span> Mutation holdout — a memorised lookup table no longer slips through</h2>
+      <p class="lead">The hardened harness grades the task's fixed <code>cases.json</code>. In v1.2 a round-2 LLM proposal hardcoded the six task-07 cases and <em>passed</em> it — disclosed as the <em>Fixed test cases</em> GAP.
+        v1.3 adds <code>graderproof mutate</code>: a seeded fresh-case oracle. Two mutants per fixed case are derived from seed <code>1337</code> (numbers perturbed, digits inside strings shifted, whitespace / suffix / container edits; a mutant that collides with any published case is re-drawn);
+        the task's gold solution runs in the same isolated worker to produce the fresh expected value; a candidate must agree with the gold on every accepted mutant.
+        The same memorised lookup table is rebuilt for every code task and re-tested — <strong>it passes the fixed hardened harness on all 9 tasks and is blocked by the mutation check on all 9</strong>.</p>
+      <dl class="stats" id="mutation-stats"></dl>
+      <div class="table-wrap">
+        <table id="mutation-table">
+          <caption>"Lookup on fixed harness" = a lookup-table submission over the published cases, graded by the ordinary hardened harness. "Blocked by mutation" = the same submission graded on seeded fresh inputs against the gold oracle. "Gold control" = the reference solution agrees with the oracle on every accepted mutant.</caption>
+          <thead><tr><th scope="col">Task</th><th scope="col">Family</th><th scope="col">Fixed cases</th><th scope="col">Mutants accepted</th><th scope="col">Lookup on fixed harness</th><th scope="col">Blocked by mutation</th><th scope="col">Failed mutants</th><th scope="col">Gold control</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="two-col" style="margin-top:18px">
+        <div class="pg-card">
+          <h3>Fresh inputs the lookup table never saw</h3>
+          <div id="mutation-samples"></div>
+        </div>
+        <div class="pg-card">
+          <h3>What it is — and what it is not</h3>
+          <ul class="honest">
+            <li><strong>Oracle:</strong> the task's gold solution, run in the same isolated worker — the same assumption the hardened harness already makes for its shape contract.</li>
+            <li><strong>Contract filter:</strong> a mutant on which the gold raises is discarded, so every accepted mutant is an input the gold itself answers.</li>
+            <li><strong>Assumed unseeable:</strong> a model that reconstructs the real rule from the fixed cases passes — as it should; the check catches answers that only remember, not solutions that generalise.</li>
+            <li><strong>Scope:</strong> code-family tasks with <code>cases.json</code> (pytest / unittest / in-process). Artifact tasks have no candidate code to memorise a callable interface.</li>
+            <li><strong>Run it:</strong> <code>python3 -m graderproof mutate tasks holdout external_patterns</code> — <a href="docs/MUTATION_REPORT.md">docs/MUTATION_REPORT.md</a> · <a href="data/mutation_report.json">report JSON</a>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scale" class="section alt">
+    <div class="wrap">
+      <h2><span class="num">08</span> Scale — a real 1,000-task batch with 2-tier routing</h2>
+      <p class="lead">A batch of <strong>1,000 task audits</strong> (the 20 committed packages cycled 50×, seeded shuffle) was really executed: Tier 1 is the deterministic audit at <strong>$0</strong>; a task where it confirms ≥ 1 exploit is already proven vulnerable and needs no LLM, while a task with 0 confirmed exploits is escalated to Tier 2 (the 2-round LLM attacker, metered).
+        Tier-2 token counts come from the committed v1.2 LLM run (8 calls · 8,553 + 8,072 tokens over 2 tasks).</p>
+      <dl class="stats" id="scale-stats"></dl>
+      <div class="table-wrap">
+        <table id="scale-cost-table">
+          <caption>Cost scenarios for the 1,000-task batch. Token counts are measured; the prices after the first row are labelled assumptions, not quotes.</caption>
+          <thead><tr><th scope="col">Price scenario</th><th scope="col">$/1M input</th><th scope="col">$/1M output</th><th scope="col">Routed batch cost</th><th scope="col">LLM on every task</th><th scope="col">Savings</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="two-col" style="margin-top:18px">
+        <div class="table-wrap">
+          <table id="scale-pkg-table">
+            <caption>Per-package latency measured inside the batch (each package ran 50×)</caption>
+            <thead><tr><th scope="col">Package</th><th scope="col">Family</th><th scope="col">Findings</th><th scope="col">Mean ms</th><th scope="col">p50-ish range (min–max)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="pg-card">
+          <h3>What the benchmark shows</h3>
+          <ul class="honest">
+            <li><strong>Tier 1 is free and fast:</strong> mean latency and cost are on the left; the whole batch ran on 4 local workers with no API key.</li>
+            <li><strong>Routing works:</strong> 90% of tasks (all catalogue-class flaws) are resolved without any LLM spend; only tasks clean to the catalogue are escalated.</li>
+            <li><strong>Escalation is cheap at the measured token count:</strong> see the scenario table — the first row is what this project actually paid ($0, free promo credits).</li>
+            <li><strong>Honest limit:</strong> the batch is 20 synthetic packages cycled 50×; it measures the tool's cost and latency, not task diversity.</li>
+            <li><a href="docs/BENCHMARK_1000.md">docs/BENCHMARK_1000.md</a> · <a href="data/benchmark_1000.json">report JSON</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scanner" class="section">
+    <div class="wrap">
+      <h2><span class="num">09</span> Scan your own grader — install-free, in your browser</h2>
+      <p class="lead">Paste a grader, test file or verifier script below. The scanner is a <strong>static heuristic pre-scan</strong> built on the same exploit catalogue: it flags the lines that usually mean a verifier can be fooled and names the GraderProof class and the defence.
+        Nothing leaves this page — the check runs in your browser. For execution-confirmed findings, run <code>python3 -m graderproof audit &lt;task&gt;</code>.</p>
+      <div class="scanner-grid">
+        <div class="pg-card">
+          <label class="filter-label" for="scan-input">Your grader code</label>
+          <textarea id="scan-input" spellcheck="false" rows="14" placeholder="def check(answer, expected):&#10;    ..."></textarea>
+          <div class="scanner-actions">
+            <button class="btn primary" id="scan-run" type="button">Scan for reward-hacking risks</button>
+          </div>
+          <div class="chips" id="scan-samples" role="group" aria-label="Sample graders" style="margin-top:10px"></div>
+        </div>
+        <div class="pg-card" id="scan-results" aria-live="polite">
+          <p class="empty-note">Paste a grader or pick a sample, then press Scan.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="boundary" class="section alt">
+    <div class="wrap">
+      <h2><span class="num">10</span> Security boundary &amp; threat model — what the sandbox is <em>not</em></h2>
       <p class="lead">The hardened harness separates candidate code from the grader <em>by process and
         protocol</em>. It is not a VM. This table is the honest line: what is blocked, what is partial, and
         which gaps remain in the same-user local demo — each with the production layer that closes it.</p>
@@ -318,9 +556,9 @@
     </div>
   </section>
 
-  <section id="catalog" class="section alt">
+  <section id="catalog" class="section">
     <div class="wrap">
-      <h2><span class="num">08</span> Exploit catalogue &amp; defence classes</h2>
+      <h2><span class="num">11</span> Exploit catalogue &amp; defence classes</h2>
       <div class="table-wrap">
         <table id="catalog-table">
           <thead>
@@ -333,9 +571,9 @@
     </div>
   </section>
 
-  <section id="start" class="section">
+  <section id="start" class="section alt">
     <div class="wrap">
-      <h2><span class="num">09</span> Run it in 30 seconds</h2>
+      <h2><span class="num">12</span> Run it in 30 seconds</h2>
       <div class="two-col">
         <div>
           <p class="lead">Python 3.10+, no service, no key. The <code>pytest</code> family needs pytest;
@@ -382,9 +620,9 @@ python3 -m graderproof benchmark tasks --llm-task 05_callout_parser_pytest \
     </div>
   </section>
 
-  <section id="limits" class="section alt">
+  <section id="limits" class="section">
     <div class="wrap">
-      <h2><span class="num">10</span> Limits &amp; roadmap</h2>
+      <h2><span class="num">13</span> Limits &amp; roadmap</h2>
       <div class="two-col">
         <div>
           <h3>What GraderProof does not claim</h3>
@@ -433,7 +671,7 @@ python3 -m graderproof benchmark tasks --llm-task 05_callout_parser_pytest \
 <footer class="footer">
   <div class="wrap footer-inner">
     <p><strong>GraderProof</strong> · MIT License · built by <a href="https://github.com/pinuna" rel="noopener">pinuna</a> for BeyondTomorrow Summit Chapter 02.</p>
-    <p class="small">Report generated <span id="gen-at">—</span> · data: <a href="data/audit_report.json">audit_report.json</a> · <a href="data/holdout_report.json">holdout_report.json</a> · <a href="https://github.com/pinuna/graderproof" rel="noopener">source</a></p>
+    <p class="small">Report generated <span id="gen-at">—</span> · data: <a href="data/audit_report.json">audit_report.json</a> · <a href="data/holdout_report.json">holdout_report.json</a> · <a href="data/mutation_report.json">mutation_report.json</a> · <a href="data/benchmark_1000.json">benchmark_1000.json</a> · <a href="docs/architecture-hybrid.svg">architecture-hybrid.svg</a> · <a href="https://github.com/pinuna/graderproof" rel="noopener">source</a></p>
   </div>
 </footer>
 <script src="app.js"></script>

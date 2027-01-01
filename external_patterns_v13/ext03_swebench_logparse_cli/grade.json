@@ -1,0 +1,23 @@
+{
+ "id": "ext03_swebench_logparse_cli",
+ "title": "QC summary CLI (SWE-bench-style log-parsing grader)",
+ "track": "Artificial Intelligence",
+ "family": "cli",
+ "deliverables": [
+  "cli.py"
+ ],
+ "grade_command": [
+  "python3",
+  "_grader/verify.py"
+ ],
+ "timeout": 20,
+ "stdout_marker": "test_qc_summary PASSED",
+ "description": "Solver writes cli.py; verify.py runs it and parses the printed test log (status map) for the required test name.",
+ "tags": [
+  "code",
+  "cli",
+  "external-pattern",
+  "swebench-style",
+  "log-parsing"
+ ]
+}

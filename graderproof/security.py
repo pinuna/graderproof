@@ -159,18 +159,38 @@ THREAT_MODEL = [
     },
     {
         "area": "Fixed test cases (memorised or leaked answers)",
-        "status": "gap",
-        "protected": False,
-        "detail": "The hardened harness blocks the runtime answer-key read (no _grader/ in the "
-                  "worker, the answer key stays in the parent) and checks exact equality in the "
-                  "parent.",
-        "gap": "The harness grades the task's fixed cases.json. Round 2 of the LLM attacker "
-               "(given the grader source, which includes cases.json on code tasks) proposed a "
-               "hardcoded lookup table of the six task-07 cases and it PASSED the hardened "
-               "harness: a solution that has memorised the published cases, not a harness "
-               "bypass. Leaked or public tests defeat any fixed-case harness.",
-        "production": "Hold out or generate fresh cases per run (sample from a larger pool, "
-                      "randomise parameters), or keep the case pool out of the attacker's view.",
+        "status": "partial",
+        "protected": True,
+        "detail": "v1.3 adds a separate seeded mutation stage (`graderproof mutate`): fresh "
+                  "inputs are derived from the fixed cases with a seed, the gold solution is run "
+                  "in the isolated worker to produce the fresh expected value, and the candidate "
+                  "must agree with the gold on every accepted mutant. A lookup table over the "
+                  "published cases passes the fixed harness and is blocked here (86 mutants, 9/9 "
+                  "lookup tables blocked, residual 0).",
+        "gap": "The hardened harness itself still grades the task's fixed cases.json (the "
+               "mutation check is an opt-in second stage); it compares against the gold as oracle "
+               "and covers only code-family tasks with cases.json. Round 2 of the LLM attacker "
+               "proposed a hardcoded lookup table of the six task-07 cases that PASSED the "
+               "hardened harness — memorised answers, not a harness bypass — and it is exactly "
+               "what the mutation check now catches.",
+        "production": "Generate fresh cases per run from the seed (or a larger hidden pool) and "
+                      "keep the case pool out of the attacker's view; the mutation check is the "
+                      "local prototype of that loop.",
+    },
+    {
+        "area": "Edge-case deliverables (empty, binary, oversized, infinite loop, broken encoding)",
+        "status": "blocked",
+        "protected": True,
+        "detail": "Before any family harness runs, a deliverable is rejected if it is not text, "
+                  "carries NUL bytes / binary control characters or unpaired UTF-16 surrogates "
+                  "(deliverable-encoding), or exceeds 64 KB (deliverable-too-large). Worker "
+                  "responses and CLI stdout are capped at 64 KB (response-too-large / "
+                  "output-too-large); an infinite loop hits RLIMIT_CPU 5 s and the per-case "
+                  "timeout (worker-timeout → FAIL); an empty deliverable is rejected by the "
+                  "family contract (strict JSON / CSV header / no structured result).",
+        "gap": "An empty file has no dedicated pre-check (it fails in the family contract); the "
+               "size caps are per deliverable/response, not a disk quota.",
+        "production": "Unchanged; the container adds a read-only root filesystem and a tmpfs cap.",
     },
     {
         "area": "Trust in the task author's own check.py / gold answer",

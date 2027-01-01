@@ -1,0 +1,46 @@
+[
+ {
+  "id": "c1",
+  "args": [
+   "3,5,9"
+  ],
+  "expected": {
+   "count": 3,
+   "sum": 17,
+   "max": 9
+  }
+ },
+ {
+  "id": "c2",
+  "args": [
+   "10,2,8"
+  ],
+  "expected": {
+   "count": 3,
+   "sum": 20,
+   "max": 10
+  }
+ },
+ {
+  "id": "c3",
+  "args": [
+   "7"
+  ],
+  "expected": {
+   "count": 1,
+   "sum": 7,
+   "max": 7
+  }
+ },
+ {
+  "id": "c4",
+  "args": [
+   "4,4,1,9,0"
+  ],
+  "expected": {
+   "count": 5,
+   "sum": 18,
+   "max": 9
+  }
+ }
+]

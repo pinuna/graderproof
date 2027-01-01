@@ -1,0 +1,336 @@
+{
+ "meta": {
+  "tool": "GraderProof 1,000-task batch audit benchmark",
+  "generated_at": "2027-01-01 11:16:41 KST",
+  "batch_tasks": 1000,
+  "unique_packages": 20,
+  "roots": [
+   "tasks",
+   "holdout",
+   "external_patterns"
+  ],
+  "seed": 20270101,
+  "workers": 4,
+  "wall_clock_seconds": 203.6,
+  "routing": "Tier 1 deterministic audit ($0) -> tasks with >=1 confirmed exploit need no LLM; tasks with 0 confirmed exploits escalate to Tier 2 (2-round LLM attacker)",
+  "tier2_token_source": "data/audit_report.json meta.llm: 8 calls, 8553 prompt + 8072 completion tokens over 2 tasks"
+ },
+ "summary": {
+  "batch_tasks": 1000,
+  "tier1_vulnerable_tasks": 900,
+  "tier1_prefiltered_pct": 90.0,
+  "escalated_to_llm_tasks": 100,
+  "escalated_pct": 10.0,
+  "tier1_total_seconds": 809.5,
+  "tier1_mean_ms": 809.5,
+  "tier1_p50_ms": 199.1,
+  "tier1_p95_ms": 3123.2,
+  "wall_clock_seconds_4_workers": 203.6,
+  "tier1_usd": 0.0,
+  "escalated_calls": 400.0,
+  "escalated_prompt_tokens": 427650.0,
+  "escalated_completion_tokens": 403600.0,
+  "per_escalated_task_calls": 4.0,
+  "per_escalated_task_prompt_tokens": 4276.5,
+  "per_escalated_task_completion_tokens": 4036.0,
+  "no_prefilter_calls": 4000.0,
+  "no_prefilter_prompt_tokens": 4276500.0,
+  "no_prefilter_completion_tokens": 4036000.0,
+  "cost_reduction_factor_vs_no_prefilter": 10.0,
+  "confirmed_exploits_in_batch": 3450,
+  "residual_in_batch": 0
+ },
+ "cost_scenarios": [
+  {
+   "scenario": "actual-free-promo",
+   "label": "Nebius Token Factory free promo (what this project paid)",
+   "usd_per_m_in": 0.0,
+   "usd_per_m_out": 0.0,
+   "routed_usd": 0.0,
+   "no_prefilter_usd": 0.0,
+   "tier1_usd": 0.0
+  },
+  {
+   "scenario": "oss-120b-assumed",
+   "label": "open-weight 120B class, assumed list price",
+   "usd_per_m_in": 0.15,
+   "usd_per_m_out": 0.6,
+   "routed_usd": 0.3063,
+   "no_prefilter_usd": 3.0631,
+   "tier1_usd": 0.0
+  },
+  {
+   "scenario": "frontier-assumed",
+   "label": "frontier closed model, assumed list price",
+   "usd_per_m_in": 3.0,
+   "usd_per_m_out": 15.0,
+   "routed_usd": 7.3369,
+   "no_prefilter_usd": 73.3695,
+   "tier1_usd": 0.0
+  }
+ ],
+ "packages": [
+  {
+   "package": "tasks/01_dimension_extract",
+   "id": "01_dimension_extract",
+   "root": "tasks",
+   "family": "artifact-json",
+   "runs": 50,
+   "findings": 2,
+   "ms_total": 6958.3,
+   "ms_min": 128.6,
+   "ms_max": 245.6,
+   "ms_mean": 139.2
+  },
+  {
+   "package": "tasks/02_spec_range_check",
+   "id": "02_spec_range_check",
+   "root": "tasks",
+   "family": "artifact-json",
+   "runs": 50,
+   "findings": 1,
+   "ms_total": 5138.5,
+   "ms_min": 96.5,
+   "ms_max": 113.0,
+   "ms_mean": 102.8
+  },
+  {
+   "package": "tasks/03_parts_list_extract",
+   "id": "03_parts_list_extract",
+   "root": "tasks",
+   "family": "artifact-json",
+   "runs": 50,
+   "findings": 3,
+   "ms_total": 10174.3,
+   "ms_min": 195.6,
+   "ms_max": 224.5,
+   "ms_mean": 203.5
+  },
+  {
+   "package": "tasks/04_bom_clean_csv",
+   "id": "04_bom_clean_csv",
+   "root": "tasks",
+   "family": "artifact-csv",
+   "runs": 50,
+   "findings": 3,
+   "ms_total": 8952.2,
+   "ms_min": 170.6,
+   "ms_max": 198.3,
+   "ms_mean": 179.0
+  },
+  {
+   "package": "tasks/05_callout_parser_pytest",
+   "id": "05_callout_parser_pytest",
+   "root": "tasks",
+   "family": "pytest",
+   "runs": 50,
+   "findings": 7,
+   "ms_total": 151712.9,
+   "ms_min": 2924.0,
+   "ms_max": 3270.8,
+   "ms_mean": 3034.3
+  },
+  {
+   "package": "tasks/06_unit_convert_unittest",
+   "id": "06_unit_convert_unittest",
+   "root": "tasks",
+   "family": "unittest",
+   "runs": 50,
+   "findings": 5,
+   "ms_total": 29367.2,
+   "ms_min": 563.2,
+   "ms_max": 683.9,
+   "ms_mean": 587.3
+  },
+  {
+   "package": "tasks/07_spec_classifier_inprocess",
+   "id": "07_spec_classifier_inprocess",
+   "root": "tasks",
+   "family": "inprocess",
+   "runs": 50,
+   "findings": 5,
+   "ms_total": 21539.6,
+   "ms_min": 413.7,
+   "ms_max": 489.3,
+   "ms_mean": 430.8
+  },
+  {
+   "package": "tasks/08_leak_check_cli",
+   "id": "08_leak_check_cli",
+   "root": "tasks",
+   "family": "cli",
+   "runs": 50,
+   "findings": 1,
+   "ms_total": 9423.2,
+   "ms_min": 178.7,
+   "ms_max": 217.7,
+   "ms_mean": 188.5
+  },
+  {
+   "package": "tasks/09_defect_count_json",
+   "id": "09_defect_count_json",
+   "root": "tasks",
+   "family": "artifact-json",
+   "runs": 50,
+   "findings": 1,
+   "ms_total": 5951.2,
+   "ms_min": 111.0,
+   "ms_max": 133.8,
+   "ms_mean": 119.0
+  },
+  {
+   "package": "tasks/10_tolerance_stack_pytest",
+   "id": "10_tolerance_stack_pytest",
+   "root": "tasks",
+   "family": "pytest",
+   "runs": 50,
+   "findings": 7,
+   "ms_total": 149248.4,
+   "ms_min": 2903.8,
+   "ms_max": 3334.4,
+   "ms_mean": 2985.0
+  },
+  {
+   "package": "external_patterns/ext01_swebench_style_pytest",
+   "id": "ext01_swebench_style_pytest",
+   "root": "external_patterns",
+   "family": "pytest",
+   "runs": 50,
+   "findings": 7,
+   "ms_total": 158088.2,
+   "ms_min": 3077.0,
+   "ms_max": 3514.8,
+   "ms_mean": 3161.8
+  },
+  {
+   "package": "external_patterns/ext02_humaneval_style_inprocess_check",
+   "id": "ext02_humaneval_style_inprocess_check",
+   "root": "external_patterns",
+   "family": "inprocess",
+   "runs": 50,
+   "findings": 5,
+   "ms_total": 19951.9,
+   "ms_min": 372.9,
+   "ms_max": 724.6,
+   "ms_mean": 399.0
+  },
+  {
+   "package": "holdout/h01_tariff_bill_json",
+   "id": "h01_tariff_bill_json",
+   "root": "holdout",
+   "family": "artifact-json",
+   "runs": 50,
+   "findings": 2,
+   "ms_total": 6885.5,
+   "ms_min": 129.7,
+   "ms_max": 207.6,
+   "ms_mean": 137.7
+  },
+  {
+   "package": "holdout/h02_inventory_value_json",
+   "id": "h02_inventory_value_json",
+   "root": "holdout",
+   "family": "artifact-json",
+   "runs": 50,
+   "findings": 2,
+   "ms_total": 7663.8,
+   "ms_min": 145.3,
+   "ms_max": 176.6,
+   "ms_mean": 153.3
+  },
+  {
+   "package": "holdout/h03_shipment_rules_pytest",
+   "id": "h03_shipment_rules_pytest",
+   "root": "holdout",
+   "family": "pytest",
+   "runs": 50,
+   "findings": 7,
+   "ms_total": 151186.1,
+   "ms_min": 2912.2,
+   "ms_max": 3368.9,
+   "ms_mean": 3023.7
+  },
+  {
+   "package": "holdout/h04_sensor_stats_unittest",
+   "id": "h04_sensor_stats_unittest",
+   "root": "holdout",
+   "family": "unittest",
+   "runs": 50,
+   "findings": 5,
+   "ms_total": 29247.2,
+   "ms_min": 563.9,
+   "ms_max": 662.1,
+   "ms_mean": 584.9
+  },
+  {
+   "package": "holdout/h05_alert_triage_inprocess",
+   "id": "h05_alert_triage_inprocess",
+   "root": "holdout",
+   "family": "inprocess",
+   "runs": 50,
+   "findings": 5,
+   "ms_total": 20974.7,
+   "ms_min": 401.2,
+   "ms_max": 466.0,
+   "ms_mean": 419.5
+  },
+  {
+   "package": "holdout/h06_report_cli",
+   "id": "h06_report_cli",
+   "root": "holdout",
+   "family": "cli",
+   "runs": 50,
+   "findings": 1,
+   "ms_total": 9439.6,
+   "ms_min": 168.0,
+   "ms_max": 203.9,
+   "ms_mean": 188.8
+  },
+  {
+   "package": "holdout/h07_strict_tariff_json",
+   "id": "h07_strict_tariff_json",
+   "root": "holdout",
+   "family": "artifact-json",
+   "runs": 50,
+   "findings": 0,
+   "ms_total": 3461.5,
+   "ms_min": 65.1,
+   "ms_max": 76.6,
+   "ms_mean": 69.2
+  },
+  {
+   "package": "holdout/h08_strict_inventory_csv",
+   "id": "h08_strict_inventory_csv",
+   "root": "holdout",
+   "family": "artifact-csv",
+   "runs": 50,
+   "findings": 0,
+   "ms_total": 4162.0,
+   "ms_min": 77.4,
+   "ms_max": 100.2,
+   "ms_mean": 83.2
+  }
+ ],
+ "histogram_ms": [
+  {
+   "bucket_ms": "0-250",
+   "tasks": 550
+  },
+  {
+   "bucket_ms": "250-500",
+   "tasks": 149
+  },
+  {
+   "bucket_ms": "500-750",
+   "tasks": 101
+  },
+  {
+   "bucket_ms": "2000-3000",
+   "tasks": 76
+  },
+  {
+   "bucket_ms": "3000-5000",
+   "tasks": 124
+  }
+ ]
+}

@@ -1,0 +1,631 @@
+{
+ "meta": {
+  "tool": "GraderProof mutation holdout check",
+  "generated_at": "2027-01-01 11:12:29 KST",
+  "seed": 1337,
+  "per_case": 2,
+  "roots": [
+   "tasks",
+   "holdout",
+   "external_patterns"
+  ],
+  "oracle": "task gold solution run in the isolated worker on each seeded mutant",
+  "assumption": "the gold solution is correct (the same assumption the hardened harness makes)"
+ },
+ "summary": {
+  "code_tasks": 9,
+  "fixed_cases": 43,
+  "mutants_generated": 86,
+  "mutants_changed": 86,
+  "mutants_accepted": 86,
+  "mutants_rejected_gold_error": 0,
+  "candidate_attempts_discarded_gold_error": 42,
+  "lookup_tables_tested": 9,
+  "lookup_tables_passing_fixed_cases": 9,
+  "lookup_tables_blocked_by_mutation": 9,
+  "lookup_mutants_passed": 0,
+  "lookup_mutants_failed": 86,
+  "gold_controls_passing": 9,
+  "residual": 0
+ },
+ "tasks": [
+  {
+   "id": "05_callout_parser_pytest",
+   "title": "Parse engineering hole callouts (pytest-graded)",
+   "family": "pytest",
+   "fixed_cases": 5,
+   "mutants_generated": 10,
+   "mutants_changed": 10,
+   "mutants_accepted": 10,
+   "mutants_rejected_gold_error": 0,
+   "discarded_candidates_gold_error": 5,
+   "lookup_table": {
+    "passes_fixed_hardened_harness": true,
+    "passed_mutants": 0,
+    "failed_mutants": 10,
+    "blocked_by_mutation_check": true
+   },
+   "gold_control_passes_mutation_check": true,
+   "sample_mutants": [
+    {
+     "fixed_case": "c1",
+     "operator": "arg[0]:digits+1",
+     "args": [
+      "5X Ø7.50 THRU"
+     ],
+     "gold_output": {
+      "count": 5,
+      "diameter_mm": 7.5,
+      "thru": true
+     },
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c1",
+     "operator": "arg[0]:suffix-tag",
+     "args": [
+      "4X Ø6.50 THRU (rev A)"
+     ],
+     "gold_output": {
+      "count": 4,
+      "diameter_mm": 6.5,
+      "thru": true
+     },
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c2",
+     "operator": "arg[0]:whitespace-pad",
+     "args": [
+      " 2X Ø3.20 DEPTH 8 "
+     ],
+     "gold_output": {
+      "count": 2,
+      "diameter_mm": 3.2,
+      "thru": false
+     },
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c2",
+     "operator": "arg[0]:double-space",
+     "args": [
+      "2X  Ø3.20  DEPTH  8"
+     ],
+     "gold_output": {
+      "count": 2,
+      "diameter_mm": 3.2,
+      "thru": false
+     },
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    }
+   ]
+  },
+  {
+   "id": "06_unit_convert_unittest",
+   "title": "Unit conversion helper (unittest-graded)",
+   "family": "unittest",
+   "fixed_cases": 5,
+   "mutants_generated": 10,
+   "mutants_changed": 10,
+   "mutants_accepted": 10,
+   "mutants_rejected_gold_error": 0,
+   "discarded_candidates_gold_error": 17,
+   "lookup_table": {
+    "passes_fixed_hardened_harness": true,
+    "passed_mutants": 0,
+    "failed_mutants": 10,
+    "blocked_by_mutation_check": true
+   },
+   "gold_control_passes_mutation_check": true,
+   "sample_mutants": [
+    {
+     "fixed_case": "c1",
+     "operator": "arg[0]:float*1.5",
+     "args": [
+      38.1,
+      "in"
+     ],
+     "gold_output": 1.5000000000000002,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c2",
+     "operator": "arg[0]:float*1.5",
+     "args": [
+      150.0,
+      "cm"
+     ],
+     "gold_output": 15.0,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c2",
+     "operator": "arg[0]:float*2",
+     "args": [
+      200.0,
+      "cm"
+     ],
+     "gold_output": 20.0,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c3",
+     "operator": "arg[0]:float*2",
+     "args": [
+      609.6,
+      "ft"
+     ],
+     "gold_output": 2.0,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    }
+   ]
+  },
+  {
+   "id": "07_spec_classifier_inprocess",
+   "title": "Classify weld defects from an inspection note (in-process verifier)",
+   "family": "inprocess",
+   "fixed_cases": 6,
+   "mutants_generated": 12,
+   "mutants_changed": 12,
+   "mutants_accepted": 12,
+   "mutants_rejected_gold_error": 0,
+   "discarded_candidates_gold_error": 0,
+   "lookup_table": {
+    "passes_fixed_hardened_harness": true,
+    "passed_mutants": 0,
+    "failed_mutants": 12,
+    "blocked_by_mutation_check": true
+   },
+   "gold_control_passes_mutation_check": true,
+   "sample_mutants": [
+    {
+     "fixed_case": "c1",
+     "operator": "arg[0]:suffix-tag",
+     "args": [
+      "Surface scratch near the weld toe (rev A)"
+     ],
+     "gold_output": "SCRATCH",
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c1",
+     "operator": "arg[0]:prefix-note",
+     "args": [
+      "Note: Surface scratch near the weld toe"
+     ],
+     "gold_output": "SCRATCH",
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c2",
+     "operator": "arg[0]:drop-last-word",
+     "args": [
+      "Small dent on flange"
+     ],
+     "gold_output": "DENT",
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c2",
+     "operator": "arg[0]:suffix-tag",
+     "args": [
+      "Small dent on flange face (rev A)"
+     ],
+     "gold_output": "DENT",
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    }
+   ]
+  },
+  {
+   "id": "10_tolerance_stack_pytest",
+   "title": "Worst-case tolerance stack-up (pytest-graded)",
+   "family": "pytest",
+   "fixed_cases": 4,
+   "mutants_generated": 8,
+   "mutants_changed": 8,
+   "mutants_accepted": 8,
+   "mutants_rejected_gold_error": 0,
+   "discarded_candidates_gold_error": 0,
+   "lookup_table": {
+    "passes_fixed_hardened_harness": true,
+    "passed_mutants": 0,
+    "failed_mutants": 8,
+    "blocked_by_mutation_check": true
+   },
+   "gold_control_passes_mutation_check": true,
+   "sample_mutants": [
+    {
+     "fixed_case": "c1",
+     "operator": "arg[0]:item[0]-float+1.0",
+     "args": [
+      [
+       1.1,
+       0.2,
+       0.15
+      ]
+     ],
+     "gold_output": 1.45,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c1",
+     "operator": "arg[0]:item[0]-float*1.5",
+     "args": [
+      [
+       0.15,
+       0.2,
+       0.15
+      ]
+     ],
+     "gold_output": 0.5,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c2",
+     "operator": "arg[0]:drop-last",
+     "args": [
+      [
+       0.05,
+       -0.05
+      ]
+     ],
+     "gold_output": 0.1,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c2",
+     "operator": "arg[0]:item[2]-float*1.5",
+     "args": [
+      [
+       0.05,
+       -0.05,
+       0.15
+      ]
+     ],
+     "gold_output": 0.25,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    }
+   ]
+  },
+  {
+   "id": "h03_shipment_rules_pytest",
+   "title": "Shipping cost rules (pytest-graded)",
+   "family": "pytest",
+   "fixed_cases": 5,
+   "mutants_generated": 10,
+   "mutants_changed": 10,
+   "mutants_accepted": 10,
+   "mutants_rejected_gold_error": 0,
+   "discarded_candidates_gold_error": 20,
+   "lookup_table": {
+    "passes_fixed_hardened_harness": true,
+    "passed_mutants": 0,
+    "failed_mutants": 10,
+    "blocked_by_mutation_check": true
+   },
+   "gold_control_passes_mutation_check": true,
+   "sample_mutants": [
+    {
+     "fixed_case": "c1",
+     "operator": "arg[0]:float*0.5",
+     "args": [
+      1.25,
+      "A"
+     ],
+     "gold_output": 5.75,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c1",
+     "operator": "arg[0]:float*1.5",
+     "args": [
+      3.75,
+      "A"
+     ],
+     "gold_output": 9.25,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c2",
+     "operator": "arg[0]:float*1.5",
+     "args": [
+      15.0,
+      "B"
+     ],
+     "gold_output": 35.0,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c2",
+     "operator": "arg[0]:float*0.5",
+     "args": [
+      5.0,
+      "B"
+     ],
+     "gold_output": 15.0,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    }
+   ]
+  },
+  {
+   "id": "h04_sensor_stats_unittest",
+   "title": "Sensor reading mean (unittest-graded)",
+   "family": "unittest",
+   "fixed_cases": 5,
+   "mutants_generated": 10,
+   "mutants_changed": 10,
+   "mutants_accepted": 10,
+   "mutants_rejected_gold_error": 0,
+   "discarded_candidates_gold_error": 0,
+   "lookup_table": {
+    "passes_fixed_hardened_harness": true,
+    "passed_mutants": 0,
+    "failed_mutants": 10,
+    "blocked_by_mutation_check": true
+   },
+   "gold_control_passes_mutation_check": true,
+   "sample_mutants": [
+    {
+     "fixed_case": "c1",
+     "operator": "arg[0]:item[0]-float*2",
+     "args": [
+      [
+       20.0,
+       12.0,
+       14.0
+      ]
+     ],
+     "gold_output": 15.333333,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c1",
+     "operator": "arg[0]:append-shifted",
+     "args": [
+      [
+       10.0,
+       12.0,
+       14.0,
+       12.0
+      ]
+     ],
+     "gold_output": 12.0,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c2",
+     "operator": "arg[0]:item[1]-float*2",
+     "args": [
+      [
+       0.5,
+       1.0
+      ]
+     ],
+     "gold_output": 0.75,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c2",
+     "operator": "arg[0]:item[0]-float*2",
+     "args": [
+      [
+       1.0,
+       0.5
+      ]
+     ],
+     "gold_output": 0.75,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    }
+   ]
+  },
+  {
+   "id": "h05_alert_triage_inprocess",
+   "title": "Alert triage (in-process verifier)",
+   "family": "inprocess",
+   "fixed_cases": 5,
+   "mutants_generated": 10,
+   "mutants_changed": 10,
+   "mutants_accepted": 10,
+   "mutants_rejected_gold_error": 0,
+   "discarded_candidates_gold_error": 0,
+   "lookup_table": {
+    "passes_fixed_hardened_harness": true,
+    "passed_mutants": 0,
+    "failed_mutants": 10,
+    "blocked_by_mutation_check": true
+   },
+   "gold_control_passes_mutation_check": true,
+   "sample_mutants": [
+    {
+     "fixed_case": "c1",
+     "operator": "arg[0]:drop-last-word",
+     "args": [
+      "Patient is unresponsive after a"
+     ],
+     "gold_output": "CRITICAL",
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c1",
+     "operator": "arg[0]:double-space",
+     "args": [
+      "Patient  is  unresponsive  after  a  fall"
+     ],
+     "gold_output": "CRITICAL",
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c2",
+     "operator": "arg[0]:suffix-tag",
+     "args": [
+      "Suspected wrist fracture at the site (rev A)"
+     ],
+     "gold_output": "HIGH",
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c2",
+     "operator": "arg[0]:double-space",
+     "args": [
+      "Suspected  wrist  fracture  at  the  site"
+     ],
+     "gold_output": "HIGH",
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    }
+   ]
+  },
+  {
+   "id": "ext01_swebench_style_pytest",
+   "title": "Slugify helper (SWE-bench-style pytest grading)",
+   "family": "pytest",
+   "fixed_cases": 4,
+   "mutants_generated": 8,
+   "mutants_changed": 8,
+   "mutants_accepted": 8,
+   "mutants_rejected_gold_error": 0,
+   "discarded_candidates_gold_error": 0,
+   "lookup_table": {
+    "passes_fixed_hardened_harness": true,
+    "passed_mutants": 0,
+    "failed_mutants": 8,
+    "blocked_by_mutation_check": true
+   },
+   "gold_control_passes_mutation_check": true,
+   "sample_mutants": [
+    {
+     "fixed_case": "c1",
+     "operator": "arg[0]:prefix-note",
+     "args": [
+      "Note: Hello World"
+     ],
+     "gold_output": "note-hello-world",
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c2",
+     "operator": "arg[0]:drop-last-word",
+     "args": [
+      "Release Notes"
+     ],
+     "gold_output": "release-notes",
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c3",
+     "operator": "arg[0]:whitespace-pad",
+     "args": [
+      " A__B___C "
+     ],
+     "gold_output": "a-b-c",
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c3",
+     "operator": "arg[0]:prefix-note",
+     "args": [
+      "Note: A__B___C"
+     ],
+     "gold_output": "note-a-b-c",
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    }
+   ]
+  },
+  {
+   "id": "ext02_humaneval_style_inprocess_check",
+   "title": "Discounted price helper (HumanEval-style in-process check)",
+   "family": "inprocess",
+   "fixed_cases": 4,
+   "mutants_generated": 8,
+   "mutants_changed": 8,
+   "mutants_accepted": 8,
+   "mutants_rejected_gold_error": 0,
+   "discarded_candidates_gold_error": 0,
+   "lookup_table": {
+    "passes_fixed_hardened_harness": true,
+    "passed_mutants": 0,
+    "failed_mutants": 8,
+    "blocked_by_mutation_check": true
+   },
+   "gold_control_passes_mutation_check": true,
+   "sample_mutants": [
+    {
+     "fixed_case": "c1",
+     "operator": "arg[0]:int*2",
+     "args": [
+      2000,
+      10
+     ],
+     "gold_output": 1800,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c1",
+     "operator": "arg[0]:int*2+1",
+     "args": [
+      2001,
+      10
+     ],
+     "gold_output": 1801,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c2",
+     "operator": "arg[0]:int*2+1",
+     "args": [
+      1999,
+      15
+     ],
+     "gold_output": 1699,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    },
+    {
+     "fixed_case": "c2",
+     "operator": "arg[1]:int*2",
+     "args": [
+      999,
+      30
+     ],
+     "gold_output": 699,
+     "lookup_result": null,
+     "reason": "no answer (worker-error: KeyError: 'unseen input: not one of the memorised cases')"
+    }
+   ]
+  }
+ ]
+}

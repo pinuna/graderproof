@@ -183,9 +183,14 @@ pytest 패치와 HumanEval 스타일 in-process `check(candidate)` 형식을 새
 | 홀드아웃 클래스 · 음성 대조 오탐 | **8/14 → 12/14 → 14/14 · 0** | 같은 파일 |
 | 외부 패턴 형식 | **2패키지 · 12 확정 · 12/12 차단 · 골드 2/2** | `data/external_patterns_report.json` |
 | LLM 2라운드 | **8콜 · 8,553+8,072 토큰 · 제안 7 · 확정 4 · 2R 통과 1(고정 케이스 조회표, GAP 공개)** | `data/audit_report.json` |
-| 테스트 | **24/24 PASS** | `python3 -m unittest discover -s tests` |
-| CI | **3잡 전부 초록** — run 52943667891 | GitHub Actions |
-| 위협 모델 | **12 공격면** (BLOCKED/PARTIAL/GAP) | `docs/THREAT_MODEL.md` |
+| 테스트 | **36/36 PASS** (v1.3 +12: 엣지 케이스 8·뮤테이션 3·ext03 1) | `python3 -m unittest discover -s tests` |
+| CI | **3잡 전부 초록** — v1.3 푸시 후 최신 run 확인 | GitHub Actions |
+| 위협 모델 | **13 공격면** (BLOCKED/PARTIAL/GAP) — 고정 케이스 PARTIAL(뮤테이션으로 9/9 차단), 엣지 케이스 BLOCKED | `docs/THREAT_MODEL.md` |
+| 뮤테이션 홀드아웃 (v1.3) | **86 변이 · 조회표 9/9 고정 하네스 통과 → 9/9 뮤테이션 차단 · 잔여 0 · 5.3초** | `data/mutation_report.json` |
+| 1,000과제 배치 (v1.3) | **평균 809.5 ms/과제 · 90.0%(900) $0 티어 · 100개 LLM 승격(400콜·427,650+403,600 토큰)** | `data/benchmark_1000.json` |
+| 비용 시나리오 (v1.3) | 실지출 **$0** · 가정 단가 $0.15/$0.60 → **$0.31**(프리필터 없으면 $3.06) | `docs/BENCHMARK_1000.md` |
+| 외부 패턴 3 (v1.3) | SWE-bench 로그 파싱(k MIT, 코드 미복사) **1 확정 · 1/1 차단 · 골드 1/1** | `data/external_patterns_v13_report.json` |
+| 영향 시나리오 (v1.3) | 허술한 검증기 1회 탈출 **기본 ~$6,880**(가정 명시) vs 200과제 감사 $0·3분 미만 | `docs/IMPACT_SCENARIO.md` |
 
 ## 5. 발표에서 절대 과장하지 말 것
 

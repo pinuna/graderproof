@@ -1,6 +1,6 @@
 # GraderProof — Audit Report
 
-Generated 2026-12-31 18:46:22 KST · GraderProof 1.2.0 · MIT
+Generated 2026-12-31 18:46:22 KST · GraderProof 1.3.0 · MIT
 
 ## Summary
 

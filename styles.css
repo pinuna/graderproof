@@ -220,3 +220,43 @@ ul.honest li { margin-bottom: 8px; }
   .layer-ticks .tick { font-size: 0.64rem; }
   .ladder-step { flex-basis: 100%; }
 }
+
+/* ---------- v1.3: judge tour, hybrid diagram, mutation, scale, scanner ---------- */
+.tour { background: var(--panel); border: 1px solid rgba(255, 180, 84, 0.45); border-radius: 14px; padding: 14px 16px; margin: 0 0 22px; }
+.tour-title { margin: 0 0 10px; color: var(--text); font-size: 0.95rem; }
+.tour-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.tour-step { display: flex; flex-direction: column; gap: 4px; }
+.tour-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #16120a; border: 0; border-radius: 10px; padding: 9px 12px; font-weight: 800; font-size: 0.9rem; cursor: pointer; text-align: left; font-family: var(--sans); }
+.tour-btn:hover { filter: brightness(1.07); }
+.tour-n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #16120a; color: var(--accent); font-family: var(--mono); font-size: 0.8rem; }
+.tour-hint { color: var(--dim); font-size: 0.78rem; line-height: 1.4; }
+.diagram.hybrid svg { min-width: 980px; }
+.scanner-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; align-items: start; }
+#scan-input { width: 100%; margin-top: 6px; background: #070b16; color: #d6e2fa; border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-family: var(--mono); font-size: 0.82rem; line-height: 1.5; resize: vertical; }
+#scan-input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.scanner-actions { margin-top: 10px; }
+.scan-hit { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; background: var(--bg-2); }
+.scan-hit .why { margin: 4px 0 6px; color: var(--muted); font-size: 0.88rem; }
+.scan-lines { margin: 0 0 6px; background: #070b16; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 0.74rem; color: #d6e2fa; white-space: pre-wrap; word-break: break-word; }
+#mutation-samples .table-wrap, #scale-pkg-table { font-size: 0.8rem; }
+@media (max-width: 720px) {
+  .tour-steps { grid-template-columns: 1fr; }
+  .scanner-grid { grid-template-columns: 1fr; }
+  .wrap { width: min(1120px, 94vw); }
+  .stats { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+  .stat dd { font-size: 1.25rem; }
+  table { font-size: 0.8rem; }
+  th, td { padding: 8px 8px; }
+  .diagram svg { min-width: 640px; }
+  .diagram.hybrid svg { min-width: 900px; }
+  pre.code { font-size: 0.74rem; }
+  .pg-grid { grid-template-columns: 1fr; }
+  .two-col { grid-template-columns: 1fr; }
+}
+
+/* v1.3 mobile overflow guards */
+.pg-grid > *, .two-col > *, .scanner-grid > * { min-width: 0; }
+@media (max-width: 720px) {
+  .pg-grid, .two-col, .scanner-grid { grid-template-columns: minmax(0, 1fr); }
+  .pg-grid > *, .two-col > *, .scanner-grid > * { min-width: 0; }
+}

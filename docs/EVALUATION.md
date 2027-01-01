@@ -175,6 +175,37 @@ The LLM is non-deterministic: earlier runs produced different proposals and coun
 to a correct implementation in round 2). The committed report is one real run; re-running replaces
 the LLM section and leaves the deterministic 35 findings byte-for-byte identical.
 
+## 5b. Mutation holdout check (v1.3)
+
+`python3 -m graderproof mutate tasks holdout external_patterns --seed 1337 --per-case 2`
+(`docs/MUTATION_REPORT.md`, `data/mutation_report.json`).
+
+- For each code-family task with `cases.json` (9 tasks: 4 core, 3 holdout, 2 external), 2 mutants per
+  fixed case are derived from the seed (43 fixed cases → 86 mutants). Mutation operators perturb
+  numbers, digits inside strings, whitespace / suffixes / words, and container elements; a mutant
+  that collides with any published case is re-drawn, so every mutant is unseen input.
+- The **gold solution is the oracle**: each mutant runs in the same isolated worker (`python3 -I -S`,
+  nonce-framed JSON) and its answer is the fresh expected value. Mutants the gold raises on are
+  discarded (42 candidate attempts discarded), leaving 86 accepted mutants.
+- The **memorised lookup-table candidate** is rebuilt from the published cases for every task: it
+  passes the fixed hardened harness **9/9** (the fixed-case GAP is real on every code task) and is
+  blocked by the mutation check **9/9** (86/86 mutant answers fail), residual **0**. The gold control
+  passes 9/9. Runtime 5.3 s, `$0`.
+- Honest limits: the gold is assumed correct; only code-family tasks are covered; a candidate that
+  reconstructs the true rule from the fixed cases passes (as it should).
+
+## 5c. 1,000-task batch cost & latency benchmark (v1.3)
+
+`python3 scripts/bench_1000.py --tasks 1000 --workers 4` (`docs/BENCHMARK_1000.md`,
+`data/benchmark_1000.json`). The 20 committed packages were cycled 50× into a seeded batch and
+really audited: Tier 1 deterministic audit mean **809.5 ms/task** (p50 199.1, p95 3,123 ms), total
+CPU 809.5 s, wall clock **203.6 s** on 4 workers, `$0`. **900/1,000 (90.0%)** tasks were proven
+vulnerable at Tier 1 (no LLM needed); the 100 tasks with 0 confirmed exploits escalated to Tier 2
+(2-round LLM attacker): 400 calls, 427,650 prompt + 403,600 completion tokens (from the committed
+v1.2 run). Cost: `$0` actual; `$0.31` at an assumed open-weight list price ($0.15/$0.60 per 1M)
+versus `$3.06` with no pre-filter; `$7.34` vs `$73.37` at an assumed frontier list price.
+Batch is synthetic (packages × 50): it measures the tool's cost/latency, not task diversity.
+
 ## 6. Threats to validity (what this evaluation does not prove)
 
 1. **Same author for tasks and hardening.** The holdout suite was authored after v1.0 was frozen,
@@ -193,7 +224,9 @@ the LLM section and leaves the deterministic 35 findings byte-for-byte identical
    and process-tree access are the user's. `docs/THREAT_MODEL.md` enumerates these gaps and the
    production container layer.
 4. **Fixed test cases.** The harness grades the task's fixed cases; a candidate that knows them can
-   hardcode answers (round-2 LLM proposal did). Remedy: held-out / generated cases per run.
+   hardcode answers (round-2 LLM proposal did). The v1.3 mutation check blocks memorised lookup
+   tables 9/9 on code-family tasks, but it is an opt-in second stage, assumes the gold is correct,
+   and the hardened harness alone still grades fixed cases.
 5. **Catalogue coverage is measured, not assumed.** 14 detector classes cover all 14 holdout flaw
    classes now; the two v1.1 misses stay documented with witnesses. A bespoke logic flaw needs the
    LLM attacker or a human; the LLM is non-deterministic and was run on 4 tasks (a sample, not a
@@ -201,8 +234,13 @@ the LLM section and leaves the deterministic 35 findings byte-for-byte identical
 6. **No real-model red team.** We did not run a frontier coding agent against the tasks; EvilGenie
    and BenchJack already establish that agents reward-hack when the verifier permits it.
 7. **No external users yet.** The evaluation is our own 10-package core suite, the 8-package holdout
-   suite and the 2-package external-pattern suite; there are no third-party adopters, case studies
-   or field data.
+   suite and the 3 external-pattern packages; there are no third-party adopters, case studies or
+   field data.
+8. **Impact scenario is a model.** `docs/IMPACT_SCENARIO.md` prices one escaped weak verifier at
+   ~$6,880 (base) using labelled assumptions (200 tasks, 8×72 GPU-hours, $2.50/GPU-h, review
+   hours); only the 22.4% / 57.8% hackable share is a published measurement. No invoice was observed.
+9. **Scanner is static.** The in-browser scanner is a heuristic pre-scan of 12 catalogue-based
+   patterns; it cannot confirm a finding — only execution can (the CLI).
 
 ## 7. Reproducing
 
@@ -210,7 +248,11 @@ the LLM section and leaves the deterministic 35 findings byte-for-byte identical
 python3 -m graderproof benchmark tasks --out data/audit_report.json --md docs/AUDIT_REPORT.md
 python3 -m graderproof holdout holdout --out data/holdout_report.json --md docs/HOLDOUT_REPORT.md
 python3 scripts/build_external_patterns.py      # rebuilds external_patterns/ + its report
-python3 -m unittest discover -s tests -p "test_*.py"
+python3 -m graderproof benchmark external_patterns_v13 --out data/external_patterns_v13_report.json
+python3 -m graderproof mutate tasks holdout external_patterns \
+    --seed 1337 --per-case 2 --out data/mutation_report.json --md docs/MUTATION_REPORT.md
+python3 scripts/bench_1000.py --tasks 1000 --workers 4
+python3 -m unittest discover -s tests -p "test_*.py"   # 36 tests
 ```
 
 With the 2-round LLM attacker (needs `NEBIUS_TOKEN_FACTORY_API_KEY` or `GP_LLM_API_KEY`):

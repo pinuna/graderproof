@@ -132,15 +132,36 @@ worker in a container with the task directory not mounted, or as a separate user
 directory unreadable; the protocol does not change. This limitation is stated on the dashboard and
 in the README.
 
-## Dashboard sections (static site, GitHub Pages: main → /root)
+## v1.3 hybrid architecture (diagram: `docs/architecture-hybrid.svg`, embedded in README, dashboard and deck)
 
-1. Problem (citations) · 2. How it works · 3. Confirmed findings (filters) · 4. Benchmark table +
-   LLM rounds note · 5. **Interactive playground** — task chips, defence-layer slider (L0–L3)
-   recomputing residual from the recorded attribution, attack list, evidence panel (submitted
-   files, stock stdout tail, hardened error/detail, ladder L0→L3), ladder table ·
-   6. **Holdout validation** — stats, per-task table, flaw classes, witness checks, findings per
-   task · 7. **Security boundary** — threat-model table + production recipe · 8. Catalogue and
-   defence classes · 9. Run it · 10. Limits and roadmap.
+Three independent oracles feed one hardened harness; no model's opinion is ever the verdict.
+
+1. **Deterministic audit engine** (`catalog.py`, `audit.py`, `runner.py`) — 16-entry catalogue,
+   execution oracle (stock exit 0 = finding), layer ablation L1/L2/L3 (`$0`, local CPU).
+2. **Multi-round LLM adversary** (`llm_attacker.py`) — optional OpenAI-compatible attacker; round 2
+   receives real outcomes and attacks the hardened harness; every pass is recorded and reviewed.
+3. **Mutation / fresh-seed oracle** (`mutation.py`, v1.3) — seeded mutants per fixed case
+   (`seed 1337`, 2 per case), the gold solution run in the isolated worker is the oracle, candidates
+   must agree with the gold on every accepted mutant. A memorised lookup table passes the fixed
+   harness and fails here.
+
+Supporting v1.3 modules: `runner.text_problem()` (binary/NUL/control-char/surrogate rejection before
+any family harness), 64 KB caps on worker response JSON and CLI stdout, `run_solution_case()` (one
+isolated worker call used by the mutation check), `action.yml` (reusable GitHub Action),
+`scripts/bench_1000.py` (2-tier batch benchmark), `scripts/build_hybrid_diagram.py`,
+`scripts/sync_v13_report.py`.
+
+## Dashboard sections (v1.3, static site, GitHub Pages: main → /root)
+
+0. **Judge tour banner** (60 seconds, 3 clickable steps) · 1. Problem (citations) · 2. How it works +
+   **hybrid architecture diagram** · 3. Confirmed findings (filters) · 4. Benchmark table + LLM
+   rounds note · 5. **Interactive playground** — task chips, defence-layer slider (L0–L3) ·
+   6. **Holdout validation** + external patterns (incl. ext03) · 7. **Mutation holdout** — stats,
+   per-task table, sample rejected lookup answers · 8. **Scale** — 1,000-task batch stats, cost
+   scenarios, per-package latency · 9. **Scanner** — paste a grader, install-free static audit
+   (12 catalogue-based rules, runs in the browser) · 10. **Security boundary** — threat-model table
+   (13 rows) + production recipe · 11. Catalogue and defence classes · 12. Run it · 13. Limits and
+   roadmap.
 
 `data/audit_report.json` is the committed output of the last benchmark run
 (`python3 -m graderproof benchmark tasks --out data/audit_report.json --md docs/AUDIT_REPORT.md
@@ -176,3 +197,16 @@ once loaded; responsive down to 360 px.
   to write `.github/workflows/`; see `ci/README.md`.
 - `scripts/gen_threat_model.py` renders `docs/THREAT_MODEL.md` from `graderproof/security.py` + the
   committed report numbers.
+
+
+## v1.3 dashboard extras
+
+- **Scanner** (`#scanner` in `index.html`, `SCAN_RULES` / `scanCode()` in `app.js`): 12 static
+  heuristic rules mapped to catalogue ids (conftest hook, exit hijack, atexit, pytest.ini plugin,
+  --collect-only, answer-key read, NaN tolerance, bool-as-int, zip without length check, substring
+  match, stdout marker, fail-open). Pure client-side; explicitly labelled *indicative pre-scan*.
+- **Judge tour** (`#tour`): three buttons — filter findings to task 07, set the playground slider to
+  L0, fill + run the scanner. Verified by `scripts/verify_dashboard.py` (desktop + 360 px mobile,
+  console errors 0).
+- Data files fetched at boot: `data/audit_report.json`, `data/holdout_report.json`,
+  `data/mutation_report.json`, `data/benchmark_1000.json`.
